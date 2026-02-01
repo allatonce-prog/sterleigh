@@ -2214,6 +2214,7 @@ textarea.form-control {
     font-size: 0.85rem;
     color: var(--gray-600);
 }
+
 /* Modern Analytics UI */
 .rank-badge {
     width: 28px;
@@ -2445,10 +2446,25 @@ textarea.form-control {
     font-size: 1.2rem;
 }
 
-.notification-icon.sale { background: rgba(16, 185, 129, 0.1); color: var(--success); }
-.notification-icon.stock_in { background: rgba(59, 130, 246, 0.1); color: var(--info); }
-.notification-icon.stock_out { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
-.notification-icon.low_stock { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+.notification-icon.sale {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--success);
+}
+
+.notification-icon.stock_in {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--info);
+}
+
+.notification-icon.stock_out {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--warning);
+}
+
+.notification-icon.low_stock {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger);
+}
 
 .notification-content h4 {
     font-size: 0.9rem;
@@ -2482,28 +2498,58 @@ textarea.form-control {
 }
 
 @keyframes slideUp {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-/* Force Sidebar Visible on Mobile */
+/* Force Sidebar Visible on Mobile - CRITICAL FIX */
 @media (max-width: 1024px) {
+
+    /* Overlay should be behind sidebar but above content */
+    .overlay {
+        z-index: 1000 !important;
+    }
+
+    .overlay.active {
+        z-index: 1000 !important;
+        pointer-events: auto !important;
+    }
+
+    /* Sidebar must be above overlay */
+    .admin-sidebar {
+        z-index: 2000 !important;
+    }
+
     .admin-sidebar.open {
-        z-index: 9999 !important;
+        z-index: 2000 !important;
         filter: none !important;
         opacity: 1 !important;
         background: linear-gradient(180deg, #1e1b4b 0%, #312e81 100%) !important;
+        pointer-events: auto !important;
+        -webkit-transform: translateZ(0) !important;
+        transform: translateZ(0) !important;
     }
+
+    /* Ensure all sidebar children are clickable */
+    .admin-sidebar.open * {
+        pointer-events: auto !important;
+    }
+
     .admin-layout {
         z-index: auto !important;
         transform: none !important;
         filter: none !important;
     }
-    /* Ensure overlay is behind sidebar */
-    .overlay.active {
-        z-index: 2000 !important;
-    }
-    .admin-sidebar.open {
+
+    /* Mobile menu toggle should be above everything */
+    .mobile-menu-toggle {
         z-index: 3000 !important;
     }
 }

@@ -205,18 +205,49 @@ let pullToRefresh = {
 
         this.refreshing = true;
         this.indicator.classList.add('refreshing');
-        this.indicator.querySelector('.refresh-text').textContent = 'Refreshing...';
+        this.indicator.querySelector('.refresh-text').textContent = 'Clearing cache...';
 
         try {
-            // Hard refresh: sync all data from cloud
-            showLoading('Refreshing data...');
+            // HARD CACHE CLEAR FOR iOS
+            showLoading('Clearing cache and refreshing...');
 
-            // Force cloud sync for all collections
+            // 1. Clear all browser caches
+            if ('caches' in window) {
+                try {
+                    const cacheNames = await caches.keys();
+                    await Promise.all(
+                        cacheNames.map(cacheName => {
+                            console.log('Deleting cache:', cacheName);
+                            return caches.delete(cacheName);
+                        })
+                    );
+                    console.log('✅ All caches cleared');
+                } catch (cacheError) {
+                    console.warn('Cache clearing failed:', cacheError);
+                }
+            }
+
+            // 2. Unregister service workers (they'll re-register on reload)
+            if ('serviceWorker' in navigator) {
+                try {
+                    const registrations = await navigator.serviceWorker.getRegistrations();
+                    for (let registration of registrations) {
+                        await registration.unregister();
+                        console.log('✅ Service Worker unregistered');
+                    }
+                } catch (swError) {
+                    console.warn('Service Worker unregister failed:', swError);
+                }
+            }
+
+            this.indicator.querySelector('.refresh-text').textContent = 'Syncing data...';
+
+            // 3. Force cloud sync for all collections
             if (typeof db !== 'undefined' && db.syncPendingData) {
                 await db.syncPendingData();
             }
 
-            // Reload current view/tab
+            // 4. Reload current view/tab
             if (typeof currentTab !== 'undefined' && currentTab) {
                 // Admin view - reload current tab
                 await this.reloadCurrentTab(currentTab);
@@ -229,7 +260,7 @@ let pullToRefresh = {
             }
 
             hideLoading();
-            showToast('Data refreshed successfully!', 'success');
+            showToast('✅ Cache cleared & data refreshed!', 'success');
 
         } catch (error) {
             console.error('Refresh error:', error);

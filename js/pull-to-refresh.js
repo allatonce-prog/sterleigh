@@ -98,8 +98,10 @@ let pullToRefresh = {
         const cashierView = document.querySelector('.cashier-main > div:not([style*="display: none"])');
         if (cashierView) return cashierView;
 
-        const adminTab = document.querySelector('.tabs.active');
-        if (adminTab) return adminTab;
+        if (cashierView) return cashierView;
+
+        // Admin view - scroll is handled by admin-main, not individual tabs
+        // So we skip returning the tab element and return admin-main instead
 
         return document.querySelector('.admin-main') ||
             document.querySelector('.cashier-main') ||

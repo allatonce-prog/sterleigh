@@ -1,5 +1,6 @@
 // Products Management
 let editingProductId = null;
+const productsPaginator = new PaginationManager(5);
 
 // Populate category dropdown with existing categories
 async function populateCategoryList() {
@@ -70,13 +71,20 @@ async function loadProducts() {
 
     if (products.length === 0) {
         tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No products found.</td></tr>';
+        // Clear pagination if exists
+        const container = document.getElementById('productsPaginationContainer');
+        if (container) container.innerHTML = '';
         return;
     }
+
+    // Paginate Results
+    const paginated = productsPaginator.paginate(products);
+    const displayProducts = paginated.data;
 
     // Get global low stock threshold
     const lowStockThreshold = getLowStockThreshold();
 
-    tbody.innerHTML = products.map(product => {
+    tbody.innerHTML = displayProducts.map(product => {
         const isLowStock = product.stock <= lowStockThreshold;
         // Use inline styles or utility classes if available
         const stockStyle = isLowStock
@@ -106,6 +114,21 @@ async function loadProducts() {
       </tr>
     `;
     }).join('');
+
+    // Render Pagination Controls
+    // Ensure container exists
+    const tableContainer = document.querySelector('#products-tab .table-container');
+    let paginationContainer = document.getElementById('productsPaginationContainer');
+    if (!paginationContainer && tableContainer) {
+        paginationContainer = document.createElement('div');
+        paginationContainer.id = 'productsPaginationContainer';
+        tableContainer.appendChild(paginationContainer);
+    }
+
+    productsPaginator.renderControls('productsPaginationContainer', paginated.totalPages, (page) => {
+        productsPaginator.setPage(page);
+        loadProducts();
+    });
 }
 
 // Populate category filter dropdown

@@ -169,7 +169,7 @@ tbody,
 tr,
 td,
 th {
-    touch-action: manipulation;
+    touch-action: pan-y;
 }
 
 /* Fast tap feedback for buttons (native-like) */

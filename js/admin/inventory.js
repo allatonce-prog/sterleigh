@@ -1,4 +1,6 @@
 // Inventory Management
+const inventoryPaginator = new PaginationManager(5);
+const movementsPaginator = new PaginationManager(5);
 
 // Load inventory
 async function loadInventory() {
@@ -9,51 +11,8 @@ async function loadInventory() {
 
 // Load inventory products table
 async function loadInventoryProducts() {
-    const products = await db.getAll('products');
-    const tbody = document.getElementById('inventoryProductsTable');
-
-    if (products.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" class="table-empty">No products found</td></tr>';
-        return;
-    }
-
-    const lowStockThreshold = getLowStockThreshold();
-
-    tbody.innerHTML = products.map(product => {
-        const totalValue = product.stock * product.price;
-        const stockStatus = getStockStatus(product.stock, lowStockThreshold);
-        const stockClass = getStockClass(product.stock, lowStockThreshold);
-
-        return `
-      <tr>
-        <td class="product-image-cell" data-label="Image">
-          <div class="product-image-small">${product.image ? `<img src="${product.image}" alt="${escapeHtml(product.name)}">` : '📦'}</div>
-        </td>
-        <td data-label="Product">
-          <div style="font-weight: 600;">${escapeHtml(product.name)}</div>
-          <div style="font-size: 0.8rem; color: var(--gray-500);">${escapeHtml(product.description || '')}</div>
-        </td>
-        <td data-label="SKU">${escapeHtml(product.sku)}</td>
-        <td data-label="Category">${escapeHtml(product.category)}</td>
-        <td data-label="Current Stock">
-          <span class="stock-quantity ${stockClass}">${product.stock}</span>
-        </td>
-        <td data-label="Unit Price">${formatCurrency(product.price)}</td>
-        <td data-label="Total Value">${formatCurrency(totalValue)}</td>
-        <td data-label="Status">
-          <span class="stock-status ${stockStatus}">${stockStatus.toUpperCase()}</span>
-        </td>
-        <td data-label="Actions" class="action-cell-visible">
-          <div class="inventory-actions">
-            <button class="btn btn-success btn-sm" onclick="quickStockIn('${product.id}')" title="Stock In"><i class="ph ph-plus"></i></button>
-            <button class="btn btn-warning btn-sm" onclick="quickStockOut('${product.id}')" title="Stock Out"><i class="ph ph-minus"></i></button>
-            <button class="btn btn-primary btn-sm" onclick="editProduct('${product.id}')" title="Edit"><i class="ph ph-pencil"></i></button>
-            <button class="btn btn-danger btn-sm" onclick="deleteProduct('${product.id}')" title="Delete"><i class="ph ph-trash"></i></button>
-          </div>
-        </td>
-      </tr>
-    `;
-    }).join('');
+    // Delegate to filter function which now handles everything including pagination
+    return filterInventoryProducts('', 'all');
 }
 
 // Get stock status
@@ -86,25 +45,7 @@ async function updateInventoryStats() {
 
 // Load stock movements with enhanced features
 async function loadStockMovements() {
-    const movements = await db.getAll('stockMovements');
-    const products = await db.getAll('products');
-
-    // Create product lookup
-    const productMap = {};
-    products.forEach(p => productMap[p.id] = p);
-
-    const tbody = document.getElementById('stockMovementsTable');
-    if (!tbody) return;
-
-    if (movements.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="table-empty">No stock movements yet</td></tr>';
-        return;
-    }
-
-    // Sort by date (newest first)
-    const sortedMovements = movements.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-    tbody.innerHTML = sortedMovements.map(movement => renderStockMovementRow(movement, productMap)).join('');
+    return filterStockMovements('all');
 }
 
 // Helper function to render a single stock movement row
@@ -307,6 +248,10 @@ function setupInventoryFilters() {
 
 // Filter inventory products
 async function filterInventoryProducts(query, filter) {
+    // If no args provided (e.g. from event listener properly or reload), get from DOM
+    if (query === undefined) query = document.getElementById('stockSearchInput')?.value.toLowerCase().trim() || '';
+    if (filter === undefined) filter = document.getElementById('stockFilterSelect')?.value || 'all';
+
     const products = await db.getAll('products');
     const tbody = document.getElementById('inventoryProductsTable');
 
@@ -334,12 +279,18 @@ async function filterInventoryProducts(query, filter) {
 
     if (filteredProducts.length === 0) {
         tbody.innerHTML = '<tr><td colspan="9" class="table-empty">No products found</td></tr>';
+        const container = document.getElementById('inventoryPaginationContainer');
+        if (container) container.innerHTML = '';
         return;
     }
 
+    // Pagination
+    const paginated = inventoryPaginator.paginate(filteredProducts);
+    const displayProducts = paginated.data;
+
     const lowStockThreshold = getLowStockThreshold();
 
-    tbody.innerHTML = filteredProducts.map(product => {
+    tbody.innerHTML = displayProducts.map(product => {
         const totalValue = product.stock * product.price;
         const stockStatus = getStockStatus(product.stock, lowStockThreshold);
         const stockClass = getStockClass(product.stock, lowStockThreshold);
@@ -374,10 +325,34 @@ async function filterInventoryProducts(query, filter) {
       </tr>
     `;
     }).join('');
+
+    // Render Controls
+    let paginationContainer = document.getElementById('inventoryPaginationContainer');
+    // We need to find where to append it. The inventory table container is harder to select specifically as it shares class.
+    // We can rely on the fact that loadInventoryProducts is called when tab is active.
+    // Or we can find the parent of tbody
+    if (!paginationContainer && tbody) {
+        paginationContainer = document.createElement('div');
+        paginationContainer.id = 'inventoryPaginationContainer';
+        // Append after the table-responsive div
+        tbody.closest('.table-container').appendChild(paginationContainer);
+    }
+
+    inventoryPaginator.renderControls('inventoryPaginationContainer', paginated.totalPages, (page) => {
+        inventoryPaginator.setPage(page);
+        filterInventoryProducts(query, filter);
+    });
 }
 
 // Filter stock movements
 async function filterStockMovements(filter, dateFilter, timeFilter) {
+    // If called with just page change, we might need current filters.
+    // Better to grab from DOM if undefined
+    if (filter === undefined) filter = document.getElementById('movementFilterSelect')?.value || 'all';
+    if (dateFilter === undefined) dateFilter = document.getElementById('movementDateFilter')?.value || '';
+    if (timeFilter === undefined) timeFilter = document.getElementById('movementTimeFilter')?.value || 'all';
+
+
     const movements = await db.getAll('stockMovements');
     const products = await db.getAll('products');
     const tbody = document.getElementById('stockMovementsTable');
@@ -424,13 +399,32 @@ async function filterStockMovements(filter, dateFilter, timeFilter) {
 
     if (filteredMovements.length === 0) {
         tbody.innerHTML = '<tr><td colspan="7" class="table-empty">No stock movements found</td></tr>';
+        const container = document.getElementById('movementsPaginationContainer');
+        if (container) container.innerHTML = '';
         return;
     }
 
     // Sort by date (newest first)
     const sortedMovements = filteredMovements.sort((a, b) => new Date(b.date) - new Date(a.date));
 
-    tbody.innerHTML = sortedMovements.map(movement => renderStockMovementRow(movement, productMap)).join('');
+    // Pagination
+    const paginated = movementsPaginator.paginate(sortedMovements);
+    const displayMovements = paginated.data;
+
+    tbody.innerHTML = displayMovements.map(movement => renderStockMovementRow(movement, productMap)).join('');
+
+    // Pagination Controls
+    let paginationContainer = document.getElementById('movementsPaginationContainer');
+    if (!paginationContainer && tbody) {
+        paginationContainer = document.createElement('div');
+        paginationContainer.id = 'movementsPaginationContainer';
+        tbody.closest('.table-container').appendChild(paginationContainer);
+    }
+
+    movementsPaginator.renderControls('movementsPaginationContainer', paginated.totalPages, (page) => {
+        movementsPaginator.setPage(page);
+        filterStockMovements(filter, dateFilter, timeFilter);
+    });
 }
 
 let _stockModalProducts = [];

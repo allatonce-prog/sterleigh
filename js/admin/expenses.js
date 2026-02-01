@@ -1,6 +1,7 @@
 // Expenses Management Script
 
 let currentExpensesFilter = 'today';
+const expensesPaginator = new PaginationManager(5);
 
 // Load Expenses
 window.loadExpenses = async function () {
@@ -39,10 +40,16 @@ window.loadExpenses = async function () {
         // Render table
         if (filteredExpenses.length === 0) {
             tableBody.innerHTML = '<tr><td colspan="4" class="table-empty">No expenses found</td></tr>';
+            const container = document.getElementById('expensesPaginationContainer');
+            if (container) container.innerHTML = '';
             return;
         }
 
-        tableBody.innerHTML = filteredExpenses.map(expense => {
+        // Pagination
+        const paginated = expensesPaginator.paginate(filteredExpenses);
+        const displayExpenses = paginated.data;
+
+        tableBody.innerHTML = displayExpenses.map(expense => {
             const dateObj = new Date(expense.date);
             const dateStr = dateObj.toLocaleDateString();
             const timeStr = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -58,6 +65,19 @@ window.loadExpenses = async function () {
                 <td style="color: var(--danger); font-weight: bold; white-space: nowrap;">${formatCurrency(expense.amount)}</td>
             </tr>
         `}).join('');
+
+        // Pagination Controls
+        let paginationContainer = document.getElementById('expensesPaginationContainer');
+        if (!paginationContainer && tableBody) {
+            paginationContainer = document.createElement('div');
+            paginationContainer.id = 'expensesPaginationContainer';
+            tableBody.closest('.table-container').appendChild(paginationContainer);
+        }
+
+        expensesPaginator.renderControls('expensesPaginationContainer', paginated.totalPages, (page) => {
+            expensesPaginator.setPage(page);
+            loadExpenses();
+        });
 
     } catch (error) {
         console.error('Error loading expenses:', error);

@@ -1,4 +1,5 @@
 // Sales Management
+const salesPaginator = new PaginationManager(5);
 
 // Load sales
 async function loadSales() {
@@ -14,6 +15,8 @@ async function loadSales() {
 
   if (transactions.length === 0) {
     tbody.innerHTML = '<tr><td colspan="8" class="table-empty">No sales yet</td></tr>';
+    const container = document.getElementById('salesPaginationContainer');
+    if (container) container.innerHTML = '';
     return;
   }
 
@@ -45,13 +48,19 @@ async function loadSales() {
 
   if (filteredTransactions.length === 0) {
     tbody.innerHTML = '<tr><td colspan="8" class="table-empty">No sales found for this period</td></tr>';
+    const container = document.getElementById('salesPaginationContainer');
+    if (container) container.innerHTML = '';
     return;
   }
 
   // Sort by date (newest first)
   const sortedTransactions = filteredTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
 
-  tbody.innerHTML = sortedTransactions.map(transaction => {
+  // Pagination
+  const paginated = salesPaginator.paginate(sortedTransactions);
+  const displayTransactions = paginated.data;
+
+  tbody.innerHTML = displayTransactions.map(transaction => {
     const isVoided = transaction.status === 'voided';
     const rowStyle = isVoided ? 'opacity: 0.6; background-color: #f9fafb;' : '';
     const textStyle = isVoided ? 'text-decoration: line-through; color: #6b7280;' : '';
@@ -81,6 +90,19 @@ async function loadSales() {
       </td>
     </tr>
   `}).join('');
+
+  // Pagination Controls
+  let paginationContainer = document.getElementById('salesPaginationContainer');
+  if (!paginationContainer && tbody) {
+    paginationContainer = document.createElement('div');
+    paginationContainer.id = 'salesPaginationContainer';
+    tbody.closest('.table-container').appendChild(paginationContainer);
+  }
+
+  salesPaginator.renderControls('salesPaginationContainer', paginated.totalPages, (page) => {
+    salesPaginator.setPage(page);
+    loadSales();
+  });
 }
 
 // View transaction details

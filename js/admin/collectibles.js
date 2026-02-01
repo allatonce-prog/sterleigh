@@ -1,4 +1,5 @@
 // Collectibles Management
+const collectiblesPaginator = new PaginationManager(5);
 
 let currentCollectiblesFilter = 'all';
 let currentCollectiblesSearch = '';
@@ -34,10 +35,16 @@ async function loadCollectibles() {
 
         if (sortedCollectibles.length === 0) {
             listContainer.innerHTML = '<div class="table-empty">No collectibles found</div>';
+            const container = document.getElementById('collectiblesPaginationContainer');
+            if (container) container.innerHTML = '';
             return;
         }
 
-        listContainer.innerHTML = sortedCollectibles.map(c => {
+        // Pagination
+        const paginated = collectiblesPaginator.paginate(sortedCollectibles);
+        const displayCollectibles = paginated.data;
+
+        listContainer.innerHTML = displayCollectibles.map(c => {
             const balance = c.totalAmount - (c.paidAmount || 0);
             const statusClass = c.status === 'paid' ? 'badge-success' : (c.paidAmount > 0 ? 'badge-warning' : 'badge-danger');
             const statusText = c.status === 'paid' ? 'Paid' : (c.paidAmount > 0 ? 'Partial' : 'Unpaid');
@@ -68,6 +75,22 @@ async function loadCollectibles() {
                 </div>
             `;
         }).join('');
+
+        // Render Pagination Controls
+        let paginationContainer = document.getElementById('collectiblesPaginationContainer');
+        // listContainer is the grid. We want controls below it.
+        if (!paginationContainer && listContainer) {
+            paginationContainer = document.createElement('div');
+            paginationContainer.id = 'collectiblesPaginationContainer';
+            // listContainer is inside a .table-container (based on admin.html structure)
+            // But let's verify. Yes, line 457 of admin.html shows it's inside .table-container
+            listContainer.closest('.table-container').appendChild(paginationContainer);
+        }
+
+        collectiblesPaginator.renderControls('collectiblesPaginationContainer', paginated.totalPages, (page) => {
+            collectiblesPaginator.setPage(page);
+            loadCollectibles();
+        });
 
         setupCollectiblesFilters();
 

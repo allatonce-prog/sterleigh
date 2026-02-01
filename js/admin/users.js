@@ -1,4 +1,5 @@
 // User Management Logic
+const usersPaginator = new PaginationManager(5);
 
 // Load users
 async function loadUsers() {
@@ -7,16 +8,22 @@ async function loadUsers() {
 
     if (users.length === 0) {
         tbody.innerHTML = '<tr><td colspan="5" class="table-empty">No users found</td></tr>';
+        const container = document.getElementById('usersPaginationContainer');
+        if (container) container.innerHTML = '';
         return;
     }
 
     // Sort by username
     const sortedUsers = users.sort((a, b) => a.username.localeCompare(b.username));
 
+    // Pagination
+    const paginated = usersPaginator.paginate(sortedUsers);
+    const displayUsers = paginated.data;
+
     // Get current user to prevent deleting self
     const currentUser = auth.getCurrentUser();
 
-    tbody.innerHTML = sortedUsers.map(user => {
+    tbody.innerHTML = displayUsers.map(user => {
         const isSelf = user.username === currentUser.username;
         const roleBadge = user.role === 'admin' ? 'badge-primary' : 'badge-secondary';
         const dateCreated = user._createdAt ? formatDateTime(user._createdAt) : 'N/A';
@@ -41,6 +48,19 @@ async function loadUsers() {
             </tr>
         `;
     }).join('');
+
+    // Pagination Controls
+    let paginationContainer = document.getElementById('usersPaginationContainer');
+    if (!paginationContainer && tbody) {
+        paginationContainer = document.createElement('div');
+        paginationContainer.id = 'usersPaginationContainer';
+        tbody.closest('.table-container').appendChild(paginationContainer);
+    }
+
+    usersPaginator.renderControls('usersPaginationContainer', paginated.totalPages, (page) => {
+        usersPaginator.setPage(page);
+        loadUsers();
+    });
 }
 
 // Show Add User Modal

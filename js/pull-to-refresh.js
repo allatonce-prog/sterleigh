@@ -109,6 +109,12 @@ let pullToRefresh = {
     },
 
     onTouchStart(e) {
+        // CRITICAL iOS FIX: Ignore touches on sidebar
+        const sidebar = document.querySelector('.admin-sidebar');
+        if (sidebar && sidebar.contains(e.target)) {
+            return; // Don't intercept sidebar touches
+        }
+
         // 1. Only allow if we are near the top of the viewport
         const touchY = e.touches[0].clientY;
         if (touchY > 150) return;

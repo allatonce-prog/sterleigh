@@ -62,84 +62,124 @@ document.addEventListener('DOMContentLoaded', async () => {
 function setupMobileMenu() {
     const mobileMenuToggle = document.getElementById('mobileMenuToggle');
     const sidebar = document.querySelector('.admin-sidebar');
-    const mainContent = document.querySelector('.admin-main');
     const overlay = document.getElementById('overlay');
 
-    if (mobileMenuToggle && sidebar) {
-        mobileMenuToggle.addEventListener('click', () => {
-            const isOpen = sidebar.classList.contains('open');
+    if (!mobileMenuToggle || !sidebar || !overlay) return;
 
-            if (isOpen) {
-                closeMobileMenu();
-            } else {
-                openMobileMenu();
-            }
-        });
+    // Toggle button click
+    mobileMenuToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = sidebar.classList.contains('open');
 
-        // Close menu when clicking overlay
-        if (overlay) {
-            overlay.addEventListener('click', closeMobileMenu);
+        if (isOpen) {
+            closeMobileMenu();
+        } else {
+            openMobileMenu();
         }
+    });
 
-        // Close menu when window resizes to desktop
-        window.addEventListener('resize', () => {
-            if (window.innerWidth > 1024) {
+    // Close when clicking overlay
+    overlay.addEventListener('click', closeMobileMenu);
+
+    // Close when clicking outside on desktop
+    document.addEventListener('click', (e) => {
+        if (window.innerWidth <= 1024) {
+            const isClickInsideSidebar = sidebar.contains(e.target);
+            const isClickOnToggle = mobileMenuToggle.contains(e.target);
+
+            if (!isClickInsideSidebar && !isClickOnToggle && sidebar.classList.contains('open')) {
                 closeMobileMenu();
             }
-        });
-    }
+        }
+    });
+
+    // Close menu when window resizes to desktop
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 1024) {
+            closeMobileMenu();
+        }
+    });
 }
 
-// Open mobile menu
+// Open mobile menu - CLEAN & SIMPLE
 function openMobileMenu() {
     const sidebar = document.querySelector('.admin-sidebar');
-    const mainContent = document.querySelector('.admin-main');
     const overlay = document.getElementById('overlay');
     const mobileMenuToggle = document.getElementById('mobileMenuToggle');
 
+    if (!sidebar || !overlay || !mobileMenuToggle) return;
+
+    // Add classes
     sidebar.classList.add('open');
-    mainContent.classList.add('sidebar-open');
     overlay.classList.add('active');
     mobileMenuToggle.classList.add('active');
-    mobileMenuToggle.innerHTML = '✕';
 
-    // CRITICAL iOS FIX: Force z-index inline to override any stacking context issues
-    setTimeout(() => {
-        // Make overlay non-interactive - it should only be visual
-        overlay.style.zIndex = '1000';
-        overlay.style.pointerEvents = 'none'; // CRITICAL: Don't block clicks
+    // Update toggle icon
+    const icon = mobileMenuToggle.querySelector('i');
+    if (icon) {
+        icon.className = 'ph ph-x';
+    }
 
-        // Sidebar must be above and fully interactive
-        sidebar.style.zIndex = '2000';
-        sidebar.style.opacity = '1';
-        sidebar.style.filter = 'none';
-        sidebar.style.pointerEvents = 'auto';
-        sidebar.style.webkitBackfaceVisibility = 'hidden';
-        sidebar.style.backfaceVisibility = 'hidden';
+    // CRITICAL iOS FIX: Apply inline styles to ensure proper rendering
+    requestAnimationFrame(() => {
+        // Overlay: visible but non-interactive
+        overlay.style.cssText = `
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            pointer-events: auto;
+        `;
 
+        // Sidebar: fully visible and interactive, above overlay
+        sidebar.style.cssText = `
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 280px;
+            z-index: 2000;
+            opacity: 1;
+            filter: none;
+            pointer-events: auto;
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+            background: linear-gradient(180deg, #1e1b4b 0%, #312e81 100%);
+        `;
+
+        // Toggle button: above everything
         mobileMenuToggle.style.zIndex = '3000';
-
-        // Force hardware acceleration on iOS
-        sidebar.style.webkitTransform = 'translateZ(0)';
-        sidebar.style.transform = 'translateZ(0)';
-    }, 10);
+    });
 }
 
-// Close mobile menu
+// Close mobile menu - CLEAN & SIMPLE
 function closeMobileMenu() {
     const sidebar = document.querySelector('.admin-sidebar');
-    const mainContent = document.querySelector('.admin-main');
     const overlay = document.getElementById('overlay');
     const mobileMenuToggle = document.getElementById('mobileMenuToggle');
 
+    if (!sidebar || !overlay || !mobileMenuToggle) return;
+
+    // Remove classes
     sidebar.classList.remove('open');
-    mainContent.classList.remove('sidebar-open');
     overlay.classList.remove('active');
     mobileMenuToggle.classList.remove('active');
-    mobileMenuToggle.innerHTML = '☰';
 
-    // Reset inline styles
-    overlay.style.pointerEvents = 'auto';
+    // Update toggle icon
+    const icon = mobileMenuToggle.querySelector('i');
+    if (icon) {
+        icon.className = 'ph ph-list';
+    }
+
+    // Reset overlay
+    overlay.style.cssText = 'pointer-events: none;';
+
+    // Reset sidebar inline styles (let CSS handle it)
+    sidebar.style.cssText = '';
 }
 
 // Setup navigation

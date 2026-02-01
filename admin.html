@@ -25,8 +25,8 @@
     <!-- Mobile Menu Toggle -->
     <button class="mobile-menu-toggle" id="mobileMenuToggle"><i class="ph ph-list"></i></button>
 
-    <!-- Overlay -->
-    <div class="overlay" id="overlay"></div>
+    <!-- Overlay (iOS Fix: pointer-events none to prevent blocking sidebar) -->
+    <div class="overlay" id="overlay" style="pointer-events: none;"></div>
 
     <div class="admin-layout">
         <!-- Sidebar -->
@@ -947,7 +947,7 @@
     <script src="js/auth.js"></script>
     <script src="js/utils.js"></script>
     <script src="js/admin/dashboard-charts.js"></script>
-    <script src="js/admin.js"></script>
+    <script src="js/admin.js?v=2.2"></script>
     <script src="js/admin/products.js"></script>
     <script src="js/admin/inventory.js"></script>
     <script src="js/admin/sales.js"></script>

@@ -102,6 +102,27 @@ function openMobileMenu() {
     overlay.classList.add('active');
     mobileMenuToggle.classList.add('active');
     mobileMenuToggle.innerHTML = '✕';
+
+    // CRITICAL iOS FIX: Force z-index inline to override any stacking context issues
+    setTimeout(() => {
+        // Make overlay non-interactive - it should only be visual
+        overlay.style.zIndex = '1000';
+        overlay.style.pointerEvents = 'none'; // CRITICAL: Don't block clicks
+
+        // Sidebar must be above and fully interactive
+        sidebar.style.zIndex = '2000';
+        sidebar.style.opacity = '1';
+        sidebar.style.filter = 'none';
+        sidebar.style.pointerEvents = 'auto';
+        sidebar.style.webkitBackfaceVisibility = 'hidden';
+        sidebar.style.backfaceVisibility = 'hidden';
+
+        mobileMenuToggle.style.zIndex = '3000';
+
+        // Force hardware acceleration on iOS
+        sidebar.style.webkitTransform = 'translateZ(0)';
+        sidebar.style.transform = 'translateZ(0)';
+    }, 10);
 }
 
 // Close mobile menu
@@ -116,6 +137,9 @@ function closeMobileMenu() {
     overlay.classList.remove('active');
     mobileMenuToggle.classList.remove('active');
     mobileMenuToggle.innerHTML = '☰';
+
+    // Reset inline styles
+    overlay.style.pointerEvents = 'auto';
 }
 
 // Setup navigation

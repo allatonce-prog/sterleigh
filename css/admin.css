@@ -2485,3 +2485,25 @@ textarea.form-control {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
+/* Force Sidebar Visible on Mobile */
+@media (max-width: 1024px) {
+    .admin-sidebar.open {
+        z-index: 9999 !important;
+        filter: none !important;
+        opacity: 1 !important;
+        background: linear-gradient(180deg, #1e1b4b 0%, #312e81 100%) !important;
+    }
+    .admin-layout {
+        z-index: auto !important;
+        transform: none !important;
+        filter: none !important;
+    }
+    /* Ensure overlay is behind sidebar */
+    .overlay.active {
+        z-index: 2000 !important;
+    }
+    .admin-sidebar.open {
+        z-index: 3000 !important;
+    }
+}

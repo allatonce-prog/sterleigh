@@ -161,6 +161,31 @@
     margin: 0;
 }
 
+/* Center title on mobile */
+@media (max-width: 768px) {
+    .admin-header {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .admin-header .header-left {
+        flex: none;
+        width: 100%;
+        text-align: center;
+    }
+
+    .admin-header .header-right {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .admin-header h2 {
+        font-size: 1.25rem;
+    }
+}
+
 .admin-content {
     padding: var(--spacing-xl);
 }

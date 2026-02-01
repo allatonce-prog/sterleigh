@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pos-system-v8';
+const CACHE_NAME = 'pos-system-v9';
 const urlsToCache = [
   './',
   './index.html',
@@ -20,7 +20,7 @@ const urlsToCache = [
 
 // Install event - cache resources
 self.addEventListener('install', event => {
-  console.log('[ServiceWorker] Installing v7...');
+  console.log('[ServiceWorker] Installing v9...');
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => {
@@ -35,12 +35,14 @@ self.addEventListener('install', event => {
   self.skipWaiting();
 });
 
-// Fetch event - Network first for HTML, cache first for assets
+// Fetch event - Network first for HTML and CSS, cache first for other assets
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
 
-  // Network first strategy for HTML files to prevent 404 errors
-  if (event.request.mode === 'navigate' || event.request.headers.get('accept').includes('text/html')) {
+  // Network first strategy for HTML and CSS files
+  if (event.request.mode === 'navigate' ||
+    event.request.headers.get('accept').includes('text/html') ||
+    event.request.url.includes('.css')) {
     event.respondWith(
       fetch(event.request)
         .then(response => {

@@ -117,40 +117,39 @@ function openMobileMenu() {
         icon.className = 'ph ph-x';
     }
 
-    // CRITICAL iOS FIX: Apply inline styles to ensure proper rendering
-    requestAnimationFrame(() => {
-        // Overlay: visible but COMPLETELY non-interactive (cannot block clicks)
-        overlay.style.cssText = `
-            display: block;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 1000;
-            pointer-events: none;
-        `;
+    // CRITICAL iOS FIX: Apply inline styles IMMEDIATELY (no RAF)
+    // Overlay: visible but non-interactive
+    overlay.style.cssText = `
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        pointer-events: none;
+    `;
 
-        // Sidebar: fully visible and interactive, above overlay
-        sidebar.style.cssText = `
-            position: fixed;
-            left: 0;
-            top: 0;
-            height: 100vh;
-            width: 280px;
-            z-index: 2000;
-            opacity: 1;
-            filter: none;
-            pointer-events: auto;
-            transform: translateZ(0);
-            -webkit-transform: translateZ(0);
-            background: linear-gradient(180deg, #1e1b4b 0%, #312e81 100%);
-        `;
+    // Sidebar: fully visible and interactive, above overlay
+    sidebar.style.cssText = `
+        position: fixed;
+        left: 0 !important;
+        top: 0;
+        height: 100vh;
+        width: 280px;
+        z-index: 2000 !important;
+        opacity: 1 !important;
+        filter: none !important;
+        pointer-events: auto !important;
+        transform: translateZ(0) !important;
+        -webkit-transform: translateZ(0) !important;
+        background: linear-gradient(180deg, #1e1b4b 0%, #312e81 100%) !important;
+        transition: left 0.3s ease;
+    `;
 
-        // Toggle button: above everything
-        mobileMenuToggle.style.zIndex = '3000';
-    });
+    // Toggle button: above everything
+    mobileMenuToggle.style.zIndex = '3000';
 }
 
 // Close mobile menu - CLEAN & SIMPLE
@@ -201,10 +200,15 @@ function setupNavigation() {
         item.addEventListener('touchend', handleNavClick, { passive: false });
 
         // iOS: Ensure item is always interactive
-        item.style.cursor = 'pointer';
-        item.style.webkitTapHighlightColor = 'rgba(255,255,255,0.1)';
-        item.style.webkitUserSelect = 'none';
-        item.style.userSelect = 'none';
+        item.style.cssText = `
+            cursor: pointer !important;
+            -webkit-tap-highlight-color: rgba(255,255,255,0.1) !important;
+            -webkit-user-select: none !important;
+            user-select: none !important;
+            pointer-events: auto !important;
+            position: relative !important;
+            z-index: 100 !important;
+        `;
     });
 }
 

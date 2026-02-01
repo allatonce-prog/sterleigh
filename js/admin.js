@@ -98,7 +98,7 @@ function setupMobileMenu() {
     });
 }
 
-// Open mobile menu - CLEAN & SIMPLE
+// Open mobile menu - SIMPLE CLASS-BASED (iOS Compatible)
 function openMobileMenu() {
     const sidebar = document.querySelector('.admin-sidebar');
     const overlay = document.getElementById('overlay');
@@ -116,43 +116,9 @@ function openMobileMenu() {
     if (icon) {
         icon.className = 'ph ph-x';
     }
-
-    // CRITICAL iOS FIX: Apply inline styles IMMEDIATELY (no RAF)
-    // Overlay: visible but non-interactive
-    overlay.style.cssText = `
-        display: block;
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(0, 0, 0, 0.5);
-        z-index: 1000;
-        pointer-events: none;
-    `;
-
-    // Sidebar: fully visible and interactive, above overlay
-    sidebar.style.cssText = `
-        position: fixed;
-        left: 0 !important;
-        top: 0;
-        height: 100vh;
-        width: 280px;
-        z-index: 2000 !important;
-        opacity: 1 !important;
-        filter: none !important;
-        pointer-events: auto !important;
-        transform: translateZ(0) !important;
-        -webkit-transform: translateZ(0) !important;
-        background: linear-gradient(180deg, #1e1b4b 0%, #312e81 100%) !important;
-        transition: left 0.3s ease;
-    `;
-
-    // Toggle button: above everything
-    mobileMenuToggle.style.zIndex = '3000';
 }
 
-// Close mobile menu - CLEAN & SIMPLE
+// Close mobile menu - SIMPLE CLASS-BASED
 function closeMobileMenu() {
     const sidebar = document.querySelector('.admin-sidebar');
     const overlay = document.getElementById('overlay');
@@ -170,12 +136,6 @@ function closeMobileMenu() {
     if (icon) {
         icon.className = 'ph ph-list';
     }
-
-    // Reset overlay
-    overlay.style.cssText = 'pointer-events: none;';
-
-    // Reset sidebar inline styles (let CSS handle it)
-    sidebar.style.cssText = '';
 }
 
 // Setup navigation

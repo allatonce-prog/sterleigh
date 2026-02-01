@@ -2540,3 +2540,53 @@ textarea.form-control {
         transform: translateY(0);
     }
 }
+
+/* iOS-Compatible Mobile Sidebar - CSS ONLY */
+@media (max-width: 1024px) {
+
+    /* Overlay - behind sidebar, non-interactive by default */
+    .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+        z-index: 1000;
+        pointer-events: none;
+    }
+
+    .overlay.active {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: none;
+        /* CRITICAL: Don't block clicks */
+    }
+
+    /* Sidebar - above overlay, fully interactive when open */
+    .admin-sidebar.open {
+        left: 0;
+        z-index: 2000;
+        opacity: 1;
+        filter: none;
+        -webkit-filter: none;
+        pointer-events: auto;
+        -webkit-transform: translateZ(0);
+        transform: translateZ(0);
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+    }
+
+    /* All sidebar children must be clickable */
+    .admin-sidebar.open * {
+        pointer-events: auto;
+    }
+
+    /* Mobile toggle above everything */
+    .mobile-menu-toggle {
+        z-index: 3000;
+    }
+}

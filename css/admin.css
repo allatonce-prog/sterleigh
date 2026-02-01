@@ -2569,15 +2569,24 @@ textarea.form-control {
     /* Sidebar - above overlay, fully interactive when open */
     .admin-sidebar.open {
         left: 0;
-        z-index: 2000;
+        z-index: 9999 !important;
+        /* Super high z-index */
         opacity: 1;
+        /* Solid background fallback prevents dimming */
+        background-color: #1e1b4b;
+        background: linear-gradient(180deg, #1e1b4b 0%, #312e81 100%);
         filter: none;
         -webkit-filter: none;
         pointer-events: auto;
-        -webkit-transform: translateZ(0);
-        transform: translateZ(0);
+        /* Force hardware acceleration and new layer */
+        transform: translate3d(0, 0, 0);
+        -webkit-transform: translate3d(0, 0, 0);
+        perspective: 1000px;
+        -webkit-perspective: 1000px;
         -webkit-backface-visibility: hidden;
         backface-visibility: hidden;
+        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+        /* shadow ensures separation */
     }
 
     /* All sidebar children must be clickable */

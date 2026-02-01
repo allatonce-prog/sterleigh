@@ -115,6 +115,11 @@ let pullToRefresh = {
             return; // Don't intercept sidebar touches
         }
 
+        // CRITICAL: Ignore touches on mobile menu toggle button
+        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        if (mobileMenuToggle && (mobileMenuToggle === e.target || mobileMenuToggle.contains(e.target))) {
+            return; // Don't intercept menu button touches
+        }
         // 1. Only allow if we are near the top of the viewport
         const touchY = e.touches[0].clientY;
         if (touchY > 150) return;

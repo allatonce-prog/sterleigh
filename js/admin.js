@@ -184,13 +184,27 @@ function setupNavigation() {
     const navItems = document.querySelectorAll('.nav-item');
 
     navItems.forEach(item => {
-        item.addEventListener('click', () => {
+        // iOS FIX: Use both click and touchend events
+        const handleNavClick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
             const tab = item.dataset.tab;
             switchTab(tab);
 
             // Close mobile menu when switching tabs
             closeMobileMenu();
-        });
+        };
+
+        // Add both click and touch events for maximum iOS compatibility
+        item.addEventListener('click', handleNavClick);
+        item.addEventListener('touchend', handleNavClick, { passive: false });
+
+        // iOS: Ensure item is always interactive
+        item.style.cursor = 'pointer';
+        item.style.webkitTapHighlightColor = 'rgba(255,255,255,0.1)';
+        item.style.webkitUserSelect = 'none';
+        item.style.userSelect = 'none';
     });
 }
 

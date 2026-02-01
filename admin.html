@@ -19,6 +19,43 @@
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="js/pagination.js"></script>
+
+    <!-- iOS Cache Buster - Force reload if old version detected -->
+    <script>
+        (function () {
+            const CURRENT_VERSION = '3.1';
+            const storedVersion = localStorage.getItem('admin_js_version');
+
+            // If version mismatch or first load, clear everything and reload
+            if (storedVersion !== CURRENT_VERSION) {
+                console.log('Version mismatch detected. Clearing cache...');
+
+                // Clear all caches
+                if ('caches' in window) {
+                    caches.keys().then(function (names) {
+                        for (let name of names) caches.delete(name);
+                    });
+                }
+
+                // Unregister service workers
+                if ('serviceWorker' in navigator) {
+                    navigator.serviceWorker.getRegistrations().then(function (registrations) {
+                        for (let registration of registrations) {
+                            registration.unregister();
+                        }
+                    });
+                }
+
+                // Update version
+                localStorage.setItem('admin_js_version', CURRENT_VERSION);
+
+                // Force reload with cache bypass
+                if (storedVersion) {
+                    window.location.reload(true);
+                }
+            }
+        })();
+    </script>
 </head>
 
 <body>

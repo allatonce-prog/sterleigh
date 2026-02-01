@@ -78,16 +78,13 @@ function setupMobileMenu() {
         }
     });
 
-    // Close when clicking overlay
-    overlay.addEventListener('click', closeMobileMenu);
-
-    // Close when clicking outside on desktop
+    // Close when clicking outside sidebar (overlay area or main content)
     document.addEventListener('click', (e) => {
-        if (window.innerWidth <= 1024) {
+        if (window.innerWidth <= 1024 && sidebar.classList.contains('open')) {
             const isClickInsideSidebar = sidebar.contains(e.target);
             const isClickOnToggle = mobileMenuToggle.contains(e.target);
 
-            if (!isClickInsideSidebar && !isClickOnToggle && sidebar.classList.contains('open')) {
+            if (!isClickInsideSidebar && !isClickOnToggle) {
                 closeMobileMenu();
             }
         }
@@ -122,7 +119,7 @@ function openMobileMenu() {
 
     // CRITICAL iOS FIX: Apply inline styles to ensure proper rendering
     requestAnimationFrame(() => {
-        // Overlay: visible but non-interactive
+        // Overlay: visible but COMPLETELY non-interactive (cannot block clicks)
         overlay.style.cssText = `
             display: block;
             position: fixed;
@@ -132,7 +129,7 @@ function openMobileMenu() {
             bottom: 0;
             background: rgba(0, 0, 0, 0.5);
             z-index: 1000;
-            pointer-events: auto;
+            pointer-events: none;
         `;
 
         // Sidebar: fully visible and interactive, above overlay

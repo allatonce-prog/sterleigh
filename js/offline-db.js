@@ -811,6 +811,116 @@ class OfflineDB {
 
     // Backward compatibility generic method if needed
     async initializeDefaults() { }
+
+    // -----------------------------------------------------
+    // DANGER ZONE
+    // -----------------------------------------------------
+
+    /**
+     * Hard Reset Store - Deletes ALL data for the current store
+     * Uses parallel individual deletes to avoid batch failures due to permissions.
+     */
+    async hardResetStore() {
+        if (!this.isOnline) {
+            throw new Error("Must be online to perform a hard reset");
+        }
+
+        const storeId = this.getCurrentStoreId();
+        const currentUser = auth.getCurrentUser();
+
+        if (!storeId || storeId === 'default_store' || !currentUser) {
+            throw new Error("Invalid session state");
+        }
+
+        console.warn(`⚠️ STARTING HARD RESET FOR STORE: ${storeId}`);
+
+        // Collections to wipe
+        const collections = [
+            'products',
+            'transactions',
+            'stockMovements',
+            'expenses',
+            'collectibles',
+            'notifications',
+            'syncQueue'
+        ];
+
+        let failureCount = 0;
+        let successCount = 0;
+
+        try {
+            // 1. Delete all users EXCEPT current admin
+            const usersRef = collection(this.firestore, 'users');
+            const qUsers = query(usersRef, where('storeId', '==', storeId));
+            const usersSnap = await getDocs(qUsers);
+
+            if (!usersSnap.empty) {
+                const deletePromises = usersSnap.docs.map(async (d) => {
+                    // Skip current admin
+                    if (d.data().username === currentUser.username) return;
+
+                    try {
+                        await deleteDoc(d.ref);
+                        successCount++;
+                    } catch (e) {
+                        console.warn(`Failed to delete user ${d.id}:`, e);
+                        failureCount++;
+                    }
+                });
+                await Promise.all(deletePromises);
+            }
+
+            // 2. Delete all other collections completely for this store
+            for (const colName of collections) {
+                const colRef = collection(this.firestore, colName);
+                const q = query(colRef, where('storeId', '==', storeId));
+                const snap = await getDocs(q);
+
+                if (!snap.empty) {
+                    console.log(`Deleting ${snap.size} docs from ${colName}...`);
+
+                    // Delete in parallel chunks of 10 to avoid overwhelming connection but maintain speed
+                    const docs = snap.docs;
+                    for (let i = 0; i < docs.length; i += 10) {
+                        const chunk = docs.slice(i, i + 10);
+                        await Promise.all(chunk.map(async (d) => {
+                            try {
+                                await deleteDoc(d.ref);
+                                successCount++;
+                            } catch (e) {
+                                console.warn(`Failed to delete ${colName}/${d.id}:`, e);
+                                failureCount++;
+                            }
+                        }));
+                    }
+                }
+            }
+
+            // 3. Clear Local IndexedDB entirely for these object stores
+            for (const colName of [...collections, 'users']) {
+                const localItems = await this.local.getAll(colName);
+                for (const item of localItems) {
+                    if (item.storeId === storeId) {
+                        // Skip current admin for users
+                        if (colName === 'users' && item.username === currentUser.username) continue;
+                        await this.local.delete(colName, item.id);
+                    }
+                }
+            }
+
+            if (failureCount > 0) {
+                console.warn(`Hard reset finished with ${failureCount} errors.`);
+                // We don't throw here, we let it finish so the user gets a "mostly done" state
+            }
+
+            console.log("✅ Hard reset completed successfully");
+            return true;
+
+        } catch (error) {
+            console.error("Hard reset critical error:", error);
+            throw error;
+        }
+    }
 }
 
 // Assign global

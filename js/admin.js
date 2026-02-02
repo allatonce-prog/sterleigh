@@ -224,15 +224,15 @@ async function switchTab(tab) {
     const selectedTab = document.getElementById(`${tab}-tab`);
     if (selectedTab) {
         selectedTab.classList.add('active');
-        // Restore scroll position if exists
-        const savedScroll = selectedTab.dataset.scrollTop;
-        if (savedScroll) {
-            selectedTab.scrollTop = parseInt(savedScroll);
-        }
-
         // Force display to ensure visibility
         selectedTab.style.display = 'block';
         selectedTab.style.opacity = '1';
+
+        // Reset scroll position of the main container
+        const adminMain = document.querySelector('.admin-main');
+        if (adminMain) {
+            adminMain.scrollTop = 0;
+        }
     } else {
         console.error(`Tab element not found: ${tab}-tab`);
         showToast('Error loading tab. Please refresh.', 'error');

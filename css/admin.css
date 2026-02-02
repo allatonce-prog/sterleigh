@@ -797,6 +797,35 @@ textarea.form-control {
         transition: margin-left 0.3s ease;
         width: 100% !important;
         min-width: 100%;
+        /* Mobile Scroll Fix */
+        height: 100vh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 80px;
+        /* Space for bottom content */
+    }
+
+    /* Fix Admin Layout for Mobile */
+    .admin-layout {
+        position: fixed;
+        /* Prevent body scroll interactions */
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    /* Enable text selection for better interaction */
+    .admin-content,
+    .settings-content,
+    input,
+    textarea {
+        user-select: text !important;
+        -webkit-user-select: text !important;
+    }
+
+    /* Ensure table container doesn't clip content weirdly */
+    .table-container {
+        overflow: visible;
     }
 
     .admin-main.sidebar-open {

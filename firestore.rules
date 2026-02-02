@@ -18,7 +18,8 @@ service cloud.firestore {
     match /stores/{storeId} {
       allow read: if true;
       allow create: if true; // Allow store creation
-      allow update, delete: if false; // Prevent modification
+      allow update: if true; // Allow updating store
+      allow delete: if true; // Allow store deletion (for hard reset)
     }
 
     // Users collection
@@ -26,7 +27,7 @@ service cloud.firestore {
       allow read: if true; // Allow reading to check credentials
       allow create: if true; // Allow user creation during registration
       allow update: if true; // Allow password changes, etc.
-      allow delete: if false; // Prevent user deletion
+      allow delete: if true; // Allow user deletion (for hard reset)
     }
 
     // Settings collection - must have storeId
@@ -83,6 +84,20 @@ service cloud.firestore {
                     && isValidStoreAccess(request.resource.data.storeId);
       allow update: if resource.data.storeId == request.resource.data.storeId;
       allow delete: if resource.data.storeId != null;
+    }
+
+    // Notifications - NEW RULE FOR NOTIFICATIONS
+    match /notifications/{notifId} {
+      allow read: if resource.data.storeId != null;
+      allow create: if request.resource.data.storeId != null 
+                    && isValidStoreAccess(request.resource.data.storeId);
+      allow update: if resource.data.storeId == request.resource.data.storeId;
+      allow delete: if resource.data.storeId != null;
+    }
+    
+    // SyncQueue - NEW RULE FOR SYNC QUEUE
+    match /syncQueue/{queueId} {
+        allow read, write: if true;
     }
 
     // Catch-all for any other collections

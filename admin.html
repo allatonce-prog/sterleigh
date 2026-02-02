@@ -747,12 +747,29 @@
                                         </button>
                                     </div>
                                 </div>
-                            </form>
                         </div>
+
+                        <!-- Danger Zone -->
+                        <div class="settings-section"
+                            style="border: 1px solid var(--danger); background: rgba(239, 68, 68, 0.05);">
+                            <h4 style="color: var(--danger);">Danger Zone</h4>
+                            <div class="form-group">
+                                <p
+                                    style="font-size: 0.9rem; color: var(--danger); margin-bottom: 0.5rem; font-weight: 500;">
+                                    This action will permanently delete ALL data (Products, Sales, History, Users).
+                                    Only your current admin account will remain.
+                                </p>
+                                <button type="button" class="btn btn-danger" onclick="performHardReset()">
+                                    <i class="ph ph-warning-circle"></i> HARD RESET SYSTEM
+                                </button>
+                            </div>
+                        </div>
+                        </form>
                     </div>
                 </div>
             </div>
-        </main>
+    </div>
+    </main>
     </div>
 
     <!-- Product Modal -->

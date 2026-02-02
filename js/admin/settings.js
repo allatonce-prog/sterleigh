@@ -201,6 +201,34 @@ async function saveSettings() {
     }
 }
 
+// Hard Factory Reset
+async function performHardReset() {
+    // Double confirmation
+    if (!confirm('🛑 DANGER ZONE 🛑\n\nAre you ABSOLUTELY SURE you want to delete EVERYTHING?\n\nThis will permanently delete:\n- All Products\n- All Sales & History\n- All Expenses & Collectibles\n- All Users (Except you)\n\nThis action cannot be undone!')) {
+        return;
+    }
+
+    const verification = prompt('Type "DELETE" to confirm this action:');
+    if (verification !== 'DELETE') {
+        showToast('Reset cancelled. Verification failed.', 'info');
+        return;
+    }
+
+    showLoading('Wiping database...');
+    try {
+        await db.hardResetStore();
+
+        hideLoading();
+        alert('System has been reset successfully. You will now be logged out.');
+        auth.logout();
+
+    } catch (error) {
+        hideLoading();
+        console.error('Reset failed:', error);
+        showToast('Reset failed: ' + error.message, 'error');
+    }
+}
+
 // Reset settings to default
 function resetSettings() {
     if (confirm('Are you sure you want to reset all settings to default values?')) {

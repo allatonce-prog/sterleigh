@@ -13,10 +13,13 @@ window.loadSales = async function () {
     await filterSales(window.currentSalesFilter);
 };
 
-window.filterSales = async function (filter) {
+window.filterSales = async function (filter, keepPage = false) {
     console.log('filterSales called with filter:', filter);
     window.currentSalesFilter = filter;
-    currentSalesPage = 1; // Reset to first page when filter changes
+
+    if (!keepPage) {
+        currentSalesPage = 1; // Reset to first page only if not paginating
+    }
 
     // Update filter button states
     const filterBtns = document.querySelectorAll('.sales-filter-btn');
@@ -262,7 +265,7 @@ function formatTransactionId(id) {
 // Pagination function
 window.changeSalesPage = function (page) {
     currentSalesPage = page;
-    filterSales(window.currentSalesFilter);
+    filterSales(window.currentSalesFilter, true);
 
     // Scroll to top of sales list
     const salesView = document.getElementById('salesView');

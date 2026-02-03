@@ -61,7 +61,11 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  /* Aggressive global touch-action and user-select removed to fix Android scrolling */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  /* Prevent text selection specifically in POS cashier view */
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 html {

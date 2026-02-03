@@ -143,28 +143,32 @@ function setupNavigation() {
     const navItems = document.querySelectorAll('.nav-item');
 
     navItems.forEach(item => {
-        // Robust click handler for all devices
-        item.addEventListener('click', (e) => {
+        // iOS FIX: Use both click and touchend events
+        const handleNavClick = (e) => {
             e.preventDefault();
             e.stopPropagation();
 
             const tab = item.dataset.tab;
-            if (!tab) return;
-
-            console.log('Switching to tab:', tab);
-
-            // Switch the tab content
             switchTab(tab);
 
-            // Close mobile menu immediately for responsive feel
-            if (window.innerWidth <= 1024) {
-                closeMobileMenu();
-            }
-        });
+            // Close mobile menu when switching tabs
+            closeMobileMenu();
+        };
 
-        // Ensure proper cursor and interaction state via CSS
-        item.style.cursor = 'pointer';
-        item.style.pointerEvents = 'auto';
+        // Add both click and touch events for maximum iOS compatibility
+        item.addEventListener('click', handleNavClick);
+        item.addEventListener('touchend', handleNavClick, { passive: false });
+
+        // iOS: Ensure item is always interactive
+        item.style.cssText = `
+            cursor: pointer !important;
+            -webkit-tap-highlight-color: rgba(255,255,255,0.1) !important;
+            -webkit-user-select: none !important;
+            user-select: none !important;
+            pointer-events: auto !important;
+            position: relative !important;
+            z-index: 100 !important;
+        `;
     });
 }
 

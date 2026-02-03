@@ -315,11 +315,11 @@ async function filterInventoryProducts(query, filter) {
           <span class="stock-status ${stockStatus}">${stockStatus.toUpperCase()}</span>
         </td>
         <td>
-          <div class="inventory-actions" style="display: flex; gap: 0.25rem; flex-wrap: wrap; justify-content: flex-end;">
-            <button class="btn btn-success btn-sm" onclick="quickStockIn('${product.id}')" style="padding: 0.25rem 0.5rem;">+</button>
-            <button class="btn btn-warning btn-sm" onclick="quickStockOut('${product.id}')" style="padding: 0.25rem 0.5rem;">-</button>
-            <button class="btn btn-primary btn-sm" onclick="editProduct('${product.id}')" style="padding: 0.25rem 0.5rem;">✏️</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteProduct('${product.id}')" style="padding: 0.25rem 0.5rem;">🗑️</button>
+          <div class="inventory-actions">
+            <button class="btn btn-success btn-sm" onclick="quickStockIn('${product.id}')">+</button>
+            <button class="btn btn-warning btn-sm" onclick="quickStockOut('${product.id}')">-</button>
+            <button class="btn btn-primary btn-sm" onclick="editProduct('${product.id}')">✏️</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProduct('${product.id}')">🗑️</button>
           </div>
         </td>
       </tr>

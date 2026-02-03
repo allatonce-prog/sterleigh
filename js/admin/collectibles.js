@@ -6,8 +6,6 @@ let currentCollectiblesSearch = '';
 
 // Load collectibles
 async function loadCollectibles() {
-    setupCollectiblesFilters(); // Ensure filters are active
-
     const listContainer = document.getElementById('collectiblesList');
     if (!listContainer) return;
 

@@ -107,8 +107,11 @@ class MobileStabilityManager {
     // Prevent iOS-specific behaviors
     preventIOSBehaviors() {
         // Prevent bounce/rubber-banding
-        // Prevent bounce/rubber-banding - REMOVED as it was passive/incomplete and handled by css/pull-to-refresh logic
-        // document.addEventListener('touchmove', ...);
+        document.addEventListener('touchmove', (e) => {
+            if (e.target.closest('.scrollable, .modal-body, .tab-content, .cart-items')) {
+                return; // Allow scrolling in specific containers
+            }
+        }, { passive: true });
 
         // Prevent pull-to-refresh on certain elements
         let startY = 0;

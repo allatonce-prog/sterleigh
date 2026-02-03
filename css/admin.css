@@ -195,6 +195,7 @@
 
 .admin-content {
     padding: var(--spacing-xl);
+    touch-action: pan-y;
 }
 
 /* Dashboard Stats */
@@ -452,6 +453,8 @@ textarea.form-control {
 /* Tabs */
 .tabs {
     display: none;
+    min-height: calc(100vh - 100px);
+    touch-action: pan-y;
 }
 
 .tabs.active {
@@ -527,12 +530,14 @@ textarea.form-control {
 
 @media (max-width: 1024px) {
     .admin-layout {
-        position: relative;
+        position: relative !important;
+        display: block !important;
+        height: auto !important;
     }
 
     .admin-sidebar {
         position: fixed;
-        left: -260px;
+        left: -280px;
         top: 0;
         height: 100vh;
         z-index: 1001;
@@ -545,12 +550,12 @@ textarea.form-control {
     }
 
     .admin-main {
-        margin-left: 0;
-        transition: margin-left 0.3s ease;
+        margin-left: 0 !important;
+        transition: none !important;
     }
 
     .admin-main.sidebar-open {
-        margin-left: 260px;
+        margin-left: 0 !important;
     }
 
     .mobile-menu-toggle {
@@ -792,26 +797,46 @@ textarea.form-control {
         left: 0;
     }
 
-    .admin-main {
-        margin-left: 0;
-        transition: margin-left 0.3s ease;
+    /* Fix Admin Layout for Mobile - FULL NATIVE BODY SCROLL */
+    .admin-layout {
+        display: block !important;
+        position: relative !important;
         width: 100% !important;
-        min-width: 100%;
-        /* Mobile Scroll Fix */
-        height: 100vh;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: 80px;
-        /* Space for bottom content */
+        min-height: 100vh;
+        overflow: visible !important;
+        /* z-index removed to prevent stacking context traps */
     }
 
-    /* Fix Admin Layout for Mobile */
-    .admin-layout {
-        position: fixed;
-        /* Prevent body scroll interactions */
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
+    .admin-main {
+        margin-left: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 100vh;
+        overflow: visible !important;
+        position: relative !important;
+        padding-bottom: 60px;
+        touch-action: auto !important;
+    }
+
+    .admin-header {
+        position: sticky !important;
+        top: 0 !important;
+        left: 0;
+        right: 0;
+        z-index: 1000 !important;
+        width: 100% !important;
+        background: var(--white);
+        box-shadow: var(--shadow-sm);
+        padding: 0.75rem 1rem !important;
+        padding-left: 4.5rem !important;
+        /* Space for the floating toggle */
+    }
+
+    .admin-content {
+        padding: 0.5rem !important;
+        overflow: visible !important;
+        min-height: auto !important;
+        touch-action: auto !important;
     }
 
     /* Enable text selection for better interaction */
@@ -1972,109 +1997,109 @@ textarea.form-control {
     /* Hide Cashier */
     .data-table td[data-label="Cashier"] {
         display: none !important;
+    }
 
-        /* Mobile Reports Improvements */
-        #reports-tab .stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            /* 2 Columns */
-            gap: 0.75rem;
-        }
+    /* Mobile Reports Improvements */
+    #reports-tab .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        /* 2 Columns */
+        gap: 0.75rem;
+    }
 
-        #reports-tab .stat-card {
-            padding: 0.75rem;
-        }
+    #reports-tab .stat-card {
+        padding: 0.75rem;
+    }
 
-        #reports-tab .stat-icon {
-            width: 32px;
-            height: 32px;
-            font-size: 1.1rem;
-            margin-bottom: 0.25rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+    #reports-tab .stat-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 1.1rem;
+        margin-bottom: 0.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
 
-        #reports-tab .stat-info h3 {
-            font-size: 0.7rem;
-            margin-bottom: 0;
-        }
+    #reports-tab .stat-info h3 {
+        font-size: 0.7rem;
+        margin-bottom: 0;
+    }
 
-        #reports-tab .stat-value {
-            font-size: 1rem;
-            /* Slightly smaller to fit */
-        }
+    #reports-tab .stat-value {
+        font-size: 1rem;
+        /* Slightly smaller to fit */
+    }
 
-        /* Analytics Table Card Layout */
-        .stock-movement-analytics .data-table td[data-label="Period"] {
-            order: 1;
-            width: 100%;
-            border-bottom: 1px dashed #eee;
-            margin-bottom: 0.5rem;
-            padding-bottom: 0.5rem;
-            font-size: 1rem;
-            color: var(--dark);
-        }
+    /* Analytics Table Card Layout */
+    .stock-movement-analytics .data-table td[data-label="Period"] {
+        order: 1;
+        width: 100%;
+        border-bottom: 1px dashed #eee;
+        margin-bottom: 0.5rem;
+        padding-bottom: 0.5rem;
+        font-size: 1rem;
+        color: var(--dark);
+    }
 
-        .stock-movement-analytics .data-table td[data-label="Stock In"] {
-            order: 2;
-            width: 33%;
-            text-align: center;
-            font-size: 1rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
+    .stock-movement-analytics .data-table td[data-label="Stock In"] {
+        order: 2;
+        width: 33%;
+        text-align: center;
+        font-size: 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
 
-        .stock-movement-analytics .data-table td[data-label="Stock In"]::before {
-            content: "IN";
-            font-size: 0.65rem;
-            color: var(--gray-500);
-            margin-bottom: 2px;
-            font-weight: 600;
-        }
+    .stock-movement-analytics .data-table td[data-label="Stock In"]::before {
+        content: "IN";
+        font-size: 0.65rem;
+        color: var(--gray-500);
+        margin-bottom: 2px;
+        font-weight: 600;
+    }
 
-        .stock-movement-analytics .data-table td[data-label="Stock Out"] {
-            order: 3;
-            width: 33%;
-            text-align: center;
-            font-size: 1rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
+    .stock-movement-analytics .data-table td[data-label="Stock Out"] {
+        order: 3;
+        width: 33%;
+        text-align: center;
+        font-size: 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
 
-        .stock-movement-analytics .data-table td[data-label="Stock Out"]::before {
-            content: "OUT";
-            font-size: 0.65rem;
-            color: var(--gray-500);
-            margin-bottom: 2px;
-            font-weight: 600;
-        }
+    .stock-movement-analytics .data-table td[data-label="Stock Out"]::before {
+        content: "OUT";
+        font-size: 0.65rem;
+        color: var(--gray-500);
+        margin-bottom: 2px;
+        font-weight: 600;
+    }
 
-        .stock-movement-analytics .data-table td[data-label="Net Change"] {
-            order: 4;
-            width: 33%;
-            text-align: center;
-            font-size: 1.1rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
+    .stock-movement-analytics .data-table td[data-label="Net Change"] {
+        order: 4;
+        width: 33%;
+        text-align: center;
+        font-size: 1.1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
 
-        .stock-movement-analytics .data-table td[data-label="Net Change"]::before {
-            content: "NET";
-            font-size: 0.65rem;
-            color: var(--gray-500);
-            margin-bottom: 2px;
-            font-weight: 600;
-        }
+    .stock-movement-analytics .data-table td[data-label="Net Change"]::before {
+        content: "NET";
+        font-size: 0.65rem;
+        color: var(--gray-500);
+        margin-bottom: 2px;
+        font-weight: 600;
+    }
 
-        /* Hide Monetary Values on mobile to keep it clean */
-        .stock-movement-analytics .data-table td[data-label="Value In"],
-        .stock-movement-analytics .data-table td[data-label="Value Out"] {
-            display: none !important;
-        }
+    /* Hide Monetary Values on mobile to keep it clean */
+    .stock-movement-analytics .data-table td[data-label="Value In"],
+    .stock-movement-analytics .data-table td[data-label="Value Out"] {
+        display: none !important;
     }
 }
 
@@ -2567,64 +2592,5 @@ textarea.form-control {
     to {
         opacity: 1;
         transform: translateY(0);
-    }
-}
-
-/* iOS-Compatible Mobile Sidebar - CSS ONLY */
-@media (max-width: 1024px) {
-
-    /* Overlay - behind sidebar, non-interactive by default */
-    .overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(0, 0, 0, 0.5);
-        opacity: 0;
-        visibility: hidden;
-        transition: opacity 0.3s ease, visibility 0.3s ease;
-        z-index: 1000;
-        pointer-events: none;
-    }
-
-    .overlay.active {
-        opacity: 1;
-        visibility: visible;
-        pointer-events: none;
-        /* CRITICAL: Don't block clicks */
-    }
-
-    /* Sidebar - above overlay, fully interactive when open */
-    .admin-sidebar.open {
-        left: 0;
-        z-index: 9999 !important;
-        /* Super high z-index */
-        opacity: 1;
-        /* Solid background fallback prevents dimming */
-        background-color: #1e1b4b;
-        background: linear-gradient(180deg, #1e1b4b 0%, #312e81 100%);
-        filter: none;
-        -webkit-filter: none;
-        pointer-events: auto;
-        /* Force hardware acceleration and new layer */
-        transform: translate3d(0, 0, 0);
-        -webkit-transform: translate3d(0, 0, 0);
-        perspective: 1000px;
-        -webkit-perspective: 1000px;
-        -webkit-backface-visibility: hidden;
-        backface-visibility: hidden;
-        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
-        /* shadow ensures separation */
-    }
-
-    /* All sidebar children must be clickable */
-    .admin-sidebar.open * {
-        pointer-events: auto;
-    }
-
-    /* Mobile toggle above everything */
-    .mobile-menu-toggle {
-        z-index: 3000;
     }
 }

@@ -171,3 +171,114 @@ function setupCollectiblesFilters() {
         }
     }
 }
+
+// View Collectible Details
+window.viewCollectibleDetails = async function (id) {
+    try {
+        const collectible = await db.get('collectibles', id);
+        if (!collectible) {
+            showToast('Collectible not found', 'error');
+            return;
+        }
+
+        // Create modal content
+        const modal = document.createElement('div');
+        modal.className = 'modal active';
+        modal.style.zIndex = '10000';
+
+        const balance = collectible.totalAmount - (collectible.paidAmount || 0);
+        const statusClass = collectible.status === 'paid' ? 'badge-success' : (collectible.paidAmount > 0 ? 'badge-warning' : 'badge-danger');
+        const statusText = collectible.status === 'paid' ? 'Paid' : (collectible.paidAmount > 0 ? 'Partial' : 'Unpaid');
+
+        modal.innerHTML = `
+            <div class="modal-content" style="max-width: 500px;">
+                <div class="modal-header">
+                    <h2>Collectible Details</h2>
+                    <button class="modal-close" onclick="this.closest('.modal').remove()">×</button>
+                </div>
+                <div class="modal-body">
+                    <div style="text-align: center; margin-bottom: 1.5rem;">
+                        <div style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem;">${escapeHtml(collectible.customerName)}</div>
+                        <div style="color: var(--gray-500); font-size: 0.9rem;">
+                            Created on ${new Date(collectible.createdAt).toLocaleString()}
+                        </div>
+                        <div style="margin-top: 0.5rem;">
+                             <span class="badge ${statusClass}">${statusText}</span>
+                        </div>
+                    </div>
+
+                    <div style="background: var(--light); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span style="color: var(--gray-600);">Total Amount</span>
+                            <span style="font-weight: 600;">${formatCurrency(collectible.totalAmount)}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span style="color: var(--gray-600);">Paid Amount</span>
+                            <span style="font-weight: 600; color: var(--success);">${formatCurrency(collectible.paidAmount || 0)}</span>
+                        </div>
+                        <div style="border-top: 1px dashed var(--gray-300); margin: 0.5rem 0;"></div>
+                        <div style="display: flex; justify-content: space-between; font-size: 1.1rem;">
+                            <span style="font-weight: 600;">Balance</span>
+                            <span style="font-weight: 700; color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'};">${formatCurrency(balance)}</span>
+                        </div>
+                    </div>
+
+                    <h4 style="margin-bottom: 0.5rem; border-bottom: 1px solid var(--gray-200); padding-bottom: 0.5rem;">Items</h4>
+                    <div style="max-height: 200px; overflow-y: auto; margin-bottom: 1rem;">
+                        ${collectible.items.map(item => `
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                                <div>
+                                    <div>${escapeHtml(item.name)}</div>
+                                    <div style="font-size: 0.8rem; color: var(--gray-500);">
+                                        ${item.quantity} x ${formatCurrency(item.price)}
+                                    </div>
+                                </div>
+                                <div style="font-weight: 500;">
+                                    ${formatCurrency(item.total)}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    ${collectible.notes ? `
+                        <div style="margin-top: 1rem;">
+                            <h4 style="font-size: 0.9rem; margin-bottom: 0.25rem;">Notes</h4>
+                            <div style="background: #fff; border: 1px solid var(--gray-200); padding: 0.75rem; border-radius: 4px; font-size: 0.9rem; color: var(--gray-700);">
+                                ${escapeHtml(collectible.notes)}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--gray-500); text-align: right;">
+                        Processed by: ${collectible.cashierName || collectible.cashier}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="this.closest('.modal').remove()">Close</button>
+
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+    } catch (error) {
+        console.error('Error viewing collectible:', error);
+        showToast('Error loading details', 'error');
+    }
+};
+
+// Helper for direct payment from details
+window.showPaymentModalFromInfo = function (id) {
+    // Check if we are in admin context, payment might differ or re-use logic.
+    // For now, let's just close details and rely on standard flow or just show a toast that 
+    // payment recording is a cashier function? 
+    // Looking at the codebase, admins CAN see payments but recording might be better in cashier view or we need to add admin payment logic.
+    // The user didn't ask for payment logic here, just "details error".
+    // I'll leave the button but just close the modal for now or show "feature not available".
+    // Actually, usually admin monitors. Let's just remove the button logic or redirect.
+    // Ideally admin should be able to record payment too. 
+
+    // For now, let's keep it simple and just show a message.
+    showToast('Please use Cashier interface to record payments.', 'info');
+};

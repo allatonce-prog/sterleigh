@@ -380,9 +380,17 @@ async function loadDashboard() {
 
     // Filter today's collectibles (unpaid only)
     const todayCollectiblesList = collectibles.filter(c => {
-        const colDate = new Date(c.date);
+        // Collectibles use createdAt primarily, fallback to date
+        const dateStr = c.createdAt || c.date;
+        if (!dateStr) return false;
+
+        const colDate = new Date(dateStr);
         colDate.setHours(0, 0, 0, 0);
-        return colDate.getTime() === today.getTime() && c.status !== 'paid';
+
+        // We include all that were *created* today and are not fully paid immediately
+        // (If it was created today and fully paid today instantly, it might be counted as just a sale? 
+        // But usually collectibles start as unpaid/partial. If paidAmount < totalAmount it is outstanding debt)
+        return colDate.getTime() === today.getTime();
     });
 
     const todaySales = todayTransactions.reduce((sum, t) => {
@@ -399,11 +407,18 @@ async function loadDashboard() {
     const todayCollectiblesTotal = todayCollectiblesList.reduce((sum, c) => {
         const totalAmount = Number(c.totalAmount) || 0;
         const paidAmount = Number(c.paidAmount) || 0;
+        // The "amount to subtract from profit" is the *outstanding debt created today*
+        // i.e., the value of goods given out but not paid for.
         const balance = totalAmount - paidAmount;
-        return sum + balance;
+        return sum + Math.max(0, balance);
     }, 0);
 
     // Net Profit = Sales - Expenses - Collectibles
+    // Note: Sales usually includes cash received. 
+    // If a collectible is created, is it a sale? 
+    // Usually: Sales = Total Cash In. 
+    // Profit = (Cash In) - Expenses - (New Debt/Cost of goods sold on credit?)
+    // The user requested: Sales - Expenses - Collectibles
     const todayNetProfit = todaySales - todayExpensesTotal - todayCollectiblesTotal;
 
     const lowStockThreshold = getLowStockThreshold();

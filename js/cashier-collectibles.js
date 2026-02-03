@@ -166,6 +166,9 @@ async function renderCollectibles() {
                                 ${status}
                             </span>
                             ${balance > 0 ? `
+                                <button class="btn btn-outline-primary btn-sm" onclick="addToExistingCollectible('${c.customerName}')" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+                                    <i class="ph ph-plus"></i> Add Items
+                                </button>
                                 <button class="btn btn-primary btn-sm" onclick="showCollectPaymentModal('${c.id}')" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
                                     <i class="ph ph-money"></i> Collect
                                 </button>

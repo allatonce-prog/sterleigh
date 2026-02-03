@@ -564,12 +564,48 @@
             let collectibleSelectedItems = [];
             let collectibleProducts = [];
 
+            window.addToExistingCollectible = async function (customerName) {
+                const modal = document.getElementById('addCollectibleModal');
+                modal.style.display = 'flex';
+
+                // Pre-fill and lock customer name
+                const nameInput = document.getElementById('collectibleCustomer');
+                nameInput.value = customerName;
+                nameInput.readOnly = true;
+                nameInput.style.backgroundColor = 'var(--gray-100)';
+
+                // Set modal title context (optional UI enhancement)
+                const header = modal.querySelector('.modal-header h2');
+                if (header) header.textContent = `Add to ${customerName}'s Tab`;
+
+                // Reset other fields
+                document.getElementById('collectibleNotes').value = '';
+                document.getElementById('collectibleProductSearch').value = '';
+                collectibleSelectedItems = [];
+                isCollectibleListExpanded = false;
+
+                // Load products
+                await loadCollectibleProducts();
+                updateCollectibleSelectedItems();
+
+                // Uncheck all checkboxes
+                document.querySelectorAll('.collectible-product-checkbox').forEach(cb => cb.checked = false);
+            };
+
             window.showAddCollectibleModal = async function () {
                 const modal = document.getElementById('addCollectibleModal');
                 modal.style.display = 'flex';
 
-                // Reset form
-                document.getElementById('collectibleCustomer').value = '';
+                // Reset header title
+                const header = modal.querySelector('.modal-header h2');
+                if (header) header.textContent = 'Add Collectible';
+
+                // Reset form and unlock customer name
+                const nameInput = document.getElementById('collectibleCustomer');
+                nameInput.value = '';
+                nameInput.readOnly = false;
+                nameInput.style.backgroundColor = '';
+
                 document.getElementById('collectibleNotes').value = '';
                 document.getElementById('collectibleProductSearch').value = '';
                 collectibleSelectedItems = [];
@@ -707,7 +743,8 @@
                                 price: product.price,
                                 quantity: 1,
                                 total: product.price,
-                                maxStock: product.stock
+                                maxStock: product.stock,
+                                alternativePrices: product.alternativePrices || []
                             });
                             addedCount++;
                         }
@@ -752,7 +789,8 @@
                         price: product.price,
                         quantity: 1,
                         total: product.price,
-                        maxStock: product.stock
+                        maxStock: product.stock,
+                        alternativePrices: product.alternativePrices || []
                     });
                 }
 
@@ -804,7 +842,14 @@
                         <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem; border-bottom: 1px solid var(--gray-200);">
                             <div style="flex: 1;">
                                 <div style="font-weight: 600;">${escapeHtml(item.name)}</div>
-                                <div style="font-size: 0.85rem; color: var(--gray-500);">${formatCurrency(item.price)} each</div>
+                                <div style="font-size: 0.85rem; color: var(--gray-500); display: flex; align-items: center;">
+                                    ${formatCurrency(item.price)} each
+                                    ${item.alternativePrices && item.alternativePrices.length > 0 ?
+                        `<button onclick="showCollectiblePriceSelector('${item.productId}')" style="background: none; border: 1px solid var(--primary); color: var(--primary); border-radius: 4px; padding: 0 4px; margin-left: 8px; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; gap: 4px;">
+                                            <i class="ph ph-tag"></i> Price
+                                        </button>`
+                        : ''}
+                                </div>
                             </div>
                             <div style="display: flex; align-items: center; gap: 0.5rem;">
                                 <button class="btn btn-sm" onclick="updateCollectibleQuantity('${item.productId}', -1)" style="width: 30px; height: 30px; padding: 0;">-</button>
@@ -821,6 +866,102 @@
                     </div>
                 `;
             }
+
+            // Collectible Price Selection
+            window.showCollectiblePriceSelector = function (productId) {
+                const item = collectibleSelectedItems.find(i => i.productId === productId);
+                if (!item || !item.alternativePrices || item.alternativePrices.length === 0) return;
+
+                // Create modal if not exists (reuse ID but ensure unique context if needed, or just create a new one)
+                // We'll create a specific one for collectibles to avoid conflict with main POS
+                let modal = document.getElementById('collectiblePriceSelectorModal');
+                if (!modal) {
+                    modal = document.createElement('div');
+                    modal.id = 'collectiblePriceSelectorModal';
+                    modal.className = 'modal';
+                    modal.innerHTML = `
+                        <div class="modal-content" style="max-width: 400px;">
+                            <div class="modal-header">
+                                <h2>Select Price</h2>
+                                <button class="modal-close" onclick="closeCollectiblePriceSelector()">×</button>
+                            </div>
+                            <div class="modal-body">
+                                <div id="collectiblePriceOptionsList" style="display: flex; flex-direction: column; gap: 0.5rem;"></div>
+                            </div>
+                        </div>
+                    `;
+                    document.body.appendChild(modal);
+
+                    modal.addEventListener('click', (e) => {
+                        if (e.target.id === 'collectiblePriceSelectorModal') closeCollectiblePriceSelector();
+                    });
+                }
+
+                const list = document.getElementById('collectiblePriceOptionsList');
+                list.innerHTML = '';
+
+                // Get base price from products list to ensure we have the original default
+                const productMaster = collectibleProducts.find(p => p.id === productId);
+                const basePrice = productMaster ? productMaster.price : item.price;
+                const currentPrice = item.price;
+
+                // Base Price Button
+                const baseBtn = document.createElement('button');
+                baseBtn.className = 'btn btn-outline-primary';
+                baseBtn.style.display = 'flex';
+                baseBtn.style.justifyContent = 'space-between';
+                baseBtn.style.alignItems = 'center';
+                baseBtn.style.padding = '1rem';
+                if (basePrice === currentPrice) {
+                    baseBtn.className = 'btn btn-primary';
+                    baseBtn.style.color = 'white';
+                }
+
+                baseBtn.innerHTML = `<span>Default Price</span> <strong>${formatCurrency(basePrice)}</strong>`;
+                baseBtn.onclick = () => selectCollectibleItemPrice(productId, basePrice);
+                list.appendChild(baseBtn);
+
+                // Alternative Prices
+                item.alternativePrices.forEach(alt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn btn-outline-secondary';
+                    btn.style.display = 'flex';
+                    btn.style.justifyContent = 'space-between';
+                    btn.style.alignItems = 'center';
+                    btn.style.padding = '1rem';
+
+                    if (alt.price === currentPrice) {
+                        btn.className = 'btn btn-primary';
+                        btn.style.color = 'white';
+                    }
+
+                    btn.innerHTML = `<span>${escapeHtml(alt.name)}</span> <strong>${formatCurrency(alt.price)}</strong>`;
+                    btn.onclick = () => selectCollectibleItemPrice(productId, alt.price);
+                    list.appendChild(btn);
+                });
+
+                modal.classList.add('active'); // Use class to show
+                modal.style.display = 'flex'; // Ensure display flex is set
+            };
+
+            window.closeCollectiblePriceSelector = function () {
+                const modal = document.getElementById('collectiblePriceSelectorModal');
+                if (modal) {
+                    modal.classList.remove('active');
+                    modal.style.display = 'none';
+                }
+            };
+
+            window.selectCollectibleItemPrice = function (productId, price) {
+                const item = collectibleSelectedItems.find(i => i.productId === productId);
+                if (item) {
+                    item.price = parseFloat(price);
+                    item.total = item.quantity * item.price;
+                    updateCollectibleSelectedItems();
+                    showToast('Price updated', 'success');
+                }
+                closeCollectiblePriceSelector();
+            };
 
             window.saveCollectible = async function () {
                 const customerName = document.getElementById('collectibleCustomer').value.trim();
@@ -840,24 +981,66 @@
 
                 try {
                     const user = auth.getCurrentUser();
-                    const totalAmount = collectibleSelectedItems.reduce((sum, item) => sum + item.total, 0);
+                    const newItemsTotal = collectibleSelectedItems.reduce((sum, item) => sum + item.total, 0);
 
-                    const collectible = {
-                        customerName: customerName,
-                        items: collectibleSelectedItems,
-                        totalAmount: totalAmount,
-                        paidAmount: 0,
-                        status: 'pending',
-                        notes: notes,
-                        cashier: user.username,
-                        cashierName: user.name || user.username,
-                        storeId: user.storeId,
-                        createdAt: new Date().toISOString(),
-                        updatedAt: new Date().toISOString()
-                    };
+                    // Check for existing pending collectible for this customer
+                    const allCollectibles = await db.getAll('collectibles');
+                    const existingCollectible = allCollectibles.find(c =>
+                        c.storeId === user.storeId &&
+                        c.customerName.toLowerCase() === customerName.toLowerCase() &&
+                        c.status !== 'paid'
+                    );
 
-                    await db.add('collectibles', collectible);
+                    if (existingCollectible) {
+                        // MERGE with existing record
+                        console.log('Merging with existing collectible:', existingCollectible.id);
 
+                        // Update fields
+                        existingCollectible.items = [...existingCollectible.items, ...collectibleSelectedItems];
+                        existingCollectible.totalAmount += newItemsTotal;
+                        existingCollectible.updatedAt = new Date().toISOString();
+
+                        // Append notes if any
+                        if (notes) {
+                            existingCollectible.notes = (existingCollectible.notes ? existingCollectible.notes + ' | ' : '') + notes;
+                        }
+
+                        // Determine new status (unlikely to change from pending/partial to paid here, but good practice)
+                        if (existingCollectible.paidAmount >= existingCollectible.totalAmount) {
+                            existingCollectible.status = 'paid';
+                        } else {
+                            // If it was partial/pending, it remains so, or switches from partial to pending if we are strict, 
+                            // but 'pending' usually just means not paid. 
+                            // Let's ensure it stays 'unpaid' logic-wise if balance > 0.
+                            // The current logic seems to use 'paid' vs others. 
+                            // If we add debt, it definitely is NOT paid.
+                            existingCollectible.status = 'pending';
+                        }
+
+                        await db.update('collectibles', existingCollectible);
+                        showToast('Added to existing customer balance', 'info');
+
+                    } else {
+                        // CREATE NEW record
+                        const collectible = {
+                            customerName: customerName,
+                            items: collectibleSelectedItems,
+                            totalAmount: newItemsTotal,
+                            paidAmount: 0,
+                            status: 'pending',
+                            notes: notes,
+                            cashier: user.username,
+                            cashierName: user.name || user.username,
+                            storeId: user.storeId,
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString()
+                        };
+
+                        await db.add('collectibles', collectible);
+                        showToast('New collectible created', 'success');
+                    }
+
+                    // Stock Deduction - Common for both cases
                     for (const item of collectibleSelectedItems) {
                         const product = await db.get('products', item.productId);
                         if (product) {
@@ -881,9 +1064,10 @@
                     }
 
                     hideLoading();
-                    showToast('Collectible saved successfully', 'success');
                     closeAddCollectibleModal();
-                    loadCollectibles();
+                    if (typeof loadCollectibles === 'function') {
+                        loadCollectibles();
+                    }
 
                 } catch (error) {
                     hideLoading();
@@ -1010,9 +1194,14 @@
                                 <div style="margin-top: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
                                     <span class="collectible-status ${statusClass}">${statusText}</span>
                                     ${c.status !== 'paid' ? `
-                                        <button class="btn btn-primary btn-sm" onclick="showCollectPaymentModal('${c.id}')" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">
-                                            <i class="ph ph-currency-circle-dollar"></i> Collect
-                                        </button>
+                                        <div style="display: flex; gap: 0.5rem;">
+                                            <button class="btn btn-outline-primary btn-sm" onclick="addToExistingCollectible('${c.customerName}')" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">
+                                                <i class="ph ph-plus"></i> Add Items
+                                            </button>
+                                            <button class="btn btn-primary btn-sm" onclick="showCollectPaymentModal('${c.id}')" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">
+                                                <i class="ph ph-currency-circle-dollar"></i> Collect
+                                            </button>
+                                        </div>
                                     ` : ''}
                                 </div>
                             </div>

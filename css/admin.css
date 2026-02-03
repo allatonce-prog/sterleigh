@@ -141,7 +141,10 @@
     background: var(--white);
     padding: var(--spacing-lg) var(--spacing-xl);
     box-shadow: var(--shadow-sm);
-    position: sticky;
+    position: fixed;
+    /* Changed to fixed to ensure it stays on top */
+    width: 100%;
+    /* Ensure full width */
     top: 0;
     z-index: 100;
     display: flex;
@@ -195,6 +198,11 @@
 
 .admin-content {
     padding: var(--spacing-xl);
+    padding-top: 100px;
+    /* Add padding for fixed header */
+    min-height: calc(100% + 1px);
+    /* Force scrollable height */
+    touch-action: pan-y;
 }
 
 /* Dashboard Stats */
@@ -209,8 +217,8 @@
 
 .stats-grid>*,
 .inventory-stats>* {
-    animation: fadeInUp 0.5s ease-out forwards;
-    opacity: 0;
+    /* Animations removed to prevent mobile invisibility issues */
+    opacity: 1;
 }
 
 .stats-grid>*:nth-child(1),
@@ -245,6 +253,8 @@
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
     overflow: hidden;
+    touch-action: pan-y;
+    /* Fix for Android scroll */
 }
 
 .stat-card:hover {
@@ -322,9 +332,19 @@
     border-radius: var(--radius-xl);
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
     border: 1px solid rgba(0, 0, 0, 0.05);
-    overflow: hidden;
-    animation: fadeInUp 0.5s ease-out 0.2s forwards;
-    opacity: 0;
+    /* overflow: hidden; Removed to prevent scroll trapping */
+    touch-action: pan-y;
+    /* Fix for Android scroll */
+    opacity: 1;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    /* CRITICAL: Allow vertical swipe to bubble up */
+    margin-bottom: 1rem;
 }
 
 .table-header {
@@ -452,11 +472,19 @@ textarea.form-control {
 /* Tabs */
 .tabs {
     display: none;
+    min-height: calc(100vh - 100px);
+    /* Fill screen to allow scroll */
+    touch-action: pan-y;
 }
 
 .tabs.active {
-    display: block;
-    animation: fadeIn 0.3s ease;
+    display: block !important;
+    height: auto !important;
+    min-height: 101vh !important;
+    /* Force scroller to recognize height */
+    overflow: visible !important;
+    visibility: visible !important;
+    opacity: 1 !important;
 }
 
 @keyframes fadeIn {
@@ -770,11 +798,16 @@ textarea.form-control {
 
 /* Mobile Responsive */
 @media (max-width: 768px) {
+
+    /* Fix Admin Layout for Mobile - SINGLE SCROLLER PATTERN */
+    /* Fix Admin Layout for Mobile - FULL NATIVE BODY SCROLL */
     .admin-layout {
-        position: relative;
+        display: block !important;
+        position: relative !important;
         width: 100% !important;
-        margin: 0 !important;
-        overflow-x: hidden;
+        min-height: 100vh;
+        overflow: visible !important;
+        /* z-index removed to prevent stacking context traps */
     }
 
     .admin-sidebar {
@@ -793,25 +826,46 @@ textarea.form-control {
     }
 
     .admin-main {
-        margin-left: 0;
-        transition: margin-left 0.3s ease;
+        margin-left: 0 !important;
         width: 100% !important;
-        min-width: 100%;
-        /* Mobile Scroll Fix */
-        height: 100vh;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: 80px;
-        /* Space for bottom content */
+        height: auto !important;
+        min-height: 100vh;
+        overflow: visible !important;
+        position: relative !important;
+        padding-bottom: 60px;
+        touch-action: auto !important;
+        z-index: 1;
     }
 
-    /* Fix Admin Layout for Mobile */
-    .admin-layout {
-        position: fixed;
-        /* Prevent body scroll interactions */
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
+    .admin-header {
+        position: sticky !important;
+        top: 0 !important;
+        left: 0;
+        right: 0;
+        z-index: 1000 !important;
+        width: 100% !important;
+        background: var(--white);
+        box-shadow: var(--shadow-sm);
+        padding: 0.75rem 1rem !important;
+    }
+
+    .admin-content {
+        padding: 0.5rem !important;
+        overflow: visible !important;
+        min-height: auto !important;
+    }
+
+    .tabs {
+        display: none;
+        overflow: visible !important;
+        height: auto !important;
+        width: 100% !important;
+        touch-action: pan-y !important;
+    }
+
+    .tabs.active {
+        display: block !important;
+        overflow: visible !important;
     }
 
     /* Enable text selection for better interaction */
@@ -825,7 +879,10 @@ textarea.form-control {
 
     /* Ensure table container doesn't clip content weirdly */
     .table-container {
-        overflow: visible;
+        overflow: visible !important;
+        /* Don't trap scroll inside tables */
+        box-shadow: none;
+        /* Simplify for mobile to boost performance */
     }
 
     .admin-main.sidebar-open {
@@ -1530,8 +1587,8 @@ textarea.form-control {
     padding: var(--spacing-lg);
     display: flex;
     flex-direction: column;
-    animation: fadeInUp 0.5s ease-out 0.1s forwards;
-    opacity: 0;
+    /* Animations removed to prevent mobile invisibility issues */
+    opacity: 1;
 }
 
 .chart-card.wide {
@@ -1972,109 +2029,109 @@ textarea.form-control {
     /* Hide Cashier */
     .data-table td[data-label="Cashier"] {
         display: none !important;
+    }
 
-        /* Mobile Reports Improvements */
-        #reports-tab .stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            /* 2 Columns */
-            gap: 0.75rem;
-        }
+    /* Mobile Reports Improvements */
+    #reports-tab .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        /* 2 Columns */
+        gap: 0.75rem;
+    }
 
-        #reports-tab .stat-card {
-            padding: 0.75rem;
-        }
+    #reports-tab .stat-card {
+        padding: 0.75rem;
+    }
 
-        #reports-tab .stat-icon {
-            width: 32px;
-            height: 32px;
-            font-size: 1.1rem;
-            margin-bottom: 0.25rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+    #reports-tab .stat-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 1.1rem;
+        margin-bottom: 0.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
 
-        #reports-tab .stat-info h3 {
-            font-size: 0.7rem;
-            margin-bottom: 0;
-        }
+    #reports-tab .stat-info h3 {
+        font-size: 0.7rem;
+        margin-bottom: 0;
+    }
 
-        #reports-tab .stat-value {
-            font-size: 1rem;
-            /* Slightly smaller to fit */
-        }
+    #reports-tab .stat-value {
+        font-size: 1rem;
+        /* Slightly smaller to fit */
+    }
 
-        /* Analytics Table Card Layout */
-        .stock-movement-analytics .data-table td[data-label="Period"] {
-            order: 1;
-            width: 100%;
-            border-bottom: 1px dashed #eee;
-            margin-bottom: 0.5rem;
-            padding-bottom: 0.5rem;
-            font-size: 1rem;
-            color: var(--dark);
-        }
+    /* Analytics Table Card Layout */
+    .stock-movement-analytics .data-table td[data-label="Period"] {
+        order: 1;
+        width: 100%;
+        border-bottom: 1px dashed #eee;
+        margin-bottom: 0.5rem;
+        padding-bottom: 0.5rem;
+        font-size: 1rem;
+        color: var(--dark);
+    }
 
-        .stock-movement-analytics .data-table td[data-label="Stock In"] {
-            order: 2;
-            width: 33%;
-            text-align: center;
-            font-size: 1rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
+    .stock-movement-analytics .data-table td[data-label="Stock In"] {
+        order: 2;
+        width: 33%;
+        text-align: center;
+        font-size: 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
 
-        .stock-movement-analytics .data-table td[data-label="Stock In"]::before {
-            content: "IN";
-            font-size: 0.65rem;
-            color: var(--gray-500);
-            margin-bottom: 2px;
-            font-weight: 600;
-        }
+    .stock-movement-analytics .data-table td[data-label="Stock In"]::before {
+        content: "IN";
+        font-size: 0.65rem;
+        color: var(--gray-500);
+        margin-bottom: 2px;
+        font-weight: 600;
+    }
 
-        .stock-movement-analytics .data-table td[data-label="Stock Out"] {
-            order: 3;
-            width: 33%;
-            text-align: center;
-            font-size: 1rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
+    .stock-movement-analytics .data-table td[data-label="Stock Out"] {
+        order: 3;
+        width: 33%;
+        text-align: center;
+        font-size: 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
 
-        .stock-movement-analytics .data-table td[data-label="Stock Out"]::before {
-            content: "OUT";
-            font-size: 0.65rem;
-            color: var(--gray-500);
-            margin-bottom: 2px;
-            font-weight: 600;
-        }
+    .stock-movement-analytics .data-table td[data-label="Stock Out"]::before {
+        content: "OUT";
+        font-size: 0.65rem;
+        color: var(--gray-500);
+        margin-bottom: 2px;
+        font-weight: 600;
+    }
 
-        .stock-movement-analytics .data-table td[data-label="Net Change"] {
-            order: 4;
-            width: 33%;
-            text-align: center;
-            font-size: 1.1rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
+    .stock-movement-analytics .data-table td[data-label="Net Change"] {
+        order: 4;
+        width: 33%;
+        text-align: center;
+        font-size: 1.1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
 
-        .stock-movement-analytics .data-table td[data-label="Net Change"]::before {
-            content: "NET";
-            font-size: 0.65rem;
-            color: var(--gray-500);
-            margin-bottom: 2px;
-            font-weight: 600;
-        }
+    .stock-movement-analytics .data-table td[data-label="Net Change"]::before {
+        content: "NET";
+        font-size: 0.65rem;
+        color: var(--gray-500);
+        margin-bottom: 2px;
+        font-weight: 600;
+    }
 
-        /* Hide Monetary Values on mobile to keep it clean */
-        .stock-movement-analytics .data-table td[data-label="Value In"],
-        .stock-movement-analytics .data-table td[data-label="Value Out"] {
-            display: none !important;
-        }
+    /* Hide Monetary Values on mobile to keep it clean */
+    .stock-movement-analytics .data-table td[data-label="Value In"],
+    .stock-movement-analytics .data-table td[data-label="Value Out"] {
+        display: none !important;
     }
 }
 
@@ -2573,58 +2630,75 @@ textarea.form-control {
 /* iOS-Compatible Mobile Sidebar - CSS ONLY */
 @media (max-width: 1024px) {
 
-    /* Overlay - behind sidebar, non-interactive by default */
+    /* Main Layout Context */
+    .admin-layout {
+        position: relative !important;
+        z-index: 1 !important;
+    }
+
+    /* Fixed Sidebar - High index to stay on top */
+    .admin-sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        left: -280px !important;
+        width: 280px !important;
+        height: 100vh !important;
+        z-index: 9999 !important;
+        transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    .admin-sidebar.open {
+        left: 0 !important;
+        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    /* Ensure all sidebar items are interactive */
+    .admin-sidebar * {
+        pointer-events: auto !important;
+    }
+
+    /* Dimming Overlay */
     .overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(0, 0, 0, 0.5);
-        opacity: 0;
-        visibility: hidden;
-        transition: opacity 0.3s ease, visibility 0.3s ease;
-        z-index: 1000;
-        pointer-events: none;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        background: rgba(0, 0, 0, 0.5) !important;
+        z-index: 5000 !important;
+        /* Above content (1) but below sidebar (9999) */
+        opacity: 0 !important;
+        visibility: hidden !important;
+        transition: opacity 0.3s ease !important;
+        pointer-events: none !important;
     }
 
     .overlay.active {
-        opacity: 1;
-        visibility: visible;
-        pointer-events: none;
-        /* CRITICAL: Don't block clicks */
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
     }
 
-    /* Sidebar - above overlay, fully interactive when open */
-    .admin-sidebar.open {
-        left: 0;
-        z-index: 9999 !important;
-        /* Super high z-index */
-        opacity: 1;
-        /* Solid background fallback prevents dimming */
-        background-color: #1e1b4b;
-        background: linear-gradient(180deg, #1e1b4b 0%, #312e81 100%);
-        filter: none;
-        -webkit-filter: none;
-        pointer-events: auto;
-        /* Force hardware acceleration and new layer */
-        transform: translate3d(0, 0, 0);
-        -webkit-transform: translate3d(0, 0, 0);
-        perspective: 1000px;
-        -webkit-perspective: 1000px;
-        -webkit-backface-visibility: hidden;
-        backface-visibility: hidden;
-        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
-        /* shadow ensures separation */
-    }
-
-    /* All sidebar children must be clickable */
-    .admin-sidebar.open * {
-        pointer-events: auto;
-    }
-
-    /* Mobile toggle above everything */
+    /* Mobile Menu Toggle Sticky */
     .mobile-menu-toggle {
-        z-index: 3000;
+        display: flex !important;
+        position: fixed !important;
+        top: 15px !important;
+        left: 15px !important;
+        z-index: 10000 !important;
+        /* Always on top */
+        width: 44px !important;
+        height: 44px !important;
+    }
+
+    .mobile-menu-toggle.active {
+        left: 280px !important;
+        /* Move with sidebar */
     }
 }

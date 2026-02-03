@@ -95,17 +95,15 @@ let pullToRefresh = {
     },
 
     getScrollContainer() {
-        const cashierView = document.querySelector('.cashier-main > div:not([style*="display: none"])');
-        if (cashierView) return cashierView;
+        const adminMain = document.querySelector('.admin-main');
+        const cashierMain = document.querySelector('.cashier-main');
 
-        if (cashierView) return cashierView;
+        // Check which container is actually scrolling
+        if (adminMain && getComputedStyle(adminMain).overflowY !== 'visible') return adminMain;
+        if (cashierMain && getComputedStyle(cashierMain).overflowY !== 'visible') return cashierMain;
 
-        // Admin view - scroll is handled by admin-main, not individual tabs
-        // So we skip returning the tab element and return admin-main instead
-
-        return document.querySelector('.admin-main') ||
-            document.querySelector('.cashier-main') ||
-            document.documentElement;
+        // Fallback to body/doc element (native scroll)
+        return document.scrollingElement || document.documentElement;
     },
 
     onTouchStart(e) {

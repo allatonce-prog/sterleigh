@@ -759,9 +759,16 @@
                                     This action will permanently delete ALL data (Products, Sales, History, Users).
                                     Only your current admin account will remain.
                                 </p>
-                                <button type="button" class="btn btn-danger" onclick="performHardReset()">
-                                    <i class="ph ph-warning-circle"></i> HARD RESET SYSTEM
-                                </button>
+                                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                    <button type="button" class="btn btn-warning" onclick="clearTransactionRecords()"
+                                        style="flex: 1; border: 1px solid var(--warning); color: #854d0e; background: #fef9c3;">
+                                        <i class="ph ph-trash"></i> Clear Transaction Records Only
+                                    </button>
+                                    <button type="button" class="btn btn-danger" onclick="performHardReset()"
+                                        style="flex: 1;">
+                                        <i class="ph ph-warning-circle"></i> HARD RESET SYSTEM
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         </form>

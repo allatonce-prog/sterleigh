@@ -7,7 +7,7 @@ async function loadUsers() {
     const tbody = document.getElementById('usersTable');
 
     if (users.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="table-empty">No users found</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No users found</td></tr>';
         const container = document.getElementById('usersPaginationContainer');
         if (container) container.innerHTML = '';
         return;
@@ -20,13 +20,39 @@ async function loadUsers() {
     const paginated = usersPaginator.paginate(sortedUsers);
     const displayUsers = paginated.data;
 
-    // Get current user to prevent deleting self
+    // Get current user to prevent deleting self and show "You"
     const currentUser = auth.getCurrentUser();
+    const now = new Date();
 
     tbody.innerHTML = displayUsers.map(user => {
         const isSelf = user.username === currentUser.username;
         const roleBadge = user.role === 'admin' ? 'badge-primary' : 'badge-secondary';
         const dateCreated = user._createdAt ? formatDateTime(user._createdAt) : 'N/A';
+
+        // Calculate Activity Status
+        let statusHtml = '<span class="status-indicator status-offline"></span> Offline';
+
+        if (isSelf) {
+            statusHtml = '<span class="status-indicator status-active"></span> Active Now (You)';
+        } else if (user.lastActive) {
+            const lastActive = new Date(user.lastActive);
+            const diffMinutes = Math.floor((now - lastActive) / 60000);
+
+            if (diffMinutes < 5) {
+                statusHtml = '<span class="status-indicator status-active"></span> Active Now';
+            } else if (diffMinutes < 30) {
+                statusHtml = `<span class="status-indicator status-away"></span> Last seen ${diffMinutes}m ago`;
+            } else if (diffMinutes < 60) {
+                statusHtml = `<span class="status-indicator status-offline"></span> Last seen ${diffMinutes}m ago`;
+            } else {
+                const hours = Math.floor(diffMinutes / 60);
+                if (hours < 24) {
+                    statusHtml = `<span class="status-indicator status-offline"></span> Last seen ${hours}h ago`;
+                } else {
+                    statusHtml = `<span class="status-indicator status-offline"></span> ${lastActive.toLocaleDateString()}`;
+                }
+            }
+        }
 
         return `
             <tr>
@@ -34,6 +60,11 @@ async function loadUsers() {
                 <td>${escapeHtml(user.name || '')}</td>
                 <td><span class="badge ${roleBadge}">${user.role.toUpperCase()}</span></td>
                 <td>${dateCreated}</td>
+                <td>
+                    <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem;">
+                        ${statusHtml}
+                    </div>
+                </td>
                 <td>
                     <div class="action-btns">
                         <button class="btn btn-sm btn-secondary btn-icon" onclick="editUser('${user.id}')" title="Edit">

@@ -158,8 +158,38 @@
 .admin-header .header-right {
     display: flex;
     align-items: center;
+}
+
+/* Status Indicators */
+.status-indicator {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+.status-active {
+    background-color: #10b981;
+    /* Green */
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+.status-away {
+    background-color: #f59e0b;
+    /* Orange */
+}
+
+.status-offline {
+    background-color: #9ca3af;
+    /* Grey */
+}
+
+/* Fix for previous orphaned property */
+.admin-header .header-right {
     gap: var(--spacing-md);
 }
+
 
 .admin-header h2 {
     font-size: 1.75rem;

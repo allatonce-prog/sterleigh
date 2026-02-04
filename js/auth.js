@@ -24,6 +24,36 @@ class Auth {
         localStorage.setItem('pos_session', JSON.stringify(user));
     }
 
+    // Update last active activity
+    async updateActivity() {
+        if (!this.currentUser) return;
+
+        const now = Date.now();
+        // Throttle updates: only update if last update was > 1 minute ago
+        if (this.lastActivityUpdate && (now - this.lastActivityUpdate < 60000)) {
+            return;
+        }
+
+        this.lastActivityUpdate = now;
+
+        try {
+            // Update local session
+            this.currentUser.lastActive = new Date().toISOString();
+            this.saveSession(this.currentUser);
+
+            // Update database (fire and forget to not block UI)
+            if (this.currentUser.id && db) {
+                const userRef = await db.get('users', this.currentUser.id);
+                if (userRef) {
+                    userRef.lastActive = this.currentUser.lastActive;
+                    await db.update('users', userRef);
+                }
+            }
+        } catch (e) {
+            console.warn('Failed to update activity status', e);
+        }
+    }
+
     // Clear session
     clearSession() {
         this.currentUser = null;
@@ -129,3 +159,8 @@ class Auth {
 
 // Create global auth instance
 const auth = new Auth();
+
+// Track activity
+document.addEventListener('click', () => auth.updateActivity());
+document.addEventListener('keypress', () => auth.updateActivity());
+document.addEventListener('touchstart', () => auth.updateActivity());

@@ -877,6 +877,7 @@
         font-size: 0.9rem;
     }
 }
+
 /* Collectibles Control Bar Layout */
 .collectibles-toolbar {
     display: flex;
@@ -906,12 +907,13 @@
         align-items: stretch;
         gap: 0.75rem;
     }
-    
-    .action-group, .filter-group {
+
+    .action-group,
+    .filter-group {
         width: 100%;
         gap: 0.5rem;
     }
-    
+
     .action-group .btn,
     .filter-group .btn {
         flex: 1;
@@ -919,11 +921,37 @@
     }
 
     /* Bootstrap-like utilities for display control if not present */
-    .d-none { display: none !important; }
-    .d-sm-inline { display: inline !important; }
-}
-@media (min-width: 601px) {
-    .d-none { display: none !important; }
-    .d-sm-inline { display: inline !important; }
+    .d-none {
+        display: none !important;
+    }
+
+    .d-sm-inline {
+        display: inline !important;
+    }
 }
 
+@media (min-width: 601px) {
+    .d-none {
+        display: none !important;
+    }
+
+    .d-sm-inline {
+        display: inline !important;
+    }
+}
+
+
+/* Fix for Mobile Cart Alignment */
+@media (max-width: 900px) {
+    .mobile-cart-left {
+        display: flex;
+        align-items: center;
+    }
+
+    .mobile-cart-info {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        margin-left: 12px;
+    }
+}

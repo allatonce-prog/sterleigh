@@ -386,19 +386,20 @@ function updateCart() {
                 : ''}
           </div>
           <div class="cart-item-controls">
-            <button class="qty-btn" onclick="updateQuantity('${item.id}', -1)">−</button>
+            <button class="qty-btn" onclick="event.stopPropagation(); updateQuantity('${item.id}', -1)">−</button>
             <input 
               type="number" 
               class="qty-input" 
               value="${item.quantity}"
               min="1"
               max="${item.stock}"
+              onclick="event.stopPropagation()"
               onchange="setQuantity('${item.id}', this.value)"
             >
-            <button class="qty-btn" onclick="updateQuantity('${item.id}', 1)">+</button>
+            <button class="qty-btn" onclick="event.stopPropagation(); updateQuantity('${item.id}', 1)">+</button>
           </div>
         </div>
-        <button class="cart-item-remove" onclick="removeFromCart('${item.id}')">×</button>
+        <button class="cart-item-remove" onclick="event.stopPropagation(); removeFromCart('${item.id}')">×</button>
       </div>
     `).join('');
     }

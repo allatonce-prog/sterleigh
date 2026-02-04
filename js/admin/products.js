@@ -307,6 +307,15 @@ async function saveProduct() {
                 });
             }
 
+            // Real-time notification to other admins
+            const adminName = auth.getCurrentUser().name || auth.getCurrentUser().username;
+            await db.notify(
+                'product_update',
+                'Product Updated',
+                `${adminName} updated product "${name}"`,
+                { productId: product.id, user: adminName, action: 'update' }
+            );
+
             showToast('Product updated successfully', 'success');
         } else {
             // Check for duplicate SKU
@@ -342,6 +351,15 @@ async function saveProduct() {
                     user: auth.getCurrentUser().username
                 });
             }
+
+            // Real-time notification
+            const adminName = auth.getCurrentUser().name || auth.getCurrentUser().username;
+            await db.notify(
+                'product_update',
+                'New Product Added',
+                `${adminName} added new product "${name}"`,
+                { productId: productId, user: adminName, action: 'add' }
+            );
 
             showToast('Product added successfully', 'success');
         }

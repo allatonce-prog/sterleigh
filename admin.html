@@ -448,9 +448,10 @@
                                     <option value="yesterday">Yesterday</option>
                                     <option value="last7days">Last 7 Days</option>
                                 </select>
-                                <button class="btn btn-secondary" onclick="exportSales()">
-                                    Export CSV
-                                </button>
+                                <select id="salesCashierFilter" class="form-control" style="max-width: 150px;"
+                                    onchange="loadSales()">
+                                    <option value="all">All Cashiers</option>
+                                </select>
                             </div>
                         </div>
                         <table class="data-table">

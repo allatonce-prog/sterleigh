@@ -6,12 +6,53 @@ async function loadSales() {
   const transactions = await db.getAll('transactions');
   const users = await db.getAll('users');
   const userMap = {};
+  const roleMap = {};
   users.forEach(u => {
     userMap[u.username] = u.name || u.username;
+    roleMap[u.username] = u.role;
   });
 
   const tbody = document.getElementById('salesTable');
-  const filter = document.getElementById('salesFilter').value;
+  const dateFilter = document.getElementById('salesFilter').value;
+  const cashierFilter = document.getElementById('salesCashierFilter');
+  const cashierFilterValue = cashierFilter?.value || 'all';
+
+  // ------------------------------------------
+  // Populate Cashier Filter Dropdown (Dynamic)
+  // ------------------------------------------
+  if (cashierFilter) {
+    // Get unique cashiers from transactions + existing users
+    const uniqueCashiers = new Set();
+
+    // Add existing cashiers
+    users.forEach(u => {
+      if (u.role === 'cashier') uniqueCashiers.add(u.username);
+    });
+
+    // Add checks from transactions
+    transactions.forEach(t => {
+      if (t.cashier) uniqueCashiers.add(t.cashier);
+    });
+
+    const sortedCashiers = Array.from(uniqueCashiers).sort();
+
+    // Save current selection to restore after rebuild
+    const currentSelection = cashierFilter.value;
+
+    let optionsHtml = '<option value="all">All Cashiers</option>';
+    sortedCashiers.forEach(username => {
+      const displayName = userMap[username] || username;
+      optionsHtml += `<option value="${username}">${escapeHtml(displayName)}</option>`;
+    });
+
+    // Only update innerHTML if options changed (simple check: length) or force update
+    if (cashierFilter.innerHTML.length < 50 || cashierFilter.childElementCount !== (document.querySelectorAll('#salesCashierFilter option').length)) {
+      cashierFilter.innerHTML = optionsHtml;
+      // Restore selection if valid, else default to all
+      const optionExists = Array.from(cashierFilter.options).some(o => o.value === currentSelection);
+      cashierFilter.value = optionExists ? currentSelection : 'all';
+    }
+  }
 
   if (transactions.length === 0) {
     tbody.innerHTML = '<tr><td colspan="8" class="table-empty">No sales yet</td></tr>';
@@ -25,22 +66,28 @@ async function loadSales() {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-  if (filter === 'today') {
-    filteredTransactions = transactions.filter(t => {
+  // 1. Filter by Cashier
+  if (cashierFilter && cashierFilter.value !== 'all') {
+    filteredTransactions = filteredTransactions.filter(t => t.cashier === cashierFilter.value);
+  }
+
+  // 2. Filter by Date
+  if (dateFilter === 'today') {
+    filteredTransactions = filteredTransactions.filter(t => {
       const tDate = new Date(t.date);
       return tDate >= today && tDate < new Date(today.getTime() + 86400000);
     });
-  } else if (filter === 'yesterday') {
+  } else if (dateFilter === 'yesterday') {
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
-    filteredTransactions = transactions.filter(t => {
+    filteredTransactions = filteredTransactions.filter(t => {
       const tDate = new Date(t.date);
       return tDate >= yesterday && tDate < today;
     });
-  } else if (filter === 'last7days') {
+  } else if (dateFilter === 'last7days') {
     const last7Days = new Date(today);
     last7Days.setDate(last7Days.getDate() - 7);
-    filteredTransactions = transactions.filter(t => {
+    filteredTransactions = filteredTransactions.filter(t => {
       const tDate = new Date(t.date);
       return tDate >= last7Days;
     });

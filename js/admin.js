@@ -256,6 +256,22 @@ async function switchTab(tab) {
 
     currentTab = tab;
 
+    // Toggle Chat and Connection Status (Only visible on Dashboard)
+    const connStatus = document.getElementById('connection-status');
+    const isDashboard = (tab === 'dashboard');
+
+    if (connStatus) {
+        connStatus.style.display = isDashboard ? 'flex' : 'none';
+    }
+
+    if (window.Tawk_API) {
+        if (isDashboard) {
+            if (window.Tawk_API.showWidget) window.Tawk_API.showWidget();
+        } else {
+            if (window.Tawk_API.hideWidget) window.Tawk_API.hideWidget();
+        }
+    }
+
     // Load tab data with retry mechanism
     // showLoading('Loading...'); // REMOVED for faster feel
 

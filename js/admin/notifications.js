@@ -83,6 +83,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function showSystemNotification(n) {
+        // Also show in-app toast for immediate visibility
+        if (typeof showToast === 'function') {
+            showToast(n.message, 'info');
+        }
+
         if (!("Notification" in window) || Notification.permission !== "granted") return;
 
         const options = {
@@ -146,6 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
             case 'stock_in': return 'ph-plus-circle';
             case 'stock_out': return 'ph-minus-circle';
             case 'low_stock': return 'ph-warning-octagon';
+            case 'product_update': return 'ph-pencil-simple';
             default: return 'ph-bell';
         }
     }

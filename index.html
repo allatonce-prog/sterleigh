@@ -17,6 +17,7 @@
 
   <!-- Styles -->
   <link rel="stylesheet" href="css/styles.css">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
   <!-- Modern Dark Theme Login Styles -->
   <style>
@@ -257,15 +258,15 @@
       font-size: 1.25rem;
       z-index: 2;
       transition: all 0.3s ease;
-      filter: grayscale(1);
-      opacity: 0.6;
+      color: #ffffff;
+      opacity: 0.8;
     }
 
     .form-group input:focus+.input-icon,
     .form-group:focus-within .input-icon {
-      filter: grayscale(0);
       opacity: 1;
       transform: scale(1.1);
+      color: #ffffff;
     }
 
     .form-group input {
@@ -474,14 +475,14 @@
           <label for="username">Username</label>
           <input type="text" id="username" name="username" placeholder="Enter your username" required
             autocomplete="username">
-          <span class="input-icon">👤</span>
+          <span class="input-icon"><i class="ph ph-user"></i></span>
         </div>
 
         <div class="form-group">
           <label for="password">Password</label>
           <input type="password" id="password" name="password" placeholder="Enter your password" required
             autocomplete="current-password">
-          <span class="input-icon">🔒</span>
+          <span class="input-icon"><i class="ph ph-lock-key"></i></span>
         </div>
 
         <button type="submit" class="login-btn" id="loginBtn">

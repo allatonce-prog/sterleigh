@@ -452,9 +452,10 @@ async function loadDashboard() {
         }
     }
 
-    document.getElementById('totalProducts').textContent = products.length;
-    document.getElementById('lowStockItems').textContent = lowStockItems;
-    document.getElementById('totalTransactions').textContent = transactions.length;
+    // document.getElementById('totalProducts').textContent = products.length; // REMOVED FROM UI
+    // document.getElementById('lowStockItems').textContent = lowStockItems; // REMOVED FROM UI
+    const totalTransactionsEl = document.getElementById('totalTransactions');
+    if (totalTransactionsEl) totalTransactionsEl.textContent = transactions.length;
 
     // Load recent transactions
     const recentTransactions = transactions

@@ -133,9 +133,7 @@
                             📍 Store Name</p>
                     </div>
                 </div>
-                <button class="btn btn-danger btn-block btn-sm" onclick="auth.logout()">
-                    Logout
-                </button>
+
             </div>
         </aside>
 
@@ -632,8 +630,22 @@
                 <div class="tabs" id="users-tab">
                     <div class="table-container">
                         <div class="table-header">
-                            <h3>User Management</h3>
+                            <div>
+                                <h3>User Management</h3>
+                                <div
+                                    style="display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 0.9rem; color: var(--gray-600);">
+                                    <span class="status-indicator status-active"></span>
+                                    <span>Active now: <strong id="activeUsersCount">0</strong></span>
+                                </div>
+                            </div>
                             <div class="table-actions">
+                                <select id="userStatusFilter" class="form-control"
+                                    style="width: auto; padding-right: 2rem;" onchange="loadUsers()">
+                                    <option value="all">All Users</option>
+                                    <option value="active">Active Now</option>
+                                    <option value="away">Away</option>
+                                    <option value="offline">Offline</option>
+                                </select>
                                 <button class="btn btn-primary" onclick="showAddUserModal()">
                                     + Add User
                                 </button>

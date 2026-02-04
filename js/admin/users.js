@@ -2,12 +2,37 @@
 const usersPaginator = new PaginationManager(5);
 
 // Load users
+// Load users
 async function loadUsers() {
-    const users = await db.getAll('users');
+    let users = await db.getAll('users');
     const tbody = document.getElementById('usersTable');
+    const activeUsersCountEl = document.getElementById('activeUsersCount');
+    const statusFilter = document.getElementById('userStatusFilter')?.value || 'all';
+
+    const now = new Date();
+    const currentUser = auth.getCurrentUser();
+
+    // Helper to get status
+    const getUserStatus = (user) => {
+        if (user.username === currentUser.username) return 'active'; // Self is always active
+        if (!user.lastActive) return 'offline';
+        const diffMinutes = Math.floor((now - new Date(user.lastActive)) / 60000);
+        if (diffMinutes < 5) return 'active';
+        if (diffMinutes < 30) return 'away';
+        return 'offline';
+    };
+
+    // Calculate count of active users
+    const activeCount = users.filter(u => getUserStatus(u) === 'active').length;
+    if (activeUsersCountEl) activeUsersCountEl.textContent = activeCount;
+
+    // Filter users
+    if (statusFilter !== 'all') {
+        users = users.filter(u => getUserStatus(u) === statusFilter);
+    }
 
     if (users.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No users found</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No users found matching filter</td></tr>';
         const container = document.getElementById('usersPaginationContainer');
         if (container) container.innerHTML = '';
         return;
@@ -20,9 +45,7 @@ async function loadUsers() {
     const paginated = usersPaginator.paginate(sortedUsers);
     const displayUsers = paginated.data;
 
-    // Get current user to prevent deleting self and show "You"
-    const currentUser = auth.getCurrentUser();
-    const now = new Date();
+
 
     tbody.innerHTML = displayUsers.map(user => {
         const isSelf = user.username === currentUser.username;

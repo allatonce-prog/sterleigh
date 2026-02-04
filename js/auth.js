@@ -114,7 +114,19 @@ class Auth {
     }
 
     // Logout
-    logout() {
+    async logout() {
+        if (this.currentUser && this.currentUser.id && db) {
+            try {
+                const userRef = await db.get('users', this.currentUser.id);
+                if (userRef) {
+                    // Set timestamp to far past or null to indicate offline
+                    userRef.lastActive = null;
+                    await db.update('users', userRef);
+                }
+            } catch (e) {
+                console.warn('Failed to update logout status', e);
+            }
+        }
         this.clearSession();
         window.location.href = 'index.html';
     }

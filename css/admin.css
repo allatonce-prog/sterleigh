@@ -459,18 +459,10 @@ textarea.form-control {
 
 .tabs.active {
     display: block;
-    animation: fadeIn 0.3s ease;
+    /* animation: fadeIn 0.3s ease; REMOVED for instant switching */
 }
 
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
+/* @keyframes fadeIn REMOVED */
 
 /* Low Stock Alert */
 .low-stock-badge {

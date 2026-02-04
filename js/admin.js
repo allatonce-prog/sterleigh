@@ -257,7 +257,7 @@ async function switchTab(tab) {
     currentTab = tab;
 
     // Load tab data with retry mechanism
-    showLoading('Loading...');
+    // showLoading('Loading...'); // REMOVED for faster feel
 
     let retryCount = 0;
     const maxRetries = 2;
@@ -265,7 +265,7 @@ async function switchTab(tab) {
     const loadWithRetry = async () => {
         try {
             await loadTabContent(tab);
-            hideLoading();
+            // hideLoading(); // REMOVED
 
             // Verify content was actually loaded
             if (selectedTab && !selectedTab.hasChildNodes()) {
@@ -280,7 +280,7 @@ async function switchTab(tab) {
                 console.log('Retrying tab load...');
                 setTimeout(() => loadWithRetry(), 500);
             } else {
-                hideLoading();
+                // hideLoading(); // REMOVED
                 showToast('Error loading data. Swipe down to refresh.', 'error');
 
                 // Show error state in tab
@@ -301,12 +301,8 @@ async function switchTab(tab) {
         }
     };
 
-    // Execute with idle callback for better performance
-    if (window.requestIdleCallback && tab !== 'dashboard') {
-        requestIdleCallback(() => loadWithRetry(), { timeout: 2000 });
-    } else {
-        await loadWithRetry();
-    }
+    // Execute immediately without idle callback for instant feel
+    loadWithRetry();
 }
 
 // Separate function for loading tab content

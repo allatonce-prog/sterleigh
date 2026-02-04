@@ -226,13 +226,18 @@
                             </div>
                         </div>
 
-                        <div style="margin-bottom: 1.5rem; display: flex; gap: 1rem; align-items: center;">
-                            <button class="btn btn-primary" onclick="showAddCollectibleModal()">
-                                <i class="ph ph-plus"></i> Add Collectible
-                            </button>
+                        <div class="collectibles-toolbar">
+                            <div class="action-group">
+                                <button class="btn btn-primary" onclick="showAddCollectibleModal()">
+                                    <i class="ph ph-plus"></i> <span class="d-none d-sm-inline">Add</span>
+                                </button>
+                                <button class="btn btn-secondary" onclick="showAddCollectibleModal(true)">
+                                    <i class="ph ph-note-pencil"></i> <span class="d-none d-sm-inline">Manual</span>
+                                </button>
+                            </div>
 
                             <!-- Tab buttons -->
-                            <div style="margin-left: auto; display: flex; gap: 0.5rem;">
+                            <div class="filter-group">
                                 <button class="btn collectibles-tab-btn active"
                                     onclick="switchCollectiblesTab('active')" data-tab="active">
                                     Active
@@ -454,6 +459,20 @@
                     </div>
                 </div>
 
+                <div class="form-group" style="padding-top: 0.5rem; border-top: 1px dashed var(--gray-300);">
+                    <label>Add Custom Amount / Balance</label>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <input type="text" id="customItemDesc" class="form-control" placeholder="Description"
+                            style="flex: 2; min-width: 140px;">
+                        <div style="display: flex; gap: 0.5rem; flex: 1;">
+                            <input type="number" id="customItemAmount" class="form-control" placeholder="Amount"
+                                step="0.01" style="width: 100%; min-width: 80px;">
+                            <button type="button" class="btn btn-secondary"
+                                onclick="addCustomCollectibleItem()">Add</button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label>Selected Items</label>
                     <div id="collectibleSelectedItems"
@@ -592,13 +611,13 @@
                 document.querySelectorAll('.collectible-product-checkbox').forEach(cb => cb.checked = false);
             };
 
-            window.showAddCollectibleModal = async function () {
+            window.showAddCollectibleModal = async function (manualOnly = false) {
                 const modal = document.getElementById('addCollectibleModal');
                 modal.style.display = 'flex';
 
                 // Reset header title
                 const header = modal.querySelector('.modal-header h2');
-                if (header) header.textContent = 'Add Collectible';
+                if (header) header.textContent = manualOnly ? 'Manual Entry' : 'Add Collectible';
 
                 // Reset form and unlock customer name
                 const nameInput = document.getElementById('collectibleCustomer');
@@ -611,8 +630,18 @@
                 collectibleSelectedItems = [];
                 isCollectibleListExpanded = false; // Reset to collapsed state
 
-                // Load products
-                await loadCollectibleProducts();
+                // Toggle product search visibility based on mode
+                const productSection = document.getElementById('collectibleProductList').parentElement;
+                if (manualOnly) {
+                    productSection.style.display = 'none';
+                    // Auto-focus description if name is filled, or name if not
+                    setTimeout(() => nameInput.focus(), 100);
+                } else {
+                    productSection.style.display = 'block';
+                    // Load products
+                    await loadCollectibleProducts();
+                }
+
                 updateCollectibleSelectedItems();
 
                 // Uncheck all checkboxes
@@ -758,6 +787,38 @@
                     showToast(`Added ${addedCount} product${addedCount > 1 ? 's' : ''}`, 'success');
                     updateCollectibleSelectedItems();
                 }
+            };
+
+            window.addCustomCollectibleItem = function () {
+                const descInput = document.getElementById('customItemDesc');
+                const amountInput = document.getElementById('customItemAmount');
+
+                const desc = descInput.value.trim() || 'Balance Forwarded';
+                const amount = parseFloat(amountInput.value);
+
+                if (isNaN(amount) || amount <= 0) {
+                    showToast('Please enter a valid amount', 'warning');
+                    return;
+                }
+
+                // Add as a custom item
+                collectibleSelectedItems.push({
+                    productId: 'manual_' + Date.now(),
+                    name: desc,
+                    price: amount,
+                    quantity: 1,
+                    total: amount,
+                    maxStock: 999999,
+                    isManual: true,
+                    alternativePrices: []
+                });
+
+                updateCollectibleSelectedItems();
+
+                // Reset inputs
+                descInput.value = '';
+                amountInput.value = '';
+                showToast('Custom amount added', 'success');
             };
 
             window.addToCollectible = function (productId) {

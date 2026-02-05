@@ -415,23 +415,16 @@ async function loadDashboard() {
     // Ensure expenses amount is treated as a number
     const todayExpensesTotal = todayExpensesList.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
 
-    // Calculate today's collectibles outstanding balance
-    const todayCollectiblesTotal = todayCollectiblesList.reduce((sum, c) => {
+    // Calculate overall outstanding collectibles (All Time)
+    const totalOutstandingCollectibles = collectibles.reduce((sum, c) => {
         const totalAmount = Number(c.totalAmount) || 0;
         const paidAmount = Number(c.paidAmount) || 0;
-        // The "amount to subtract from profit" is the *outstanding debt created today*
-        // i.e., the value of goods given out but not paid for.
         const balance = totalAmount - paidAmount;
         return sum + Math.max(0, balance);
     }, 0);
 
-    // Net Profit = Sales - Expenses - Collectibles
-    // Note: Sales usually includes cash received. 
-    // If a collectible is created, is it a sale? 
-    // Usually: Sales = Total Cash In. 
-    // Profit = (Cash In) - Expenses - (New Debt/Cost of goods sold on credit?)
-    // The user requested: Sales - Expenses - Collectibles
-    const todayNetProfit = todaySales - todayExpensesTotal - todayCollectiblesTotal;
+    // Net Profit = Sales - Expenses (User requested to NOT subtract collectibles)
+    const todayNetProfit = todaySales - todayExpensesTotal;
 
     const lowStockThreshold = getLowStockThreshold();
     const lowStockItems = products.filter(p => p.stock <= lowStockThreshold).length;
@@ -445,10 +438,10 @@ async function loadDashboard() {
     if (todaySalesEl) todaySalesEl.textContent = formatCurrency(todaySales);
     if (todayExpensesEl) todayExpensesEl.textContent = formatCurrency(todayExpensesTotal);
 
-    // Update today's collectibles
+    // Update collectibles stat (Now displays OVERALL credentials)
     const todayCollectiblesEl = document.getElementById('todayCollectibles');
     if (todayCollectiblesEl) {
-        todayCollectiblesEl.textContent = formatCurrency(todayCollectiblesTotal);
+        todayCollectiblesEl.textContent = formatCurrency(totalOutstandingCollectibles);
     }
 
     if (todayNetProfitEl) {

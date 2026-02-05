@@ -698,6 +698,26 @@
       color: #ef4444;
       animation: shakeLock 0.5s ease-in-out;
     }
+
+    /* Caps Lock Warning */
+    .caps-lock-warning {
+      color: #fbbf24;
+      font-size: 0.8rem;
+      margin-top: 5px;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      position: absolute;
+      bottom: -25px;
+      left: 0;
+      width: 100%;
+      font-weight: 500;
+    }
+
+    .caps-lock-warning.show {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
   </style>
 </head>
 
@@ -735,6 +755,9 @@
           <span class="password-toggle" id="togglePassword">
             <i class="ph ph-eye"></i>
           </span>
+          <div class="caps-lock-warning" id="capsWarning">
+            <i class="ph ph-warning-circle"></i> Caps Lock is ON
+          </div>
         </div>
 
         <button type="submit" class="login-btn" id="loginBtn">
@@ -817,6 +840,23 @@
             icon.classList.add('ph-eye-slash');
           }
         });
+      }
+
+      // Caps Lock Detection
+      if (password) {
+        const capsWarning = document.getElementById('capsWarning');
+        function checkCapsLock(e) {
+          if (e.getModifierState && e.getModifierState('CapsLock')) {
+            capsWarning.classList.add('show');
+          } else {
+            capsWarning.classList.remove('show');
+          }
+        }
+        password.addEventListener('keyup', checkCapsLock);
+        password.addEventListener('keydown', checkCapsLock);
+        password.addEventListener('click', checkCapsLock);
+        password.addEventListener('focus', checkCapsLock);
+        password.addEventListener('blur', () => capsWarning.classList.remove('show'));
       }
 
       // Apply settings from localStorage

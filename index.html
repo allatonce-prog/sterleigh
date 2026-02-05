@@ -718,6 +718,83 @@
       display: flex;
       animation: fadeIn 0.3s ease;
     }
+
+    /* Recent Users */
+    .recent-users {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      min-height: 20px;
+    }
+
+    .user-avatar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.2s;
+      position: relative;
+    }
+
+    .user-avatar:hover {
+      transform: translateY(-5px);
+    }
+
+    .avatar-circle {
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: white;
+      backdrop-filter: blur(5px);
+      margin-bottom: 0.5rem;
+      transition: all 0.2s;
+      text-transform: uppercase;
+    }
+
+    .user-avatar:hover .avatar-circle {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: #667eea;
+      box-shadow: 0 0 15px rgba(102, 126, 234, 0.5);
+    }
+
+    .avatar-name {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.8);
+      max-width: 70px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .remove-user {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      background: #ef4444;
+      color: white;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+      z-index: 2;
+    }
+
+    .user-avatar:hover .remove-user {
+      opacity: 1;
+    }
   </style>
 </head>
 
@@ -736,8 +813,10 @@
         <div class="login-logo">
           <img src="css/logo/jen%20(1).png" alt="Logo">
         </div>
-
       </div>
+
+      <!-- Recent Users (Injected by JS) -->
+      <div class="recent-users" id="recentUsers"></div>
 
       <form class="login-form" id="loginForm">
         <div class="form-group">
@@ -998,6 +1077,9 @@
           hideMessage();
           showMessage('Login successful! Redirecting...', 'success');
 
+          // Save to Recent Users
+          saveRecentUser(username);
+
           // Redirect based on role
           setTimeout(() => {
             if (user.role === 'admin') {
@@ -1132,6 +1214,53 @@
         }, 3000);
       });
     });
+    // Recent Users Logic
+    function saveRecentUser(username) {
+      let users = JSON.parse(localStorage.getItem('recent_pos_users') || '[]');
+      users = users.filter(u => u.username !== username); // Remove dupe
+      users.unshift({ username, lastLogin: Date.now() }); // Add to top
+      if (users.length > 3) users.pop(); // Keep max 3
+      localStorage.setItem('recent_pos_users', JSON.stringify(users));
+    }
+
+    function renderRecentUsers() {
+      const container = document.getElementById('recentUsers');
+      if (!container) return;
+
+      const users = JSON.parse(localStorage.getItem('recent_pos_users') || '[]');
+
+      if (users.length === 0) {
+        container.style.display = 'none';
+        return;
+      }
+
+      container.style.display = 'flex';
+      container.innerHTML = users.map(u => `
+            <div class="user-avatar" onclick="window.selectUser('${u.username}')">
+                <div class="remove-user" onclick="window.removeUser('${u.username}', event)"><i class="ph ph-x"></i></div>
+                <div class="avatar-circle">${u.username.substring(0, 2).toUpperCase()}</div>
+                <span class="avatar-name">${u.username}</span>
+            </div>
+        `).join('');
+    }
+
+    // Global helpers attached to window
+    window.selectUser = (name) => {
+      const input = document.getElementById('username');
+      input.value = name;
+      input.focus();
+      document.getElementById('password').focus();
+    };
+    window.removeUser = (name, e) => {
+      e.stopPropagation();
+      let users = JSON.parse(localStorage.getItem('recent_pos_users') || '[]');
+      users = users.filter(u => u.username !== name);
+      localStorage.setItem('recent_pos_users', JSON.stringify(users));
+      renderRecentUsers();
+    };
+
+    // Initial Render
+    document.addEventListener('DOMContentLoaded', renderRecentUsers);
   </script>
 </body>
 

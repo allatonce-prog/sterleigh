@@ -497,7 +497,7 @@ async function loadDashboard() {
             const cashierDisplay = t.cashierName || userMap[t.cashier] || t.cashier;
 
             return `
-      <tr>
+      <tr onclick="viewTransactionFromDashboard('${t.id}')" style="cursor: pointer;">
         <td>${formatTransactionId(t.id)}</td>
         <td>${formatDateTime(t.date)}</td>
         <td>${escapeHtml(cashierDisplay)}</td>
@@ -511,6 +511,23 @@ async function loadDashboard() {
 
     // Initialize Charts
     if (typeof updateDashboardCharts === 'function') {
-        updateDashboardCharts(transactions, products);
+        updateDashboardCharts(transactions.length ? transactions : [], products);
     }
 }
+
+// Navigate to specific transaction
+window.viewTransactionFromDashboard = function (id) {
+    // 1. Switch to Sales tab
+    switchTab('sales');
+
+    // 2. Wait a moment for the tab to activate and potentially load data
+    // Then trigger viewTransaction which is defined in js/admin/sales.js
+    setTimeout(() => {
+        if (typeof viewTransaction === 'function') {
+            viewTransaction(id);
+        } else {
+            console.error('viewTransaction function not found');
+            showToast('Error opening transaction details', 'error');
+        }
+    }, 100);
+};

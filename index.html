@@ -128,13 +128,12 @@
 
     /* Login container with glassmorphism */
     .login-container {
-      background: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border-radius: 24px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37),
-        0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
       padding: 3rem 2.5rem;
       width: 100%;
       max-width: 440px;
@@ -163,32 +162,29 @@
 
     /* Modern icon logo */
     .login-logo {
-      width: 90px;
-      height: 90px;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      border-radius: 22px;
+      width: 250px;
+      height: auto;
+      background: transparent;
+      border-radius: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       margin: 0 auto 1.5rem;
-      font-size: 2.8rem;
-      box-shadow: 0 15px 35px rgba(99, 102, 241, 0.4),
-        0 5px 15px rgba(0, 0, 0, 0.3);
-      animation: logoFloat 3s ease-in-out infinite;
+      box-shadow: none;
+      animation: none;
       position: relative;
-      overflow: hidden;
+      overflow: visible;
+    }
+
+    .login-logo img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
     }
 
     .login-logo::before {
-      content: '';
-      position: absolute;
-      top: -50%;
-      left: -50%;
-      width: 200%;
-      height: 200%;
-      background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-      transform: rotate(45deg);
-      animation: shine 3s infinite;
+      display: none;
     }
 
     @keyframes logoFloat {
@@ -267,6 +263,26 @@
       opacity: 1;
       transform: scale(1.1);
       color: #ffffff;
+    }
+
+    .form-group input#password {
+      padding-right: 3rem;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 1rem;
+      top: 2.85rem;
+      font-size: 1.25rem;
+      color: rgba(255, 255, 255, 0.6);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 5;
+    }
+
+    .password-toggle:hover {
+      color: white;
+      transform: scale(1.1);
     }
 
     .form-group input {
@@ -438,8 +454,8 @@
       }
 
       .login-logo {
-        width: 75px;
-        height: 75px;
+        width: 200px;
+        height: auto;
         font-size: 2.2rem;
       }
 
@@ -451,23 +467,256 @@
         padding: 1rem 1.5rem;
       }
     }
+
+    .login-footer {
+      position: absolute;
+      bottom: 2rem;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      z-index: 10;
+    }
+
+    .info-icon-link {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 1.5rem;
+      z-index: 100;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.1);
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      backdrop-filter: blur(5px);
+    }
+
+    .info-icon-link:hover {
+      color: white;
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.1);
+    }
+
+    .trusted-partners {
+      position: absolute;
+      bottom: 2rem;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      z-index: 10;
+    }
+
+    .trusted-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: rgba(255, 255, 255, 0.5);
+      font-weight: 500;
+    }
+
+    .slider-container {
+      width: 100%;
+      max-width: 320px;
+      overflow: hidden;
+      position: relative;
+      /* Fade edges */
+      /* Fade edges */
+      -webkit-mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+      mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+      cursor: grab;
+      touch-action: none;
+      /* Prevent scroll while dragging */
+    }
+
+    .slider-container:active {
+      cursor: grabbing;
+    }
+
+    .slider-track {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      width: max-content;
+      will-change: transform;
+      /* Animation handled by JS */
+    }
+
+    .partner-logo {
+      height: 40px;
+      width: 40px;
+      object-fit: cover;
+      opacity: 0.9;
+      filter: none;
+      transition: all 0.3s ease;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .partner-logo:hover {
+      filter: none;
+      opacity: 1;
+      transform: scale(1.1);
+    }
+
+    @keyframes scrollRight {
+      0% {
+        transform: translateX(-50%);
+      }
+
+      100% {
+        transform: translateX(0);
+      }
+    }
+
+    /* Status Modal */
+    .status-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(5px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .status-modal.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: rgba(15, 23, 42, 0.8);
+      /* Darker bg for contrast */
+      backdrop-filter: blur(20px);
+      padding: 2.5rem;
+      border-radius: 20px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transform: scale(0.9);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      min-width: 320px;
+      max-width: 90%;
+    }
+
+    .status-modal.show .modal-content {
+      transform: scale(1);
+    }
+
+    .modal-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      color: white;
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+    }
+
+    .modal-message {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 1rem;
+    }
+
+    /* Unlock Animation */
+    @keyframes unlock {
+      0% {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+
+      50% {
+        transform: scale(1.1);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .icon-success {
+      color: #4ade80;
+      animation: unlock 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Error Animation */
+    @keyframes shakeLock {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      15% {
+        transform: translateX(-15px) rotate(-5deg);
+      }
+
+      30% {
+        transform: translateX(15px) rotate(5deg);
+      }
+
+      45% {
+        transform: translateX(-10px) rotate(-3deg);
+      }
+
+      60% {
+        transform: translateX(10px) rotate(3deg);
+      }
+
+      75% {
+        transform: translateX(-5px);
+      }
+    }
+
+    .icon-error {
+      color: #ef4444;
+      animation: shakeLock 0.5s ease-in-out;
+    }
   </style>
 </head>
 
 <body>
   <div class="login-wrapper">
+    <!-- Info Icon -->
+    <a href="about.html" class="info-icon-link" aria-label="About Us">
+      <i class="ph ph-info"></i>
+    </a>
+
     <!-- Animated background -->
-    <div class="bg-shapes">
-      <div class="bg-shape"></div>
-      <div class="bg-shape"></div>
-      <div class="bg-shape"></div>
-    </div>
+
 
     <div class="login-container">
       <div class="login-header">
-        <div class="login-logo">🛒</div>
-        <h1>LOGIN TO YOUR ACCOUNT</h1>
-        <p>Enter your credentials to continue</p>
+        <div class="login-logo">
+          <img src="css/logo/jen%20(1).png" alt="Logo">
+        </div>
+
       </div>
 
       <form class="login-form" id="loginForm">
@@ -483,6 +732,9 @@
           <input type="password" id="password" name="password" placeholder="Enter your password" required
             autocomplete="current-password">
           <span class="input-icon"><i class="ph ph-lock-key"></i></span>
+          <span class="password-toggle" id="togglePassword">
+            <i class="ph ph-eye"></i>
+          </span>
         </div>
 
         <button type="submit" class="login-btn" id="loginBtn">
@@ -492,6 +744,47 @@
         <div class="error-message" id="errorMessage"></div>
         <div class="success-message" id="successMessage"></div>
       </form>
+    </div>
+    <div class="trusted-partners">
+      <div class="trusted-label">Trusted by</div>
+      <div class="slider-container">
+        <div class="slider-track">
+          <!-- Set 1 -->
+          <img src="partners/arribahomestay.jpg" class="partner-logo" alt="Arriba">
+          <img src="partners/gliconstruction.jpg" class="partner-logo" alt="GLI">
+          <img src="partners/justarabica.jpg" class="partner-logo" alt="Just Arabica">
+          <img src="partners/lifecheck.jpg" class="partner-logo" alt="LifeCheck">
+
+          <!-- Set 2 (Duplicate for loop) -->
+          <img src="partners/arribahomestay.jpg" class="partner-logo" alt="Arriba">
+          <img src="partners/gliconstruction.jpg" class="partner-logo" alt="GLI">
+          <img src="partners/justarabica.jpg" class="partner-logo" alt="Just Arabica">
+          <img src="partners/lifecheck.jpg" class="partner-logo" alt="LifeCheck">
+
+          <!-- Set 3 (Extra buffer) -->
+          <img src="partners/arribahomestay.jpg" class="partner-logo" alt="Arriba">
+          <img src="partners/gliconstruction.jpg" class="partner-logo" alt="GLI">
+          <img src="partners/justarabica.jpg" class="partner-logo" alt="Just Arabica">
+          <img src="partners/lifecheck.jpg" class="partner-logo" alt="LifeCheck">
+
+          <!-- Set 4 (Complete Loop) -->
+          <img src="partners/arribahomestay.jpg" class="partner-logo" alt="Arriba">
+          <img src="partners/gliconstruction.jpg" class="partner-logo" alt="GLI">
+          <img src="partners/justarabica.jpg" class="partner-logo" alt="Just Arabica">
+          <img src="partners/lifecheck.jpg" class="partner-logo" alt="LifeCheck">
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Animated Status Modal -->
+  <div id="statusModal" class="status-modal">
+    <div class="modal-content">
+      <div id="modalIcon" class="modal-icon"></div>
+      <h3 id="modalTitle" class="modal-title"></h3>
+      <p id="modalMessage" class="modal-message"></p>
     </div>
   </div>
 
@@ -504,9 +797,111 @@
   <script>
     // Apply custom settings to login page
     document.addEventListener('DOMContentLoaded', () => {
+      // Password Toggle Logic
+      const togglePassword = document.querySelector('#togglePassword');
+      const password = document.querySelector('#password');
+
+      if (togglePassword && password) {
+        togglePassword.addEventListener('click', function (e) {
+          // toggle the type attribute
+          const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+          password.setAttribute('type', type);
+
+          // toggle the eye icon
+          const icon = this.querySelector('i');
+          if (type === 'password') {
+            icon.classList.remove('ph-eye-slash');
+            icon.classList.add('ph-eye');
+          } else {
+            icon.classList.remove('ph-eye');
+            icon.classList.add('ph-eye-slash');
+          }
+        });
+      }
+
       // Apply settings from localStorage
       if (typeof applyLoginSettings === 'function') {
         applyLoginSettings();
+      }
+
+      // Partner Slider Interactive Logic
+      const track = document.querySelector('.slider-track');
+      const container = document.querySelector('.slider-container');
+
+      if (track && container) {
+        let pos = 0;
+        let isDragging = false;
+        let startX = 0;
+        let velocity = 0;
+
+        // Start correctly
+        function initSlider() {
+          pos = -track.scrollWidth / 2;
+          requestAnimationFrame(animate);
+        }
+
+        // Wait for images (ensure width is correct)
+        if (document.readyState === 'complete') {
+          setTimeout(initSlider, 100);
+        } else {
+          window.addEventListener('load', () => setTimeout(initSlider, 100));
+        }
+
+        function animate() {
+          const w = track.scrollWidth;
+          const half = w / 2;
+
+          if (!isDragging) {
+            pos += 0.5; // Auto Speed
+          }
+
+          // Infinite Loop Logic
+          // Range: [-half, 0]
+          if (pos >= 0) {
+            pos = -half + (pos % half);
+          }
+          if (pos < -half) {
+            pos = 0 - (Math.abs(pos) % half);
+          }
+
+          track.style.transform = `translateX(${pos}px)`;
+          requestAnimationFrame(animate);
+        }
+
+        // Touch Events
+        container.addEventListener('touchstart', (e) => {
+          isDragging = true;
+          startX = e.touches[0].clientX;
+        }, { passive: false });
+
+        container.addEventListener('touchmove', (e) => {
+          if (!isDragging) return;
+          const x = e.touches[0].clientX;
+          const diff = x - startX;
+          pos += diff;
+          startX = x;
+          e.preventDefault();
+        }, { passive: false });
+
+        container.addEventListener('touchend', () => {
+          isDragging = false;
+        });
+
+        // Mouse Events
+        container.addEventListener('mousedown', (e) => {
+          isDragging = true;
+          startX = e.clientX;
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (!isDragging) return;
+          const x = e.clientX;
+          const diff = x - startX;
+          pos += diff;
+          startX = x;
+        });
+        window.addEventListener('mouseup', () => {
+          isDragging = false;
+        });
       }
     });
 
@@ -580,22 +975,47 @@
       });
 
       // Show message function
+      // Show message function (Enhanced Modal)
       function showMessage(message, type) {
         hideMessage();
 
-        if (type === 'error') {
-          errorMessage.textContent = message;
-          errorMessage.classList.add('show');
-        } else if (type === 'success') {
-          successMessage.textContent = message;
-          successMessage.classList.add('show');
+        const modal = document.getElementById('statusModal');
+        const iconContainer = document.getElementById('modalIcon');
+        const title = document.getElementById('modalTitle');
+        const msg = document.getElementById('modalMessage');
+
+        if (type === 'success') {
+          title.textContent = 'Welcome Back!';
+          msg.textContent = 'Logging you in...';
+          // Unlock Icon
+          iconContainer.innerHTML = '<i class="ph ph-lock-key-open"></i>';
+          iconContainer.className = 'modal-icon icon-success';
+        } else {
+          // Error
+          title.textContent = 'Access Denied';
+          msg.textContent = message;
+          // Lock Icon (Closed)
+          iconContainer.innerHTML = '<i class="ph ph-lock-key"></i>';
+          iconContainer.className = 'modal-icon icon-error';
+
+          // Auto hide error after 2.5s
+          setTimeout(() => {
+            modal.classList.remove('show');
+          }, 2500);
         }
+
+        // Show modal
+        requestAnimationFrame(() => modal.classList.add('show'));
       }
 
       // Hide message function
       function hideMessage() {
-        errorMessage.classList.remove('show');
-        successMessage.classList.remove('show');
+        const modal = document.getElementById('statusModal');
+        if (modal) modal.classList.remove('show');
+
+        // Clear legacy (just in case)
+        if (errorMessage) errorMessage.classList.remove('show');
+        if (successMessage) successMessage.classList.remove('show');
       }
 
       // Register service worker with force update

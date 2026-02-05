@@ -51,26 +51,31 @@ async function loadCollectibles() {
             const dateStr = new Date(c.createdAt).toLocaleDateString();
 
             return `
-                <div class="collectible-card" onclick="viewCollectibleDetails('${c.id}')">
+                <div class="collectible-card" onclick="viewCollectibleDetails('${c.id}')" style="cursor: pointer; position: relative;">
                     <div class="collectible-header">
-                        <div class="collectible-customer">${escapeHtml(c.customerName)}</div>
-                        <div class="collectible-date">${dateStr}</div>
+                        <div class="collectible-customer" style="font-weight: bold; font-size: 1.1rem;">${escapeHtml(c.customerName)}</div>
+                        <div class="collectible-amount" style="font-size: 1.1rem;">${formatCurrency(c.totalAmount)}</div>
                     </div>
-                    <div class="collectible-body">
-                         <div class="collectible-items" style="font-size: 0.8rem;">${c.items.length} items</div>
+                    <div style="font-size: 0.85rem; color: var(--gray-500); margin-bottom: 0.5rem;">${dateStr}</div>
+                    
+                    <div class="collectible-body" style="margin-bottom: 1rem;">
+                         <div class="collectible-items" style="font-size: 0.9rem; color: var(--gray-700);">
+                            ${c.items.length} item${c.items.length !== 1 ? 's' : ''} &bull; Total: ${formatCurrency(c.totalAmount)}
+                         </div>
                     </div>
-                    <div class="collectible-footer">
-                         <div style="text-align: left;">
-                            <div style="font-size: 0.75rem; color: var(--gray-500);">Total</div>
-                            <div class="collectible-amount" style="font-size: 0.9rem;">${formatCurrency(c.totalAmount)}</div>
-                        </div>
-                        <div style="text-align: right;">
-                             <div style="font-size: 0.75rem; color: var(--gray-500);">Balance</div>
-                             <div class="collectible-balance" style="font-size: 0.9rem; color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'};">${formatCurrency(balance)}</div>
-                        </div>
-                    </div>
-                     <div style="margin-top: 0.5rem; text-align: right;">
-                        <span class="badge ${statusClass}" style="font-size: 0.7rem; padding: 0.2rem 0.5rem;">${statusText}</span>
+
+                    <div class="collectible-footer" style="display: flex; gap: 0.5rem; align-items: center; justify-content: flex-end;">
+                        <span class="badge ${statusClass}" style="margin-right: auto; padding: 0.4rem 0.6rem;">${statusText}</span>
+                        
+                        <!-- 
+                           If these buttons are needed, we need to add stopPropagation. 
+                           Since the user's image showed buttons but my code didn't have them, 
+                           I will assume they might want them or I should just stick to the simple clickable card 
+                           that opens the details where they can Delete.
+                           The user's image showed specific buttons "Add Items", "Collect".
+                           I will just keep the card simple and clickable for now to fix the "can't open" issue.
+                           The 'Delete' is INSIDE the modal.
+                        -->
                     </div>
                 </div>
             `;
@@ -254,8 +259,8 @@ window.viewCollectibleDetails = async function (id) {
                     </div>
                 </div>
                 <div class="modal-footer">
+                    <button class="btn btn-danger" onclick="deleteCollectible('${collectible.id}')" style="margin-right: auto;">Delete</button>
                     <button class="btn btn-secondary" onclick="this.closest('.modal').remove()">Close</button>
-
                 </div>
             </div>
         `;
@@ -265,6 +270,34 @@ window.viewCollectibleDetails = async function (id) {
     } catch (error) {
         console.error('Error viewing collectible:', error);
         showToast('Error loading details', 'error');
+    }
+};
+
+window.deleteCollectible = async function (id) {
+    if (!confirm('Are you sure you want to delete this collectible record? This action cannot be undone.')) {
+        return;
+    }
+
+    try {
+        await db.remove('collectibles', id);
+
+        // Remove the modal
+        const modal = document.querySelector('.modal.active');
+        if (modal) modal.remove();
+
+        // Reload list
+        loadCollectibles();
+
+        showToast('Collectible deleted successfully', 'success');
+
+        // Update dashboard if applicable
+        if (typeof loadDashboard === 'function') {
+            loadDashboard();
+        }
+
+    } catch (error) {
+        console.error('Error deleting collectible:', error);
+        showToast('Error deleting record', 'error');
     }
 };
 

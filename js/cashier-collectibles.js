@@ -141,7 +141,7 @@ async function renderCollectibles() {
             const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
             return `
-                <div class="collectible-card" style="background: white; border: 1px solid var(--gray-300); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                <div class="collectible-card" onclick="viewCollectibleDetails('${c.id}', event)" style="background: white; border: 1px solid var(--gray-300); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); cursor: pointer;">
                     <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
                         <div>
                             <div style="font-size: 1.1rem; font-weight: 600; color: var(--dark); margin-bottom: 0.25rem;">
@@ -166,10 +166,10 @@ async function renderCollectibles() {
                                 ${status}
                             </span>
                             ${balance > 0 ? `
-                                <button class="btn btn-outline-primary btn-sm" onclick="addToExistingCollectible('${c.customerName}')" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+                                <button class="btn btn-outline-primary btn-sm" onclick="event.stopPropagation(); addToExistingCollectible('${c.customerName}')" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
                                     <i class="ph ph-plus"></i> Add Items
                                 </button>
-                                <button class="btn btn-primary btn-sm" onclick="showCollectPaymentModal('${c.id}')" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+                                <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); showCollectPaymentModal('${c.id}')" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
                                     <i class="ph ph-money"></i> Collect
                                 </button>
                             ` : ''}
@@ -230,5 +230,115 @@ window.changeCollectiblesPage = function (page) {
     const collectiblesView = document.getElementById('collectiblesView');
     if (collectiblesView) {
         collectiblesView.scrollTop = 0;
+    }
+};
+
+window.viewCollectibleDetails = async function (id, event) {
+    // If event is passed, stop propagation just in case (though we handled buttons)
+    if (event) event.stopPropagation();
+
+    try {
+        const collectible = await db.get('collectibles', id);
+        if (!collectible) {
+            showToast('Collectible not found', 'error');
+            return;
+        }
+
+        // Create modal content
+        const modal = document.createElement('div');
+        modal.className = 'modal active';
+        modal.style.zIndex = '10000';
+
+        const balance = collectible.totalAmount - (collectible.paidAmount || 0);
+        const statusClass = collectible.status === 'paid' ? 'badge-success' : (collectible.paidAmount > 0 ? 'badge-warning' : 'badge-danger');
+        const statusText = collectible.status === 'paid' ? 'Paid' : (collectible.paidAmount > 0 ? 'Partial' : 'Unpaid');
+
+        modal.innerHTML = `
+            <div class="modal-content" style="max-width: 500px;">
+                <div class="modal-header">
+                    <h2>Collectible Details</h2>
+                    <button class="modal-close" onclick="this.closest('.modal').remove()">×</button>
+                </div>
+                <div class="modal-body">
+                    <div style="text-align: center; margin-bottom: 1.5rem;">
+                        <div style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem;">${escapeHtml(collectible.customerName)}</div>
+                        <div style="color: var(--gray-500); font-size: 0.9rem;">
+                            Created on ${new Date(collectible.createdAt).toLocaleString()}
+                        </div>
+                        <div style="margin-top: 0.5rem;">
+                             <span class="badge ${statusClass}">${statusText}</span>
+                        </div>
+                    </div>
+
+                    <div style="background: var(--light); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span style="color: var(--gray-600);">Total Amount</span>
+                            <span style="font-weight: 600;">${formatCurrency(collectible.totalAmount)}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span style="color: var(--gray-600);">Paid Amount</span>
+                            <span style="font-weight: 600; color: var(--success);">${formatCurrency(collectible.paidAmount || 0)}</span>
+                        </div>
+                        <div style="border-top: 1px dashed var(--gray-300); margin: 0.5rem 0;"></div>
+                        <div style="display: flex; justify-content: space-between; font-size: 1.1rem;">
+                            <span style="font-weight: 600;">Balance</span>
+                            <span style="font-weight: 700; color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'};">${formatCurrency(balance)}</span>
+                        </div>
+                    </div>
+
+                    <h4 style="margin-bottom: 0.5rem; border-bottom: 1px solid var(--gray-200); padding-bottom: 0.5rem;">Items</h4>
+                    <div style="max-height: 200px; overflow-y: auto; margin-bottom: 1rem;">
+                        ${collectible.items.map(item => `
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                                <div>
+                                    <div>${escapeHtml(item.name)}</div>
+                                    <div style="font-size: 0.8rem; color: var(--gray-500);">
+                                        ${item.quantity} x ${formatCurrency(item.price)}
+                                    </div>
+                                </div>
+                                <div style="font-weight: 500;">
+                                    ${formatCurrency(item.total)}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="this.closest('.modal').remove()">Close</button>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+    } catch (error) {
+        console.error('Error viewing collectible:', error);
+        showToast('Error loading details', 'error');
+    }
+};
+
+
+window.deleteCollectible = async function (id) {
+    if (!confirm('Are you sure you want to delete this collectible record? This action cannot be undone.')) {
+        return;
+    }
+
+    try {
+        await db.remove('collectibles', id);
+
+        // Remove the modal
+        const modal = document.querySelector('.modal.active');
+        if (modal) modal.remove();
+
+        // Reload list for cashier view
+        if (typeof loadCollectibles === 'function') {
+            loadCollectibles();
+        }
+
+        showToast('Collectible deleted successfully', 'success');
+
+    } catch (error) {
+        console.error('Error deleting collectible:', error);
+        showToast('Error deleting record', 'error');
     }
 };

@@ -2616,3 +2616,294 @@ textarea.form-control {
         transform: translateY(0);
     }
 }
+
+/* Compact Mobile Card View for Inventory (Added for cleaner mobile UX) */
+@media (max-width: 600px) {
+
+    /* Hide table header */
+    .inventory-table thead {
+        display: none;
+    }
+
+    /* Make rows into cards */
+    .inventory-table tbody tr {
+        display: grid;
+        grid-template-columns: 48px 1fr auto;
+        /* Image | Middle | Right */
+        grid-template-rows: auto auto auto;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 12px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        gap: 8px 12px;
+        align-items: center;
+    }
+
+    .inventory-table td {
+        display: block;
+        padding: 0 !important;
+        border: none !important;
+    }
+
+    /* 1. Image: Row 1-2, Col 1 */
+    .inventory-table td:nth-child(1) {
+        grid-row: 1 / span 2;
+        grid-column: 1;
+        display: flex !important;
+    }
+
+    .inventory-table .product-image-small {
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
+        font-size: 1.5rem;
+    }
+
+    /* 2. Name: Row 1, Col 2 */
+    .inventory-table td:nth-child(2) {
+        grid-row: 1;
+        grid-column: 2;
+        align-self: end;
+    }
+
+    .inventory-table td:nth-child(2) div:first-child {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--dark);
+        line-height: 1.2;
+        margin-bottom: 2px;
+    }
+
+    .inventory-table td:nth-child(2) div:last-child {
+        display: none;
+        /* Hide description to save space */
+    }
+
+    /* 3. SKU - Hide */
+    .inventory-table td:nth-child(3) {
+        display: none !important;
+    }
+
+    /* 4. Category - Hide */
+    .inventory-table td:nth-child(4) {
+        display: none !important;
+    }
+
+    /* 5. Stock: Row 2, Col 2 */
+    .inventory-table td:nth-child(5) {
+        grid-row: 2;
+        grid-column: 2;
+        align-self: start;
+        font-size: 0.85rem;
+        color: var(--gray-600);
+        display: flex !important;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .inventory-table td:nth-child(5)::before {
+        content: "Stock: ";
+        font-weight: 500;
+        color: var(--gray-500);
+    }
+
+    .stock-quantity {
+        font-size: 0.9rem;
+        background: transparent;
+        padding: 0;
+        border-radius: 0;
+        font-weight: 700;
+        color: var(--dark);
+    }
+
+    .stock-quantity.low {
+        color: var(--warning);
+    }
+
+    .stock-quantity.out {
+        color: var(--danger);
+    }
+
+    /* 6. Price: Row 2, Col 3 (Right) */
+    .inventory-table td:nth-child(6) {
+        grid-row: 2;
+        grid-column: 3;
+        text-align: right;
+        font-weight: 700;
+        font-size: 1rem;
+        color: var(--primary);
+        align-self: start;
+    }
+
+    /* 7. Total Value - Hide */
+    .inventory-table td:nth-child(7) {
+        display: none !important;
+    }
+
+    /* 8. Status: Row 1, Col 3 (Right) */
+    .inventory-table td:nth-child(8) {
+        grid-row: 1;
+        grid-column: 3;
+        justify-self: end;
+        align-self: end;
+    }
+
+    .stock-status {
+        font-size: 0.65rem;
+        padding: 2px 6px;
+    }
+
+    /* 9. Actions: Row 3, Full Width */
+    .inventory-table td:nth-child(9) {
+        grid-row: 3;
+        grid-column: 1 / span 3;
+        margin-top: 4px;
+        border-top: 1px dashed #f3f4f6 !important;
+        padding-top: 12px !important;
+    }
+
+    .inventory-actions {
+        display: flex;
+        justify-content: center;
+        /* Center buttons */
+        gap: 16px;
+        width: 100%;
+    }
+
+    .inventory-actions .btn {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        font-size: 1rem;
+    }
+}
+
+/* Compact Mobile Card View for Products Tab */
+@media (max-width: 600px) {
+    #products-tab .data-table thead {
+        display: none;
+    }
+
+    #products-tab .data-table tbody tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto auto auto auto;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 12px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        gap: 6px;
+        cursor: pointer;
+    }
+
+    #products-tab .data-table td {
+        display: block;
+        padding: 0 !important;
+        border: none !important;
+    }
+
+    /* 1. SKU: Row 2, Col 1 */
+    #products-tab .data-table td:nth-child(1) {
+        grid-row: 2;
+        grid-column: 1;
+        font-size: 0.8rem;
+        color: var(--gray-500);
+    }
+
+    #products-tab .data-table td:nth-child(1)::before {
+        content: "SKU: ";
+    }
+
+    /* 2. Name: Row 1, Col 1 */
+    #products-tab .data-table td:nth-child(2) {
+        grid-row: 1;
+        grid-column: 1 / span 2;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 4px;
+    }
+
+    /* 3. Category: Row 2, Col 2 (Right) */
+    #products-tab .data-table td:nth-child(3) {
+        grid-row: 2;
+        grid-column: 2;
+        text-align: right;
+        font-size: 0.75rem;
+        color: var(--gray-600);
+        background: var(--light);
+        padding: 2px 8px !important;
+        border-radius: 4px;
+        justify-self: end;
+        width: fit-content;
+    }
+
+    /* 4. Price: Row 3, Col 2 (Right) */
+    #products-tab .data-table td:nth-child(4) {
+        grid-row: 3;
+        grid-column: 2;
+        text-align: right;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--primary);
+        align-self: center;
+    }
+
+    /* 5. Stock: Row 3, Col 1 */
+    #products-tab .data-table td:nth-child(5) {
+        grid-row: 3;
+        grid-column: 1;
+        align-self: center;
+        text-align: left !important;
+        display: flex !important;
+        align-items: center;
+        gap: 6px;
+    }
+
+    #products-tab .data-table td:nth-child(5)::before {
+        content: "Stock: ";
+        font-weight: 500;
+        color: var(--gray-600);
+        font-size: 0.9rem;
+    }
+
+    /* Override inline styles from JS */
+    #products-tab .data-table td:nth-child(5) span {
+        font-size: 0.9rem !important;
+        padding: 2px 8px !important;
+        /* ensure padding is consistent */
+    }
+
+    /* 6. Actions: Row 4 */
+    #products-tab .data-table td:nth-child(6) {
+        grid-row: 4;
+        grid-column: 1 / span 2;
+        margin-top: 8px;
+        border-top: 1px dashed #eee !important;
+        padding-top: 10px !important;
+    }
+
+    #products-tab .action-btns {
+        justify-content: center !important;
+        width: 100%;
+        gap: 16px;
+    }
+
+    #products-tab .btn-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}

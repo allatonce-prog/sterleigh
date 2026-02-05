@@ -548,8 +548,8 @@ class OfflineDB {
     }
 
     injectStatusIndicator() {
-        // Skip for cashier role (to keep UI clean as requested)
-        if (window.location.pathname.includes('cashier.html')) return;
+        // Skip for cashier role and login page (to keep UI clean as requested)
+        if (window.location.pathname.includes('cashier.html') || document.querySelector('.login-wrapper')) return;
 
         const el = document.createElement('div');
         el.id = 'connection-status';

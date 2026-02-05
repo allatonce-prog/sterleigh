@@ -13,6 +13,7 @@
 
   <!-- Icons -->
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
+  <link rel="prefetch" href="about.html">
   <link rel="apple-touch-icon" href="icons/icon-192x192.png">
 
   <!-- Styles -->
@@ -482,21 +483,26 @@
 
     .info-icon-link {
       position: absolute;
-      top: 20px;
-      left: 20px;
-      color: rgba(255, 255, 255, 0.6);
+      top: 1.5rem;
+      left: 1.5rem;
+      color: rgba(255, 255, 255, 0.7);
       font-size: 1.5rem;
       z-index: 100;
       text-decoration: none;
-      transition: all 0.3s ease;
-      background: rgba(255, 255, 255, 0.1);
-      width: 40px;
-      height: 40px;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      background: rgba(255, 255, 255, 0.08);
+      width: 48px;
+      /* Larger hit target */
+      height: 48px;
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: 50%;
-      backdrop-filter: blur(5px);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      touch-action: manipulation;
+      /* No tap delay */
+      -webkit-tap-highlight-color: transparent;
     }
 
     .info-icon-link:hover {
@@ -719,6 +725,41 @@
       animation: fadeIn 0.3s ease;
     }
 
+    /* Typewriter Greeting */
+    .typewriter-text {
+      text-align: center;
+      font-family: inherit;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.95rem;
+      margin-top: 1.5rem;
+      min-height: 1.5em;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background-color: rgba(255, 255, 255, 0.8);
+      vertical-align: middle;
+      animation: blink 1s infinite;
+      margin-left: 2px;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0;
+      }
+    }
+
     /* Recent Users */
     .recent-users {
       display: flex;
@@ -842,6 +883,8 @@
         <button type="submit" class="login-btn" id="loginBtn">
           <span id="btnText">Sign In</span>
         </button>
+
+        <div id="typewriterGreeting" class="typewriter-text"></div>
 
         <div class="error-message" id="errorMessage"></div>
         <div class="success-message" id="successMessage"></div>
@@ -1260,7 +1303,57 @@
     };
 
     // Initial Render
-    document.addEventListener('DOMContentLoaded', renderRecentUsers);
+    document.addEventListener('DOMContentLoaded', () => {
+      renderRecentUsers();
+      initTypewriter();
+    });
+
+    // Typewriter Logic
+    function initTypewriter() {
+      const greetingEl = document.getElementById('typewriterGreeting');
+      if (!greetingEl) return;
+
+      const hour = new Date().getHours();
+      let text = "";
+
+      // 12 am - 5 am (0 - 5)
+      if (hour >= 0 && hour < 6) text = "Maayong Kadlawn Bai !";
+      // 6 am - 10 am (6 - 10)
+      else if (hour >= 6 && hour < 11) text = "Maayong Buntag Bai !";
+      // 11 am - 1 pm (11 - 13)
+      else if (hour >= 11 && hour < 14) text = "Maayong Udto Bai !";
+      // 2 pm - 5 pm (14 - 17)
+      else if (hour >= 14 && hour < 18) text = "Maayong Hapon Bai !";
+      // 6 pm - 11:59 pm (18 - 23)
+      else text = "Maayong Gabie Bai !";
+
+      let i = 0;
+      let isDeleting = false;
+
+      function loop() {
+        greetingEl.innerHTML = text.substring(0, i) + '<span class="cursor"></span>';
+
+        if (!isDeleting && i < text.length) {
+          // Typing
+          i++;
+          setTimeout(loop, 100);
+        } else if (!isDeleting && i === text.length) {
+          // Finished Typing -> Wait
+          isDeleting = true;
+          setTimeout(loop, 2000);
+        } else if (isDeleting && i > 0) {
+          // Deleting
+          i--;
+          setTimeout(loop, 50);
+        } else {
+          // Finished Deleting -> Restart
+          isDeleting = false;
+          setTimeout(loop, 500);
+        }
+      }
+
+      loop();
+    }
   </script>
 </body>
 

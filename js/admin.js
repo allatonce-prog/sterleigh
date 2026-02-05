@@ -415,15 +415,26 @@ async function loadDashboard() {
     // Ensure expenses amount is treated as a number
     const todayExpensesTotal = todayExpensesList.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
 
-    // Calculate overall outstanding collectibles (All Time)
-    const totalOutstandingCollectibles = collectibles.reduce((sum, c) => {
-        const totalAmount = Number(c.totalAmount) || 0;
-        const paidAmount = Number(c.paidAmount) || 0;
-        const balance = totalAmount - paidAmount;
-        return sum + Math.max(0, balance);
+    // Calculate Today's Collectibles (New debt created today only)
+    // This ensures that if an existing user has old collectibles, they are NOT added here.
+    const now = new Date();
+    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    let todayCollectiblesCount = 0;
+
+    const todayCollectiblesTotal = collectibles.reduce((sum, c) => {
+        const cDate = new Date(c.createdAt || c.date);
+        if (cDate >= startOfDay) {
+            todayCollectiblesCount++;
+            const totalAmount = Number(c.totalAmount) || 0;
+            const paidAmount = Number(c.paidAmount) || 0;
+            const balance = totalAmount - paidAmount;
+            return sum + Math.max(0, balance);
+        }
+        return sum;
     }, 0);
 
-    // Net Profit = Sales - Expenses (User requested to NOT subtract collectibles)
+    // Net Profit = Sales - Expenses (Collectibles excluded as requested)
     const todayNetProfit = todaySales - todayExpensesTotal;
 
     const lowStockThreshold = getLowStockThreshold();
@@ -438,10 +449,16 @@ async function loadDashboard() {
     if (todaySalesEl) todaySalesEl.textContent = formatCurrency(todaySales);
     if (todayExpensesEl) todayExpensesEl.textContent = formatCurrency(todayExpensesTotal);
 
-    // Update collectibles stat (Now displays OVERALL credentials)
+    // Update collectibles stat (Now displays TODAY'S NEW collectibles)
     const todayCollectiblesEl = document.getElementById('todayCollectibles');
     if (todayCollectiblesEl) {
-        todayCollectiblesEl.textContent = formatCurrency(totalOutstandingCollectibles);
+        todayCollectiblesEl.textContent = formatCurrency(todayCollectiblesTotal);
+    }
+
+    // Update daily collectibles transaction count
+    const todayCollectiblesCountEl = document.getElementById('todayCollectiblesCount');
+    if (todayCollectiblesCountEl) {
+        todayCollectiblesCountEl.textContent = todayCollectiblesCount;
     }
 
     if (todayNetProfitEl) {

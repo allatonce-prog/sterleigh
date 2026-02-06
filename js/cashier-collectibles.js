@@ -378,3 +378,11 @@ window.handleCollectiblesSearch = function () {
         renderCollectibles();
     }
 };
+
+// Auto-bind search input if it exists
+document.addEventListener('DOMContentLoaded', () => {
+    const input = document.getElementById('collectiblesSearchInput');
+    if (input) {
+        input.addEventListener('input', window.handleCollectiblesSearch);
+    }
+});

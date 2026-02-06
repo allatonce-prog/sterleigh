@@ -107,6 +107,21 @@
                         <span class="search-icon">🔍</span>
                         <input type="text" id="searchInput" placeholder="Search products by name or SKU...">
                     </div>
+
+                    <!-- Grid Switcher -->
+                    <div class="grid-switcher d-none d-md-flex" title="Change Card Size">
+                        <button class="grid-btn" onclick="updateGridLayout(2, '250px')" data-cols="2">
+                            <i class="ph ph-squares-four"></i>
+                        </button>
+                        <button class="grid-btn active" onclick="updateGridLayout('auto-fill', '180px')"
+                            data-cols="auto">
+                            <i class="ph ph-grid-four"></i>
+                        </button>
+                        <button class="grid-btn" onclick="updateGridLayout('auto-fill', '140px')" data-cols="compact">
+                            <i class="ph ph-grid-nine"></i>
+                        </button>
+                    </div>
+
                     <div class="category-filter" id="categoryFilter">
                         <button class="filter-btn active" data-category="all">All</button>
                     </div>

@@ -60,12 +60,42 @@ document.addEventListener('DOMContentLoaded', async () => {
     setupEventListeners();
 
     // Setup mobile cart toggle
-    // Setup mobile cart toggle
     setupMobileCart();
+
+    // Initialize grid layout from storage
+    const savedLayout = JSON.parse(localStorage.getItem('cashierGridLayout') || '{"cols": "auto-fill", "minWidth": "180px"}');
+    updateGridLayout(savedLayout.cols, savedLayout.minWidth, false);
 
     // Initialize held orders counter
     updateHeldOrdersCount();
 });
+
+// ---------------------------------------------------------
+// Grid Layout Switcher
+// ---------------------------------------------------------
+window.updateGridLayout = function (cols, minWidth, save = true) {
+    const grid = document.getElementById('productsGrid');
+    if (!grid) return;
+
+    // Apply CSS variables
+    grid.style.setProperty('--grid-cols', cols);
+    grid.style.setProperty('--grid-min-width', minWidth);
+
+    // Update UI active state
+    document.querySelectorAll('.grid-btn').forEach(btn => {
+        const btnCols = btn.getAttribute('data-cols');
+        const is2 = cols === 2 && btnCols === '2';
+        const isAuto = cols === 'auto-fill' && minWidth === '180px' && btnCols === 'auto';
+        const isCompact = cols === 'auto-fill' && minWidth === '140px' && btnCols === 'compact';
+
+        btn.classList.toggle('active', is2 || isAuto || isCompact);
+    });
+
+    // Save preference
+    if (save) {
+        localStorage.setItem('cashierGridLayout', JSON.stringify({ cols, minWidth }));
+    }
+};
 
 // ---------------------------------------------------------
 // Hold / Park Order Functionality

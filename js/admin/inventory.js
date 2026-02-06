@@ -38,9 +38,13 @@ async function updateInventoryStats() {
     const lowStockItems = products.filter(p => p.stock <= lowStockThreshold).length;
     const totalStockValue = products.reduce((sum, p) => sum + (p.stock * p.price), 0);
 
-    document.getElementById('totalProductsInventory').textContent = totalProducts;
-    document.getElementById('lowStockCount').textContent = lowStockItems;
-    document.getElementById('totalStockValue').textContent = formatCurrency(totalStockValue);
+    const totalProductsEl = document.getElementById('totalProductsInventory');
+    const lowStockCountEl = document.getElementById('lowStockCount');
+    const totalStockValueEl = document.getElementById('totalStockValue');
+
+    if (totalProductsEl) totalProductsEl.textContent = totalProducts;
+    if (lowStockCountEl) lowStockCountEl.textContent = lowStockItems;
+    if (totalStockValueEl) totalStockValueEl.textContent = formatCurrency(totalStockValue);
 }
 
 // Load stock movements with enhanced features

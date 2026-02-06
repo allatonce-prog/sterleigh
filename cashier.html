@@ -206,6 +206,13 @@
                             payments and receivables</p>
                     </div>
                     <div class="card-body">
+                        <!-- Search Bar -->
+                        <div class="search-box mb-3">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="collectiblesSearchInput" placeholder="Search by customer name..."
+                                oninput="handleCollectiblesSearch()">
+                        </div>
+
                         <div class="collectibles-summary"
                             style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
                             <div

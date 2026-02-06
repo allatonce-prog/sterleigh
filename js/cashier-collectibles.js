@@ -7,6 +7,7 @@ if (!window.currentCollectiblesTab) {
 // Pagination
 const COLLECTIBLES_PER_PAGE = 5;
 let currentCollectiblesPage = 1;
+let currentCollectiblesSearch = '';
 
 window.switchCollectiblesTab = function (tab) {
     window.currentCollectiblesTab = tab;
@@ -68,6 +69,14 @@ async function renderCollectibles() {
             c.cashier === user.username &&
             c.storeId === user.storeId
         );
+
+        // Apply Search Filter
+        if (currentCollectiblesSearch) {
+            const query = currentCollectiblesSearch.toLowerCase();
+            collectibles = collectibles.filter(c =>
+                (c.customerName && c.customerName.toLowerCase().includes(query))
+            );
+        }
 
         // Calculate stats
         let totalAmount = 0;
@@ -358,5 +367,14 @@ window.deleteCollectible = async function (id) {
     } catch (error) {
         console.error('Error deleting collectible:', error);
         showToast('Error deleting record', 'error');
+    }
+};
+
+window.handleCollectiblesSearch = function () {
+    const input = document.getElementById('collectiblesSearchInput');
+    if (input) {
+        currentCollectiblesSearch = input.value.trim();
+        currentCollectiblesPage = 1; // Reset to first page when searching
+        renderCollectibles();
     }
 };

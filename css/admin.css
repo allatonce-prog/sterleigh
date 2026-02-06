@@ -740,41 +740,60 @@ textarea.form-control {
     .admin-nav {
         display: flex;
         flex-direction: column;
-        padding: var(--spacing-lg) 0;
+        padding: var(--spacing-md) var(--spacing-sm);
+        gap: 0.5rem;
     }
 
     .nav-item {
         flex-direction: row;
-        gap: var(--spacing-md);
-        padding: 0.875rem var(--spacing-lg);
-        font-size: 0.9rem;
+        gap: 1rem;
+        padding: 1rem 1.25rem;
+        font-size: 1rem;
         text-align: left;
-        border-left: 3px solid transparent;
+        border-left: 4px solid transparent;
         border-bottom: none;
+        border-radius: var(--radius-md);
+        transition: all 0.2s ease;
+        margin-bottom: 2px;
     }
 
     .nav-item span:not(.nav-icon) {
-        font-size: 0.9rem;
+        font-size: 1rem;
+        font-weight: 500;
     }
 
     .nav-icon {
-        font-size: 1.25rem;
-        width: 24px;
+        font-size: 1.4rem;
+        width: 28px;
+        opacity: 0.8;
+    }
+
+    .nav-item:hover {
+        background: rgba(255, 255, 255, 0.05);
     }
 
     .nav-item.active {
-        border-left-color: var(--primary);
-        border-bottom: none;
+        background: rgba(255, 255, 255, 0.1);
+        border-left-color: var(--warning);
+        /* Pop color matching screenshot style */
+        color: var(--white);
+    }
+
+    .nav-item.active .nav-icon {
+        opacity: 1;
+        color: var(--warning);
     }
 
     .admin-user {
         display: block;
         padding: var(--spacing-lg);
-        border-top: 1px solid var(--dark-light);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(0, 0, 0, 0.2);
     }
 
     .mobile-logout {
-        display: none;
+        display: block;
+        /* Show logout button in header */
     }
 
     .stats-grid {
@@ -1122,14 +1141,7 @@ textarea.form-control {
 
 /* Small Mobile */
 @media (max-width: 480px) {
-    .nav-item {
-        padding: var(--spacing-xs);
-        font-size: 0.65rem;
-    }
-
-    .nav-icon {
-        font-size: 1rem;
-    }
+    /* Removed nav-item and nav-icon overrides to keep large buttons */
 
     .admin-logo h1 {
         font-size: 1.1rem;

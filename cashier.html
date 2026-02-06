@@ -206,60 +206,65 @@
                             payments and receivables</p>
                     </div>
                     <div class="card-body">
-                        <!-- Search Bar -->
-                        <div class="search-box mb-3">
-                            <span class="search-icon">🔍</span>
-                            <input type="text" id="collectiblesSearchInput" placeholder="Search by customer name...">
-                        </div>
-
-                        <div class="collectibles-summary"
-                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
-                            <div
-                                style="background: white; border: 1px solid var(--gray-300); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-                                <div
-                                    style="color: var(--gray-600); font-size: 0.85rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">
-                                    Total Collectibles</div>
-                                <div style="font-size: 1.75rem; font-weight: 700; color: var(--dark);"
-                                    id="totalCollectibles">₱0.00</div>
-                            </div>
-                            <div
-                                style="background: white; border: 1px solid var(--gray-300); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-                                <div
-                                    style="color: var(--gray-600); font-size: 0.85rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">
-                                    Pending</div>
-                                <div style="font-size: 1.75rem; font-weight: 700; color: var(--dark);"
-                                    id="pendingCollectibles">0</div>
-                            </div>
-                            <div
-                                style="background: white; border: 1px solid var(--gray-300); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-                                <div
-                                    style="color: var(--gray-600); font-size: 0.85rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">
-                                    Today Collectibles</div>
-                                <div style="font-size: 1.75rem; font-weight: 700; color: var(--primary);"
-                                    id="todayCollectibles">₱0.00</div>
-                            </div>
-                        </div>
-
-                        <div class="collectibles-toolbar">
-                            <div class="action-group">
-                                <button class="btn btn-primary" onclick="showAddCollectibleModal()">
-                                    <i class="ph ph-plus"></i> <span class="d-none d-sm-inline">Add</span>
+                        <!-- Toolbar First -->
+                        <div class="collectibles-toolbar mb-2"
+                            style="display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
+                            <div class="action-group" style="display: flex; gap: 0.5rem; flex: 1;">
+                                <button class="btn btn-primary" onclick="showAddCollectibleModal()"
+                                    style="padding: 0.65rem 1rem;">
+                                    <i class="ph ph-plus"></i> Add
                                 </button>
-                                <button class="btn btn-secondary" onclick="showAddCollectibleModal(true)">
-                                    <i class="ph ph-note-pencil"></i> <span class="d-none d-sm-inline">Manual</span>
+                                <button class="btn btn-secondary" onclick="showAddCollectibleModal(true)"
+                                    style="padding: 0.65rem 0.75rem;">
+                                    <i class="ph ph-note-pencil"></i> Manual
                                 </button>
                             </div>
 
                             <!-- Tab buttons -->
-                            <div class="filter-group">
-                                <button class="btn collectibles-tab-btn active"
+                            <div class="filter-group" style="display: flex; gap: 0.5rem;">
+                                <button class="btn collectibles-tab-btn active btn-sm"
                                     onclick="switchCollectiblesTab('active')" data-tab="active">
                                     Active
                                 </button>
-                                <button class="btn collectibles-tab-btn" onclick="switchCollectiblesTab('archives')"
-                                    data-tab="archives">
+                                <button class="btn collectibles-tab-btn btn-sm"
+                                    onclick="switchCollectiblesTab('archives')" data-tab="archives">
                                     Archives
                                 </button>
+                            </div>
+                        </div>
+
+                        <!-- Search Bar Second -->
+                        <div class="search-box mb-2">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="collectiblesSearchInput" placeholder="Search by customer name...">
+                        </div>
+
+                        <!-- Compact Stats Third -->
+                        <div class="collectibles-summary mb-3"
+                            style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;">
+                            <div
+                                style="background: white; border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 0.65rem; text-align: center;">
+                                <div
+                                    style="color: var(--gray-500); font-size: 0.65rem; font-weight: 600; text-transform: uppercase;">
+                                    Total</div>
+                                <div style="font-size: 0.95rem; font-weight: 700; color: var(--dark);"
+                                    id="totalCollectibles">₱0.00</div>
+                            </div>
+                            <div
+                                style="background: white; border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 0.65rem; text-align: center;">
+                                <div
+                                    style="color: var(--gray-500); font-size: 0.65rem; font-weight: 600; text-transform: uppercase;">
+                                    Pending</div>
+                                <div style="font-size: 1rem; font-weight: 700; color: var(--danger);"
+                                    id="pendingCollectibles">0</div>
+                            </div>
+                            <div
+                                style="background: white; border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 0.65rem; text-align: center;">
+                                <div
+                                    style="color: var(--gray-500); font-size: 0.65rem; font-weight: 600; text-transform: uppercase;">
+                                    Today</div>
+                                <div style="font-size: 0.95rem; font-weight: 700; color: var(--primary);"
+                                    id="todayCollectibles">₱0.00</div>
                             </div>
                         </div>
 

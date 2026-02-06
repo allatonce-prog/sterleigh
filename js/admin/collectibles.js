@@ -3,6 +3,7 @@ const collectiblesPaginator = new PaginationManager(5);
 
 let currentCollectiblesFilter = 'all';
 let currentCollectiblesSearch = '';
+let currentCollectibleStatus = 'pending'; // 'pending' (unpaid/partial) or 'paid'
 
 // Load collectibles
 async function loadCollectibles() {
@@ -15,6 +16,13 @@ async function loadCollectibles() {
         const user = auth.getCurrentUser();
         const allCollectibles = await db.getAll('collectibles');
         let storeCollectibles = allCollectibles.filter(c => c.storeId === user.storeId);
+
+        // Apply Status Filter
+        if (currentCollectibleStatus === 'pending') {
+            storeCollectibles = storeCollectibles.filter(c => c.status !== 'paid');
+        } else if (currentCollectibleStatus === 'paid') {
+            storeCollectibles = storeCollectibles.filter(c => c.status === 'paid');
+        }
 
         // Apply Search
         if (currentCollectiblesSearch) {
@@ -331,4 +339,29 @@ window.showPaymentModalFromInfo = function (id) {
 
     // For now, let's keep it simple and just show a message.
     showToast('Please use Cashier interface to record payments.', 'info');
+};
+
+// Global toggle for Pending vs Paid
+window.filterByCollectibleStatus = function (status) {
+    currentCollectibleStatus = status;
+
+    // Update UI buttons
+    const btnPending = document.getElementById('btnCollectiblesPending');
+    const btnPaid = document.getElementById('btnCollectiblesPaid');
+
+    if (btnPending && btnPaid) {
+        if (status === 'pending') {
+            btnPending.classList.add('active', 'btn-primary');
+            btnPending.classList.remove('btn-secondary');
+            btnPaid.classList.add('btn-secondary');
+            btnPaid.classList.remove('active', 'btn-primary');
+        } else {
+            btnPaid.classList.add('active', 'btn-primary');
+            btnPaid.classList.remove('btn-secondary');
+            btnPending.classList.add('btn-secondary');
+            btnPending.classList.remove('active', 'btn-primary');
+        }
+    }
+
+    loadCollectibles();
 };

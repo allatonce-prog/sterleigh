@@ -161,39 +161,52 @@ async function renderCollectibles() {
             const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
             return `
-                <div class="collectible-card" onclick="viewCollectibleDetails('${c.id}', event)" style="background: white; border: 1px solid var(--gray-300); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); cursor: pointer;">
-                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
-                        <div>
-                            <div style="font-size: 1.1rem; font-weight: 600; color: var(--dark); margin-bottom: 0.25rem;">
+                <div class="collectible-card" onclick="viewCollectibleDetails('${c.id}', event)" style="background: white; border: 1px solid var(--gray-200); border-radius: var(--radius-xl); padding: 1.25rem; margin-bottom: 1rem; box-shadow: var(--shadow-sm); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+                        <div style="flex: 1;">
+                            <div style="font-size: 1.15rem; font-weight: 700; color: var(--dark); margin-bottom: 0.2rem; line-height: 1.2;">
                                 ${escapeHtml(c.customerName) || 'Unknown Customer'}
                             </div>
-                            <div style="font-size: 0.85rem; color: var(--gray-500);">
-                                ${dateStr}
+                            <div style="display: flex; align-items: center; gap: 0.4rem; color: var(--gray-500); font-size: 0.8rem;">
+                                <i class="ph ph-calendar-blank"></i>
+                                <span>${dateStr}</span>
                             </div>
                         </div>
-                        <div style="font-size: 1.25rem; font-weight: 700; color: var(--primary);">
-                            ${formatCurrency(balance > 0 ? balance : total)}
+                        <div style="text-align: right;">
+                            <div style="font-size: 1.35rem; font-weight: 800; color: var(--primary); font-family: 'Inter', sans-serif;">
+                                ${formatCurrency(balance > 0 ? balance : total)}
+                            </div>
+                            <div style="font-size: 0.7rem; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.5px;">Balance</div>
                         </div>
                     </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--gray-200);">
-                        <div style="font-size: 0.9rem; color: var(--gray-600);">
-                            <span>${c.items ? c.items.length : 0} item${c.items && c.items.length !== 1 ? 's' : ''}</span>
-                            <span style="margin: 0 0.5rem;">•</span>
-                            <span>Total: ${formatCurrency(total)}</span>
+                    
+                    <div style="padding: 0.75rem 0; border-top: 1px solid var(--gray-100); border-bottom: 1px solid var(--gray-100); margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div style="background: var(--light); padding: 0.4rem 0.8rem; border-radius: var(--radius-md); font-size: 0.85rem; color: var(--gray-600); font-weight: 500;">
+                                <i class="ph ph-package" style="margin-right: 3px;"></i> ${c.items ? c.items.length : 0} item${c.items && c.items.length !== 1 ? 's' : ''}
+                            </div>
+                            <div style="font-size: 0.85rem; color: var(--gray-500);">
+                                Total: <span style="font-weight: 600; color: var(--dark-light);">${formatCurrency(total)}</span>
+                            </div>
                         </div>
-                        <div style="display: flex; gap: 0.5rem; align-items: center;">
-                            <span style="padding: 0.25rem 0.75rem; border-radius: var(--radius); font-size: 0.75rem; font-weight: 600; background: ${statusColor}15; color: ${statusColor};">
-                                ${status}
-                            </span>
-                            ${balance > 0 ? `
-                                <button class="btn btn-outline-primary btn-sm" onclick="event.stopPropagation(); addToExistingCollectible('${c.customerName}')" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
-                                    <i class="ph ph-plus"></i> Add Items
-                                </button>
-                                <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); showCollectPaymentModal('${c.id}')" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
-                                    <i class="ph ph-money"></i> Collect
-                                </button>
-                            ` : ''}
-                        </div>
+                        <span style="padding: 0.35rem 0.8rem; border-radius: 50px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; background: ${statusColor}15; color: ${statusColor}; border: 1px solid ${statusColor}30;">
+                            ${status}
+                        </span>
+                    </div>
+
+                    <div style="display: flex; gap: 0.65rem;">
+                        ${balance > 0 ? `
+                            <button class="btn btn-secondary" onclick="event.stopPropagation(); addToExistingCollectible('${c.customerName}')" style="flex: 1; padding: 0.75rem; font-size: 0.85rem; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; gap: 0.4rem; font-weight: 600;">
+                                <i class="ph ph-plus-circle" style="font-size: 1.1rem;"></i> Add Items
+                            </button>
+                            <button class="btn btn-primary" onclick="event.stopPropagation(); showCollectPaymentModal('${c.id}')" style="flex: 1; padding: 0.75rem; font-size: 0.85rem; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; gap: 0.4rem; font-weight: 600; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.2);">
+                                <i class="ph ph-keyboard" style="font-size: 1.1rem;"></i> Collect
+                            </button>
+                        ` : `
+                            <button class="btn btn-secondary" onclick="event.stopPropagation(); viewCollectibleDetails('${c.id}', event)" style="flex: 1; padding: 0.75rem; font-size: 0.85rem; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; gap: 0.4rem; font-weight: 600;">
+                                <i class="ph ph-eye" style="font-size: 1.1rem;"></i> View Details
+                            </button>
+                        `}
                     </div>
                 </div>
             `;

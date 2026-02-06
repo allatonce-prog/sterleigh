@@ -199,48 +199,10 @@
 
             <!-- Collectibles View -->
             <div id="collectiblesView" style="display: none;">
-                <div class="card">
-                    <div class="card-header">
-                        <h2>Collectibles</h2>
-                        <p style="color: var(--gray-500); margin: 0.5rem 0 0 0; font-size: 0.9rem;">Track customer
-                            payments and receivables</p>
-                    </div>
-                    <div class="card-body">
-                        <!-- Toolbar First -->
-                        <div class="collectibles-toolbar mb-2"
-                            style="display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
-                            <div class="action-group" style="display: flex; gap: 0.5rem; flex: 1;">
-                                <button class="btn btn-primary" onclick="showAddCollectibleModal()"
-                                    style="padding: 0.65rem 1rem;">
-                                    <i class="ph ph-plus"></i> Add
-                                </button>
-                                <button class="btn btn-secondary" onclick="showAddCollectibleModal(true)"
-                                    style="padding: 0.65rem 0.75rem;">
-                                    <i class="ph ph-note-pencil"></i> Manual
-                                </button>
-                            </div>
-
-                            <!-- Tab buttons -->
-                            <div class="filter-group" style="display: flex; gap: 0.5rem;">
-                                <button class="btn collectibles-tab-btn active btn-sm"
-                                    onclick="switchCollectiblesTab('active')" data-tab="active">
-                                    Active
-                                </button>
-                                <button class="btn collectibles-tab-btn btn-sm"
-                                    onclick="switchCollectiblesTab('archives')" data-tab="archives">
-                                    Archives
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Search Bar Second -->
-                        <div class="search-box mb-2">
-                            <span class="search-icon">🔍</span>
-                            <input type="text" id="collectiblesSearchInput" placeholder="Search by customer name...">
-                        </div>
-
-                        <!-- Compact Stats Third -->
-                        <div class="collectibles-summary mb-3"
+                <div class="card" style="border-top: none; border-radius: 0;">
+                    <div class="card-body" style="padding-top: var(--spacing-md);">
+                        <!-- 1. ANALYTICS (Analytics First) -->
+                        <div class="collectibles-summary mb-2"
                             style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;">
                             <div
                                 style="background: white; border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 0.65rem; text-align: center;">
@@ -268,7 +230,39 @@
                             </div>
                         </div>
 
-                        <!-- Active Collectibles -->
+                        <!-- 2. BUTTONS (Actions & Tabs) -->
+                        <div class="collectibles-toolbar mb-2"
+                            style="display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
+                            <div class="action-group" style="display: flex; gap: 0.5rem; flex: 1;">
+                                <button class="btn btn-primary" onclick="showAddCollectibleModal()"
+                                    style="padding: 0.65rem 1rem;">
+                                    <i class="ph ph-plus"></i> Add
+                                </button>
+                                <button class="btn btn-secondary" onclick="showAddCollectibleModal(true)"
+                                    style="padding: 0.65rem 0.75rem;">
+                                    <i class="ph ph-note-pencil"></i> Manual
+                                </button>
+                            </div>
+
+                            <div class="filter-group" style="display: flex; gap: 0.5rem;">
+                                <button class="btn collectibles-tab-btn active btn-sm"
+                                    onclick="switchCollectiblesTab('active')" data-tab="active">
+                                    Active
+                                </button>
+                                <button class="btn collectibles-tab-btn btn-sm"
+                                    onclick="switchCollectiblesTab('archives')" data-tab="archives">
+                                    Archives
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 3. SEARCH -->
+                        <div class="search-box mb-3">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="collectiblesSearchInput" placeholder="Search by customer name...">
+                        </div>
+
+                        <!-- 4. LIST (Handled by JS load) -->
                         <div id="activeCollectiblesList" class="collectibles-list">
                             <div class="loading-spinner">Loading collectibles...</div>
                         </div>

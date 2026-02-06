@@ -490,7 +490,11 @@ async function loadDashboard() {
     // document.getElementById('totalProducts').textContent = products.length; // REMOVED FROM UI
     // document.getElementById('lowStockItems').textContent = lowStockItems; // REMOVED FROM UI
     const totalTransactionsEl = document.getElementById('totalTransactions');
-    if (totalTransactionsEl) totalTransactionsEl.textContent = todayTransactions.length;
+    if (totalTransactionsEl) {
+        // Filter for sales transactions only (exclude collectible_payment)
+        const salesTransactions = todayTransactions.filter(t => t.type !== 'collectible_payment');
+        totalTransactionsEl.textContent = salesTransactions.length;
+    }
 
     // Load recent transactions
     const recentTransactions = transactions

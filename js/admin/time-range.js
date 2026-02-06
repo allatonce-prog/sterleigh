@@ -160,7 +160,8 @@ async function loadDashboardWithRange(range) {
         document.getElementById('todayExpensesDash').textContent = formatCurrency(expensesTotal);
         document.getElementById('todayCollectibles').textContent = formatCurrency(collectiblesTotal);
         document.getElementById('todayCollected').textContent = formatCurrency(collectedTotal);
-        document.getElementById('totalTransactions').textContent = rangeTransactions.length;
+        const salesTransactionsCount = rangeTransactions.filter(t => t.type !== 'collectible_payment').length;
+        document.getElementById('totalTransactions').textContent = salesTransactionsCount;
         document.getElementById('todayCollectiblesCount').textContent = rangeCollectibles.length;
         document.getElementById('todayNetProfit').textContent = formatCurrency(netProfit);
 

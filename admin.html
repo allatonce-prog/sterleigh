@@ -100,7 +100,12 @@
                     <i class="ph ph-receipt nav-icon"></i>
                     <span>Sales</span>
                 </div>
-                <!-- Collectibles Tab -->
+                <!-- Collections Tab (Payments) -->
+                <div class="nav-item" data-tab="collections">
+                    <i class="ph ph-hand-coins nav-icon"></i>
+                    <span>Collections</span>
+                </div>
+                <!-- Collectibles Tab (Accounts) -->
                 <div class="nav-item" data-tab="collectibles">
                     <i class="ph ph-coins nav-icon"></i>
                     <span>Collectibles</span>
@@ -508,6 +513,43 @@
                                 </tr>
                             </tbody>
                         </table>
+                    </div>
+                </div>
+
+                <!-- Collections Tab -->
+                <div class="tabs" id="collections-tab">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>Daily Collections</h3>
+                            <div class="table-actions">
+                                <div style="font-size: 0.9rem; color: var(--gray-600); font-weight: 500;"
+                                    id="collectionsDateDisplay">
+                                    Today
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 20px;">
+                            <div class="stat-card">
+                                <div class="stat-icon success"><i class="ph ph-hand-coins"></i></div>
+                                <div class="stat-info">
+                                    <h3>Total Collected</h3>
+                                    <div class="stat-value" id="dailyTotalCollected">₱0.00</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon primary"><i class="ph ph-receipt"></i></div>
+                                <div class="stat-info">
+                                    <h3>Payments Count</h3>
+                                    <div class="stat-value" id="dailyPaymentsCount">0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="collectionsGrid" class="collections-grid"
+                            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+                            <div class="table-empty">Loading collections...</div>
+                        </div>
                     </div>
                 </div>
 
@@ -1080,6 +1122,7 @@
     <script src="js/admin/products.js"></script>
     <script src="js/admin/inventory.js"></script>
     <script src="js/admin/sales.js"></script>
+    <script src="js/admin/daily-collections.js"></script>
     <script src="js/admin/expenses.js"></script>
     <script src="js/admin/reports.js"></script>
     <script src="js/admin/users.js"></script>

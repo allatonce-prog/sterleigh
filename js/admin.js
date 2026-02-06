@@ -245,6 +245,7 @@ async function switchTab(tab) {
         products: 'Products',
         inventory: 'Inventory Management',
         sales: 'Sales Records',
+        collections: 'Daily Collections',
         expenses: 'Expenses Tracking',
         collectibles: 'Collectibles Monitoring',
         reports: 'Reports & Analytics',
@@ -342,6 +343,13 @@ async function loadTabContent(tab) {
             break;
         case 'sales':
             await loadSales();
+            break;
+        case 'collections':
+            if (typeof loadCollections === 'function') {
+                await loadCollections();
+            } else {
+                console.warn('loadCollections not found');
+            }
             break;
         case 'expenses':
             await loadExpenses();

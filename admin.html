@@ -178,6 +178,40 @@
 
             <div class="admin-content">
                 <div class="tabs active" id="dashboard-tab">
+                    <!-- Time Range Selector -->
+                    <div style="margin-bottom: 1.5rem;">
+                        <!-- Main Filter Buttons -->
+                        <div
+                            style="display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+                            <button class="time-range-btn active" data-range="today" onclick="switchTimeRange('today')"
+                                style="padding: 0.65rem 1.5rem; border: 2px solid var(--primary); background: var(--primary); color: white; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.95rem; transition: all 0.3s; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.2);">
+                                <i class="ph ph-calendar-blank"></i> Today
+                            </button>
+                            <button class="time-range-btn" data-range="week" onclick="switchTimeRange('week')"
+                                style="padding: 0.65rem 1.5rem; border: 2px solid var(--gray-300); background: white; color: var(--gray-700); border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.95rem; transition: all 0.3s;">
+                                <i class="ph ph-calendar"></i> This Week
+                            </button>
+                            <button class="time-range-btn" data-range="month" onclick="switchTimeRange('month')"
+                                style="padding: 0.65rem 1.5rem; border: 2px solid var(--gray-300); background: white; color: var(--gray-700); border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.95rem; transition: all 0.3s;">
+                                <i class="ph ph-calendar-check"></i> This Month
+                            </button>
+                        </div>
+
+                        <!-- Custom Range Button (Below) -->
+                        <div style="display: flex; justify-content: center;">
+                            <button class="time-range-btn" data-range="custom" onclick="showCustomRangeModal()"
+                                style="padding: 0.5rem 1.25rem; border: 2px solid var(--gray-300); background: white; color: var(--gray-600); border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 0.85rem; transition: all 0.3s;">
+                                <i class="ph ph-calendar-dots"></i> Custom Range
+                            </button>
+                        </div>
+
+                        <!-- Selected Date Range Display -->
+                        <div id="selectedRangeDisplay"
+                            style="text-align: center; font-size: 0.9rem; color: var(--gray-600); font-weight: 500; margin-top: 0.75rem; padding: 0.5rem; background: var(--gray-100); border-radius: 8px;">
+                            <!-- Will show selected date range -->
+                        </div>
+                    </div>
+
                     <div class="stats-grid">
                         <!-- 1. TODAY SALES -->
                         <div class="stat-card">
@@ -1021,6 +1055,30 @@
         </div>
     </div>
 
+    <!-- Custom Range Modal -->
+    <div id="customRangeModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>Select Custom Date Range</h2>
+                <button class="modal-close" onclick="closeCustomRangeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="customStartDate">Start Date</label>
+                    <input type="date" id="customStartDate" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="customEndDate">End Date</label>
+                    <input type="date" id="customEndDate" class="form-control" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeCustomRangeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="applyCustomRange()">Apply</button>
+            </div>
+        </div>
+    </div>
+
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script src="js/email-service.js"></script>
     <script type="module" src="js/offline-db.js"></script>
@@ -1029,6 +1087,7 @@
     <script src="js/utils.js"></script>
     <script src="js/admin/dashboard-charts.js"></script>
     <script src="js/admin.js?v=3.8"></script>
+    <script src="js/admin/time-range.js"></script>
     <script src="js/admin/products.js"></script>
     <script src="js/admin/inventory.js"></script>
     <script src="js/admin/sales.js"></script>

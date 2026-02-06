@@ -1,0 +1,245 @@
+// Time Range Management for Admin Dashboard
+
+let currentTimeRange = 'today';
+let customDateRange = { start: null, end: null };
+
+// Switch time range
+window.switchTimeRange = function (range) {
+    currentTimeRange = range;
+
+    // Update button states
+    document.querySelectorAll('.time-range-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.style.background = 'white';
+        btn.style.color = 'var(--gray-700)';
+        btn.style.borderColor = 'var(--gray-300)';
+    });
+
+    const activeBtn = document.querySelector(`.time-range-btn[data-range="${range}"]`);
+    if (activeBtn) {
+        activeBtn.classList.add('active');
+        activeBtn.style.background = 'var(--primary)';
+        activeBtn.style.color = 'white';
+        activeBtn.style.borderColor = 'var(--primary)';
+    }
+
+    // Update display
+    updateRangeDisplay(range);
+
+    // Reload dashboard with new range
+    loadDashboardWithRange(range);
+};
+
+// Show custom range modal
+window.showCustomRangeModal = function () {
+    const modal = document.getElementById('customRangeModal');
+    const today = new Date().toISOString().split('T')[0];
+
+    // Set default values
+    document.getElementById('customStartDate').value = customDateRange.start || today;
+    document.getElementById('customEndDate').value = customDateRange.end || today;
+
+    modal.style.display = 'flex';
+};
+
+// Close custom range modal
+window.closeCustomRangeModal = function () {
+    document.getElementById('customRangeModal').style.display = 'none';
+};
+
+// Apply custom range
+window.applyCustomRange = function () {
+    const startDate = document.getElementById('customStartDate').value;
+    const endDate = document.getElementById('customEndDate').value;
+
+    if (!startDate || !endDate) {
+        showToast('Please select both start and end dates', 'warning');
+        return;
+    }
+
+    if (new Date(startDate) > new Date(endDate)) {
+        showToast('Start date cannot be after end date', 'warning');
+        return;
+    }
+
+    customDateRange = { start: startDate, end: endDate };
+    closeCustomRangeModal();
+    switchTimeRange('custom');
+};
+
+// Update range display
+function updateRangeDisplay(range) {
+    const display = document.getElementById('selectedRangeDisplay');
+    if (!display) return;
+
+    const now = new Date();
+    let text = '';
+
+    switch (range) {
+        case 'today':
+            text = formatDate(now);
+            break;
+        case 'week':
+            const weekStart = new Date(now);
+            weekStart.setDate(now.getDate() - now.getDay()); // Start of week (Sunday)
+            const weekEnd = new Date(weekStart);
+            weekEnd.setDate(weekStart.getDate() + 6); // End of week (Saturday)
+            text = `${formatDate(weekStart)} - ${formatDate(weekEnd)}`;
+            break;
+        case 'month':
+            const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+            const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+            text = `${formatDate(monthStart)} - ${formatDate(monthEnd)}`;
+            break;
+        case 'custom':
+            if (customDateRange.start && customDateRange.end) {
+                text = `${formatDate(new Date(customDateRange.start))} - ${formatDate(new Date(customDateRange.end))}`;
+            }
+            break;
+    }
+
+    display.textContent = text;
+}
+
+// Load dashboard with selected time range
+async function loadDashboardWithRange(range) {
+    showLoading('Loading data...');
+
+    try {
+        // Get date range
+        const { startDate, endDate } = getDateRange(range);
+
+        // Fetch all data
+        const transactions = await db.getAll('transactions');
+        const products = await db.getAll('products');
+        const expenses = await db.getAll('expenses');
+        const collectibles = await db.getAll('collectibles');
+
+        // Filter by current user's store
+        const user = auth.getCurrentUser();
+        const storeTransactions = transactions.filter(t => t.storeId === user.storeId);
+        const storeExpenses = expenses.filter(e => e.storeId === user.storeId);
+        const storeCollectibles = collectibles.filter(c => c.storeId === user.storeId);
+
+        // Filter by date range
+        const rangeTransactions = storeTransactions.filter(t => {
+            const tDate = new Date(t.date);
+            return tDate >= startDate && tDate <= endDate;
+        });
+
+        const rangeExpenses = storeExpenses.filter(e => {
+            const eDate = new Date(e.date);
+            return eDate >= startDate && eDate <= endDate;
+        });
+
+        const rangeCollectibles = storeCollectibles.filter(c => {
+            const cDate = new Date(c.createdAt || c.date);
+            return cDate >= startDate && cDate <= endDate;
+        });
+
+        // Calculate stats
+        const sales = rangeTransactions.reduce((sum, t) => sum + (Number(t.total) || Number(t.amount) || 0), 0);
+        const expensesTotal = rangeExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+
+        // Calculate collectibles (new debt created in range)
+        const collectiblesTotal = rangeCollectibles.reduce((sum, c) => {
+            const totalAmount = Number(c.totalAmount) || 0;
+            const paidAmount = Number(c.paidAmount) || 0;
+            const balance = totalAmount - paidAmount;
+            return sum + Math.max(0, balance);
+        }, 0);
+
+        // Calculate collected (payments received in range)
+        const collectedPayments = rangeTransactions.filter(t => t.type === 'collectible_payment');
+        const collectedTotal = collectedPayments.reduce((sum, t) => sum + (Number(t.total) || 0), 0);
+
+        const netProfit = sales - expensesTotal;
+
+        // Update stats
+        document.getElementById('todaySales').textContent = formatCurrency(sales);
+        document.getElementById('todayExpensesDash').textContent = formatCurrency(expensesTotal);
+        document.getElementById('todayCollectibles').textContent = formatCurrency(collectiblesTotal);
+        document.getElementById('todayCollected').textContent = formatCurrency(collectedTotal);
+        document.getElementById('totalTransactions').textContent = rangeTransactions.length;
+        document.getElementById('todayCollectiblesCount').textContent = rangeCollectibles.length;
+        document.getElementById('todayNetProfit').textContent = formatCurrency(netProfit);
+
+        // Update net profit color
+        const netProfitEl = document.getElementById('todayNetProfit');
+        const netProfitIcon = document.getElementById('netProfitIcon');
+        if (netProfit < 0) {
+            netProfitEl.style.color = 'var(--danger)';
+            if (netProfitIcon) {
+                netProfitIcon.className = 'stat-icon danger';
+                netProfitIcon.innerHTML = '<i class="ph ph-trend-down"></i>';
+            }
+        } else {
+            netProfitEl.style.color = 'var(--success-dark)';
+            if (netProfitIcon) {
+                netProfitIcon.className = 'stat-icon success';
+                netProfitIcon.innerHTML = '<i class="ph ph-trend-up"></i>';
+            }
+        }
+
+        // Update charts if available
+        if (typeof updateDashboardCharts === 'function') {
+            updateDashboardCharts(rangeTransactions, products);
+        }
+
+        hideLoading();
+    } catch (error) {
+        console.error('Error loading dashboard with range:', error);
+        hideLoading();
+        showToast('Error loading data: ' + error.message, 'error');
+    }
+}
+
+// Get date range based on selection
+function getDateRange(range) {
+    const now = new Date();
+    let startDate, endDate;
+
+    switch (range) {
+        case 'today':
+            startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            endDate = new Date(startDate);
+            endDate.setDate(endDate.getDate() + 1);
+            break;
+        case 'week':
+            startDate = new Date(now);
+            startDate.setDate(now.getDate() - now.getDay()); // Start of week (Sunday)
+            startDate.setHours(0, 0, 0, 0);
+            endDate = new Date(startDate);
+            endDate.setDate(startDate.getDate() + 7);
+            break;
+        case 'month':
+            startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+            endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+            break;
+        case 'custom':
+            if (customDateRange.start && customDateRange.end) {
+                startDate = new Date(customDateRange.start);
+                startDate.setHours(0, 0, 0, 0);
+                endDate = new Date(customDateRange.end);
+                endDate.setHours(23, 59, 59, 999);
+            } else {
+                // Default to today if custom range not set
+                startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                endDate = new Date(startDate);
+                endDate.setDate(endDate.getDate() + 1);
+            }
+            break;
+        default:
+            startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            endDate = new Date(startDate);
+            endDate.setDate(endDate.getDate() + 1);
+    }
+
+    return { startDate, endDate };
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', () => {
+    // Set initial display
+    updateRangeDisplay('today');
+});

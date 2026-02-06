@@ -62,7 +62,7 @@ async function loadSales() {
   }
 
   // Filter transactions
-  let filteredTransactions = transactions;
+  let filteredTransactions = transactions.filter(t => t.type !== 'collectible_payment');
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 

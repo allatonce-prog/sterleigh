@@ -224,6 +224,14 @@
                                 <div style="font-size: 1.75rem; font-weight: 700; color: var(--dark);"
                                     id="pendingCollectibles">0</div>
                             </div>
+                            <div
+                                style="background: white; border: 1px solid var(--gray-300); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                                <div
+                                    style="color: var(--gray-600); font-size: 0.85rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">
+                                    Today Collectibles</div>
+                                <div style="font-size: 1.75rem; font-weight: 700; color: var(--primary);"
+                                    id="todayCollectibles">₱0.00</div>
+                            </div>
                         </div>
 
                         <div class="collectibles-toolbar">
@@ -582,6 +590,7 @@
             // Collectibles functionality
             let collectibleSelectedItems = [];
             let collectibleProducts = [];
+            let isManualCollectibleMode = false; // Track if in manual entry mode
 
             window.addToExistingCollectible = async function (customerName) {
                 const modal = document.getElementById('addCollectibleModal');
@@ -615,9 +624,12 @@
                 const modal = document.getElementById('addCollectibleModal');
                 modal.style.display = 'flex';
 
+                // Set manual mode flag
+                isManualCollectibleMode = manualOnly;
+
                 // Reset header title
                 const header = modal.querySelector('.modal-header h2');
-                if (header) header.textContent = manualOnly ? 'Manual Entry' : 'Add Collectible';
+                if (header) header.textContent = manualOnly ? 'Manual Entry (Old Record)' : 'Add Collectible';
 
                 // Reset form and unlock customer name
                 const nameInput = document.getElementById('collectibleCustomer');
@@ -1083,6 +1095,15 @@
 
                     } else {
                         // CREATE NEW record
+                        // For manual entries, backdate to Jan 1st of current year
+                        let createdDate;
+                        if (isManualCollectibleMode) {
+                            const currentYear = new Date().getFullYear();
+                            createdDate = new Date(currentYear, 0, 1); // January 1st
+                        } else {
+                            createdDate = new Date();
+                        }
+
                         const collectible = {
                             customerName: customerName,
                             items: collectibleSelectedItems,
@@ -1093,8 +1114,9 @@
                             cashier: user.username,
                             cashierName: user.name || user.username,
                             storeId: user.storeId,
-                            createdAt: new Date().toISOString(),
-                            updatedAt: new Date().toISOString()
+                            createdAt: createdDate.toISOString(),
+                            updatedAt: new Date().toISOString(),
+                            isLegacy: isManualCollectibleMode // Flag for manual/historical entries
                         };
 
                         await db.add('collectibles', collectible);

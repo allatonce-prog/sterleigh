@@ -110,9 +110,26 @@ function updateCollectibleStats(collectibles) {
     const totalPaid = collectibles.reduce((sum, c) => sum + (c.paidAmount || 0), 0);
     const totalOutstanding = totalAmount - totalPaid;
 
+    // Calculate today's collectibles
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const todayEnd = new Date(todayStart);
+    todayEnd.setDate(todayEnd.getDate() + 1);
+
+    const todayCollectibles = collectibles.filter(c => {
+        const createdDate = new Date(c.createdAt);
+        return createdDate >= todayStart && createdDate < todayEnd;
+    });
+
+    const todayAmount = todayCollectibles.reduce((sum, c) => sum + c.totalAmount, 0);
+    const todayPaid = todayCollectibles.reduce((sum, c) => sum + (c.paidAmount || 0), 0);
+    const todayOutstanding = todayAmount - todayPaid;
+
     const outstandingEl = document.getElementById('totalOutstandingAmount');
+    const todayEl = document.getElementById('todayCollectiblesAmount');
 
     if (outstandingEl) outstandingEl.textContent = formatCurrency(totalOutstanding);
+    if (todayEl) todayEl.textContent = formatCurrency(todayOutstanding);
 }
 
 // Filter collectibles helper

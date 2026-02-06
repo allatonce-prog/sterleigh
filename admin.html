@@ -177,9 +177,9 @@
             </div>
 
             <div class="admin-content">
-                <!-- Dashboard Tab -->
                 <div class="tabs active" id="dashboard-tab">
                     <div class="stats-grid">
+                        <!-- 1. TODAY SALES -->
                         <div class="stat-card">
                             <div class="stat-icon primary"><i class="ph ph-currency-dollar"></i></div>
                             <div class="stat-info">
@@ -187,6 +187,8 @@
                                 <div class="stat-value" id="todaySales">₱0.00</div>
                             </div>
                         </div>
+
+                        <!-- 2. TODAY EXPENSES -->
                         <div class="stat-card">
                             <div class="stat-icon warning"><i class="ph ph-money"></i></div>
                             <div class="stat-info">
@@ -194,6 +196,8 @@
                                 <div class="stat-value" id="todayExpensesDash">₱0.00</div>
                             </div>
                         </div>
+
+                        <!-- 3. TODAY COLLECTIBLES -->
                         <div class="stat-card">
                             <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;"><i
                                     class="ph ph-coins"></i></div>
@@ -202,21 +206,26 @@
                                 <div class="stat-value" id="todayCollectibles">₱0.00</div>
                             </div>
                         </div>
+
+                        <!-- 4. COLLECTED TODAY -->
                         <div class="stat-card">
-                            <div class="stat-icon success" id="netProfitIcon"><i class="ph ph-trend-up"></i></div>
+                            <div class="stat-icon success"><i class="ph ph-hand-coins"></i></div>
                             <div class="stat-info">
-                                <h3>Net Profit (Today)</h3>
-                                <div class="stat-value" id="todayNetProfit">₱0.00</div>
+                                <h3>COLLECTED TODAY</h3>
+                                <div class="stat-value" id="todayCollected">₱0.00</div>
                             </div>
                         </div>
 
+                        <!-- 5. TODAY TRANSACTIONS -->
                         <div class="stat-card">
                             <div class="stat-icon danger"><i class="ph ph-shopping-cart"></i></div>
                             <div class="stat-info">
-                                <h3>Total Transactions</h3>
+                                <h3>TODAY TRANSACTIONS</h3>
                                 <div class="stat-value" id="totalTransactions">0</div>
                             </div>
                         </div>
+
+                        <!-- 6. COLLECTIBLE TRANSACTIONS -->
                         <div class="stat-card">
                             <div class="stat-icon warning" style="background: rgba(234, 179, 8, 0.1); color: #eab308;">
                                 <i class="ph ph-receipt"></i>
@@ -224,6 +233,15 @@
                             <div class="stat-info">
                                 <h3>Collectible Transactions</h3>
                                 <div class="stat-value" id="todayCollectiblesCount">0</div>
+                            </div>
+                        </div>
+
+                        <!-- 7. NET PROFIT -->
+                        <div class="stat-card">
+                            <div class="stat-icon success" id="netProfitIcon"><i class="ph ph-trend-up"></i></div>
+                            <div class="stat-info">
+                                <h3>Net Profit (Today)</h3>
+                                <div class="stat-value" id="todayNetProfit">₱0.00</div>
                             </div>
                         </div>
                     </div>
@@ -491,12 +509,19 @@
                                 </select>
                             </div>
 
-                            <div class="stats-grid" style="grid-template-columns: 1fr; margin-bottom: 20px;">
+                            <div class="stats-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 20px;">
                                 <div class="stat-card">
                                     <div class="stat-icon danger"><i class="ph ph-warning-circle"></i></div>
                                     <div class="stat-info">
-                                        <h3>Outstanding Balance</h3>
+                                        <h3>OVERALL</h3>
                                         <div class="stat-value" id="totalOutstandingAmount">₱0.00</div>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon primary"><i class="ph ph-calendar-check"></i></div>
+                                    <div class="stat-info">
+                                        <h3>TODAY COLLECTIBLES</h3>
+                                        <div class="stat-value" id="todayCollectiblesAmount">₱0.00</div>
                                     </div>
                                 </div>
                             </div>

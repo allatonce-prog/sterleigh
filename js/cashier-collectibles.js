@@ -72,6 +72,13 @@ async function renderCollectibles() {
         // Calculate stats
         let totalAmount = 0;
         let pendingCount = 0;
+        let todayAmount = 0;
+
+        // Get today's date range
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const todayEnd = new Date(todayStart);
+        todayEnd.setDate(todayEnd.getDate() + 1);
 
         // Separate active and archived
         const activeCollectibles = [];
@@ -82,10 +89,19 @@ async function renderCollectibles() {
             const paid = parseFloat(c.paidAmount) || 0;
             const balance = total - paid;
 
+            // Check if created today
+            const createdDate = new Date(c.createdAt);
+            const isToday = createdDate >= todayStart && createdDate < todayEnd;
+
             if (balance > 0) {
                 totalAmount += balance;
                 pendingCount++;
                 activeCollectibles.push(c);
+
+                // Add to today's total if created today
+                if (isToday) {
+                    todayAmount += balance;
+                }
             } else {
                 archivedCollectibles.push(c);
             }
@@ -94,8 +110,10 @@ async function renderCollectibles() {
         // Update stats
         const totalEl = document.getElementById('totalCollectibles');
         const pendingEl = document.getElementById('pendingCollectibles');
+        const todayEl = document.getElementById('todayCollectibles');
         if (totalEl) totalEl.textContent = formatCurrency(totalAmount);
         if (pendingEl) pendingEl.textContent = pendingCount;
+        if (todayEl) todayEl.textContent = formatCurrency(todayAmount);
 
         // Select which list to display
         const displayList = window.currentCollectiblesTab === 'active' ? activeCollectibles : archivedCollectibles;

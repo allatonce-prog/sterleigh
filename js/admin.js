@@ -461,6 +461,15 @@ async function loadDashboard() {
         todayCollectiblesCountEl.textContent = todayCollectiblesCount;
     }
 
+    // Calculate COLLECTED TODAY (payments received from customers today)
+    const todayCollectedPayments = todayTransactions.filter(t => t.type === 'collectible_payment');
+    const todayCollectedTotal = todayCollectedPayments.reduce((sum, t) => sum + (Number(t.total) || 0), 0);
+
+    const todayCollectedEl = document.getElementById('todayCollected');
+    if (todayCollectedEl) {
+        todayCollectedEl.textContent = formatCurrency(todayCollectedTotal);
+    }
+
     if (todayNetProfitEl) {
         todayNetProfitEl.textContent = formatCurrency(todayNetProfit);
         if (todayNetProfit < 0) {
@@ -481,7 +490,7 @@ async function loadDashboard() {
     // document.getElementById('totalProducts').textContent = products.length; // REMOVED FROM UI
     // document.getElementById('lowStockItems').textContent = lowStockItems; // REMOVED FROM UI
     const totalTransactionsEl = document.getElementById('totalTransactions');
-    if (totalTransactionsEl) totalTransactionsEl.textContent = transactions.length;
+    if (totalTransactionsEl) totalTransactionsEl.textContent = todayTransactions.length;
 
     // Load recent transactions
     const recentTransactions = transactions

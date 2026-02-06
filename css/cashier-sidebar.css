@@ -249,3 +249,88 @@
         grid-template-columns: 1fr !important;
     }
 }
+
+/* ============================================
+   DARK MODE STYLES FOR SIDEBAR
+   ============================================ */
+
+body.dark-mode .cashier-sidebar {
+    background: var(--white);
+    box-shadow: 2px 0 20px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-mode .sidebar-nav {
+    background: var(--white);
+}
+
+body.dark-mode .sidebar-item {
+    color: var(--text-light);
+}
+
+body.dark-mode .sidebar-item:hover {
+    background: var(--gray-100);
+}
+
+body.dark-mode .sidebar-item.active {
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.2) 0%, transparent 100%);
+    color: var(--primary);
+}
+
+body.dark-mode .sidebar-item i {
+    color: var(--text-light);
+}
+
+body.dark-mode .sidebar-item.active i {
+    color: var(--primary);
+}
+
+body.dark-mode .collectible-card {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+}
+
+body.dark-mode .collectible-customer,
+body.dark-mode .collectible-amount {
+    color: var(--text-light);
+}
+
+body.dark-mode .collectible-details {
+    color: var(--gray-500);
+}
+
+body.dark-mode .collectible-header {
+    border-bottom-color: var(--gray-300);
+}
+
+body.dark-mode .collectibles-tab-btn {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+    color: var(--text-light);
+}
+
+body.dark-mode .collectibles-tab-btn:hover {
+    background: var(--gray-200);
+}
+
+body.dark-mode .collectibles-tab-btn.active {
+    background: var(--primary);
+    color: white;
+}
+
+body.dark-mode .collectible-status.pending {
+    background: var(--gray-200);
+    color: var(--text-light);
+    border-color: var(--gray-400);
+}
+
+body.dark-mode .collectible-status.partial {
+    background: var(--gray-200);
+    color: var(--text-light);
+    border-color: var(--gray-400);
+}
+
+body.dark-mode .collectible-status.paid {
+    background: rgba(16, 185, 129, 0.2);
+    color: #10b981;
+    border-color: #10b981;
+}

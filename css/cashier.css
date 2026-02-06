@@ -46,6 +46,585 @@
     /* Prevent text wrapping */
 }
 
+/* Theme Toggle Button */
+.theme-toggle {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--white);
+    font-size: 1.25rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(10px);
+    margin-right: 0.75rem;
+}
+
+.theme-toggle:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: scale(1.1) rotate(15deg);
+}
+
+.theme-toggle:active {
+    transform: scale(0.95);
+}
+
+.theme-toggle i {
+    transition: transform 0.3s ease;
+}
+
+
+/* Dark Mode Styles */
+body.dark-mode {
+    --light: #1a1a2e;
+    --white: #16213e;
+    --dark: #0f0f1e;
+    --gray-100: #1e1e30;
+    --gray-200: #2a2a3e;
+    --gray-300: #3a3a4e;
+    --gray-400: #6b6b7f;
+    --gray-500: #8b8b9f;
+    --gray-600: #ababbb;
+    --gray-700: #cbcbd7;
+    --text-dark: #e8e8f0;
+    --text-light: #f5f5fa;
+}
+
+body.dark-mode .cashier-layout {
+    background: var(--light);
+}
+
+body.dark-mode .cashier-main {
+    background: var(--light);
+}
+
+body.dark-mode .cashier-controls {
+    background: var(--white);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+body.dark-mode .search-box input {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+    color: var(--text-light);
+}
+
+body.dark-mode .search-box input::placeholder {
+    color: var(--gray-500);
+}
+
+body.dark-mode .search-box input:focus {
+    background: var(--gray-200);
+    border-color: var(--primary);
+}
+
+body.dark-mode .filter-btn {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+    color: var(--text-light);
+}
+
+body.dark-mode .filter-btn:hover {
+    background: var(--gray-200);
+    border-color: var(--primary);
+}
+
+body.dark-mode .filter-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--white);
+}
+
+body.dark-mode .product-card {
+    background: var(--white);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+body.dark-mode .product-card:hover {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-mode .product-name {
+    color: var(--text-light);
+}
+
+body.dark-mode .product-category {
+    color: var(--gray-500);
+}
+
+body.dark-mode .product-stock {
+    color: var(--gray-600);
+}
+
+body.dark-mode .cart-sidebar {
+    background: var(--white);
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-mode .cart-header {
+    background: var(--dark);
+}
+
+body.dark-mode .cart-items {
+    background: var(--white);
+}
+
+body.dark-mode .cart-item {
+    background: var(--gray-100);
+}
+
+body.dark-mode .cart-item-name {
+    color: var(--text-light);
+}
+
+body.dark-mode .cart-empty {
+    color: var(--gray-500);
+}
+
+body.dark-mode .cart-summary {
+    background: var(--gray-100);
+    border-top-color: var(--gray-300);
+}
+
+body.dark-mode .summary-row {
+    color: var(--text-light);
+}
+
+body.dark-mode .summary-row.total {
+    color: var(--primary);
+}
+
+body.dark-mode .empty-state {
+    color: var(--gray-500);
+}
+
+body.dark-mode .btn-layout-trigger {
+    background: var(--gray-100);
+    color: var(--gray-600);
+}
+
+body.dark-mode .btn-layout-trigger:hover,
+body.dark-mode .btn-layout-trigger.active {
+    background: var(--gray-200);
+    color: var(--primary);
+}
+
+body.dark-mode .layout-menu {
+    background: rgba(30, 30, 48, 0.95);
+    backdrop-filter: blur(12px);
+    border-color: var(--gray-300);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+}
+
+body.dark-mode .layout-menu-header {
+    color: var(--gray-500);
+}
+
+body.dark-mode .grid-btn {
+    color: var(--gray-500);
+}
+
+body.dark-mode .grid-btn:hover {
+    background: var(--gray-200);
+    color: var(--primary);
+}
+
+body.dark-mode .grid-btn.active {
+    background: var(--primary);
+    color: var(--white);
+}
+
+body.dark-mode .mobile-cart-bar {
+    background: var(--dark);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+}
+
+/* Dark mode for modals */
+body.dark-mode .modal-content {
+    background: var(--white);
+    border: 1px solid var(--gray-300);
+}
+
+body.dark-mode .modal-header {
+    background: var(--gray-100);
+    border-bottom-color: var(--gray-300);
+}
+
+body.dark-mode .modal-header h2 {
+    color: var(--text-light);
+}
+
+body.dark-mode .modal-body {
+    background: var(--white);
+    color: var(--text-light);
+}
+
+body.dark-mode .form-control,
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+    color: var(--text-light);
+}
+
+body.dark-mode .form-control:focus,
+body.dark-mode input:focus,
+body.dark-mode select:focus,
+body.dark-mode textarea:focus {
+    background: var(--gray-200);
+    border-color: var(--primary);
+}
+
+body.dark-mode label {
+    color: var(--text-light);
+}
+
+body.dark-mode .card {
+    background: var(--white);
+    border-color: var(--gray-300);
+}
+
+body.dark-mode .card-header {
+    background: var(--gray-100);
+    border-bottom-color: var(--gray-300);
+}
+
+body.dark-mode .card-header h2 {
+    color: var(--text-light);
+}
+
+body.dark-mode .card-body {
+    background: var(--white);
+    color: var(--text-light);
+}
+
+/* Sales view dark mode */
+body.dark-mode .sales-filters {
+    background: var(--gray-100);
+}
+
+body.dark-mode .sales-filter-btn {
+    background: var(--gray-200);
+    color: var(--text-light);
+    border-color: var(--gray-300);
+}
+
+body.dark-mode .sales-filter-btn.active {
+    background: var(--primary);
+    color: var(--white);
+}
+
+body.dark-mode .sales-stats {
+    background: var(--white);
+}
+
+body.dark-mode .stat-card {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+}
+
+body.dark-mode .stat-label {
+    color: var(--gray-500);
+}
+
+body.dark-mode .stat-value {
+    color: var(--text-light);
+}
+
+body.dark-mode .sales-list {
+    background: var(--white);
+}
+
+body.dark-mode .sale-item {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+}
+
+body.dark-mode .sale-item-header {
+    color: var(--text-light);
+}
+
+body.dark-mode .sale-item-details {
+    color: var(--gray-600);
+}
+
+/* Collectibles view dark mode */
+body.dark-mode .collectibles-summary {
+    background: var(--white);
+}
+
+body.dark-mode .collectibles-list {
+    background: var(--white);
+}
+
+body.dark-mode .collectible-card {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+}
+
+body.dark-mode .collectible-card-header {
+    color: var(--text-light);
+}
+
+body.dark-mode .collectible-card-details {
+    color: var(--gray-600);
+}
+
+/* Smooth theme transition */
+* {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Prevent transition on page load */
+.no-transition * {
+    transition: none !important;
+}
+
+/* ============================================
+   ADDITIONAL DARK MODE STYLES
+   ============================================ */
+
+/* All headings and text */
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode h4,
+body.dark-mode h5,
+body.dark-mode h6 {
+    color: var(--text-light);
+}
+
+body.dark-mode p,
+body.dark-mode span,
+body.dark-mode div {
+    color: var(--text-light);
+}
+
+body.dark-mode .qty-input {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+    color: var(--text-light);
+}
+
+/* Tables */
+body.dark-mode table {
+    background: var(--white);
+    color: var(--text-light);
+}
+
+body.dark-mode thead {
+    background: var(--gray-100);
+    color: var(--text-light);
+}
+
+body.dark-mode tbody tr {
+    border-bottom-color: var(--gray-300);
+}
+
+body.dark-mode tbody tr:hover {
+    background: var(--gray-100);
+}
+
+body.dark-mode td,
+body.dark-mode th {
+    color: var(--text-light);
+    border-color: var(--gray-300);
+}
+
+/* Expenses view */
+body.dark-mode .expense-form {
+    background: var(--white);
+}
+
+body.dark-mode .expense-item {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+}
+
+body.dark-mode .expense-amount {
+    color: var(--text-light);
+}
+
+body.dark-mode .expense-reason {
+    color: var(--gray-500);
+}
+
+body.dark-mode .expense-date {
+    color: var(--gray-600);
+}
+
+/* All view containers */
+body.dark-mode #posView,
+body.dark-mode #salesView,
+body.dark-mode #expensesView,
+body.dark-mode #collectiblesView {
+    background: var(--light);
+    color: var(--text-light);
+}
+
+/* Section headers */
+body.dark-mode .section-header {
+    color: var(--text-light);
+}
+
+body.dark-mode .section-title {
+    color: var(--text-light);
+}
+
+/* Stats and summary cards */
+body.dark-mode .stats-card,
+body.dark-mode .summary-card {
+    background: var(--white);
+    border-color: var(--gray-300);
+}
+
+body.dark-mode .stats-label,
+body.dark-mode .summary-label {
+    color: var(--gray-500);
+}
+
+body.dark-mode .stats-value,
+body.dark-mode .summary-value {
+    color: var(--text-light);
+}
+
+/* Badges and pills */
+body.dark-mode .badge {
+    background: var(--gray-200);
+    color: var(--text-light);
+}
+
+body.dark-mode .badge.badge-success {
+    background: rgba(16, 185, 129, 0.2);
+    color: #10b981;
+}
+
+body.dark-mode .badge.badge-danger {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+}
+
+body.dark-mode .badge.badge-warning {
+    background: rgba(245, 158, 11, 0.2);
+    color: #f59e0b;
+}
+
+body.dark-mode .badge.badge-info {
+    background: rgba(59, 130, 246, 0.2);
+    color: #3b82f6;
+}
+
+/* Toast notifications */
+body.dark-mode .toast {
+    background: var(--white);
+    color: var(--text-light);
+    border-color: var(--gray-300);
+}
+
+/* Buttons */
+body.dark-mode .btn-secondary {
+    background: var(--gray-200);
+    color: var(--text-light);
+    border-color: var(--gray-300);
+}
+
+body.dark-mode .btn-secondary:hover {
+    background: var(--gray-300);
+}
+
+body.dark-mode .btn-outline {
+    border-color: var(--gray-400);
+    color: var(--text-light);
+}
+
+body.dark-mode .btn-outline:hover {
+    background: var(--gray-100);
+}
+
+/* Empty states */
+body.dark-mode .empty-message {
+    color: var(--gray-500);
+}
+
+/* Dividers */
+body.dark-mode hr {
+    border-color: var(--gray-300);
+}
+
+/* Scrollbar for dark mode */
+body.dark-mode ::-webkit-scrollbar {
+    background: var(--gray-100);
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb {
+    background: var(--gray-400);
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb:hover {
+    background: var(--gray-500);
+}
+
+/* Transaction details */
+body.dark-mode .transaction-item {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+}
+
+body.dark-mode .transaction-id {
+    color: var(--gray-500);
+}
+
+body.dark-mode .transaction-total {
+    color: var(--text-light);
+}
+
+/* Payment method badges */
+body.dark-mode .payment-badge {
+    background: var(--gray-200);
+    color: var(--text-light);
+}
+
+/* Date and time displays */
+body.dark-mode .date-display,
+body.dark-mode .time-display {
+    color: var(--gray-500);
+}
+
+/* Customer info */
+body.dark-mode .customer-name {
+    color: var(--text-light);
+}
+
+/* Notes and descriptions */
+body.dark-mode .notes,
+body.dark-mode .description {
+    color: var(--gray-600);
+}
+
+/* List items */
+body.dark-mode .list-item {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+}
+
+body.dark-mode .list-item:hover {
+    background: var(--gray-200);
+}
+
+/* Action buttons in lists */
+body.dark-mode .action-btn {
+    color: var(--text-light);
+}
+
+body.dark-mode .action-btn:hover {
+    background: var(--gray-200);
+}
+
 /* Main Content */
 .cashier-main {
     flex: 1;

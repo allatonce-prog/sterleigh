@@ -37,6 +37,9 @@
                 Name</p>
         </div>
         <div class="cashier-user">
+            <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle Dark Mode">
+                <i class="ph ph-moon" id="themeIcon"></i>
+            </button>
             <span id="cashierName">Cashier</span>
         </div>
     </header>
@@ -1586,6 +1589,58 @@
             }
         };
     </script>
+
+    <!-- Theme Toggle Script -->
+    <script>
+        // Load saved theme on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('cashierTheme') || 'light';
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+                updateThemeIcon();
+            }
+        });
+
+        // Toggle theme function
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('themeIcon');
+
+            // Toggle dark mode class
+            body.classList.toggle('dark-mode');
+
+            // Save preference
+            const isDark = body.classList.contains('dark-mode');
+            localStorage.setItem('cashierTheme', isDark ? 'dark' : 'light');
+
+            // Update icon with animation
+            updateThemeIcon();
+
+            // Optional: Show toast notification
+            showToast(isDark ? '🌙 Dark mode enabled' : '☀️ Light mode enabled', 'success');
+        }
+
+        // Update theme icon
+        function updateThemeIcon() {
+            const themeIcon = document.getElementById('themeIcon');
+            const isDark = document.body.classList.contains('dark-mode');
+
+            if (themeIcon) {
+                // Add rotation animation
+                themeIcon.style.transform = 'rotate(360deg)';
+
+                setTimeout(() => {
+                    if (isDark) {
+                        themeIcon.className = 'ph ph-sun';
+                    } else {
+                        themeIcon.className = 'ph ph-moon';
+                    }
+                    themeIcon.style.transform = 'rotate(0deg)';
+                }, 150);
+            }
+        }
+    </script>
+
     <script src="js/pull-to-refresh.js"></script>
 </body>
 

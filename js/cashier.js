@@ -440,35 +440,44 @@ function updateCart() {
     `;
     } else {
         cartItemsContainer.innerHTML = cart.map(item => `
-      <div class="cart-item">
-        <div class="cart-item-image">
-          ${item.image ? `<img src="${item.image}" alt="${item.name}">` : '📦'}
+      <div class="cart-item-wrapper" data-product-id="${item.id}">
+        <div class="cart-item-delete-bg">
+          <i class="ph ph-trash"></i>
+          <span>Delete</span>
         </div>
-        <div class="cart-item-info">
-          <div class="cart-item-name">${escapeHtml(item.name)}</div>
-          <div class="cart-item-price">
-            ${formatCurrency(item.price)} × ${item.quantity}
-             ${item.alternativePrices && item.alternativePrices.length > 0 ?
+        <div class="cart-item" data-product-id="${item.id}">
+          <div class="cart-item-image">
+            ${item.image ? `<img src="${item.image}" alt="${item.name}">` : '📦'}
+          </div>
+          <div class="cart-item-info">
+            <div class="cart-item-name">${escapeHtml(item.name)}</div>
+            <div class="cart-item-price">
+              ${formatCurrency(item.price)} × ${item.quantity}
+               ${item.alternativePrices && item.alternativePrices.length > 0 ?
                 `<button class="btn btn-sm btn-outline-primary" style="padding: 2px 8px; margin-left: 8px; font-size: 0.9rem;" onclick="event.stopPropagation(); showPriceSelector('${item.id}')" title="Change Price">🏷️</button>`
                 : ''}
+            </div>
+            <div class="cart-item-controls">
+              <button class="qty-btn" onclick="event.stopPropagation(); updateQuantity('${item.id}', -1)">−</button>
+              <input 
+                type="number" 
+                class="qty-input" 
+                value="${item.quantity}"
+                min="1"
+                max="${item.stock}"
+                onclick="event.stopPropagation()"
+                onchange="setQuantity('${item.id}', this.value)"
+              >
+              <button class="qty-btn" onclick="event.stopPropagation(); updateQuantity('${item.id}', 1)">+</button>
+            </div>
           </div>
-          <div class="cart-item-controls">
-            <button class="qty-btn" onclick="event.stopPropagation(); updateQuantity('${item.id}', -1)">−</button>
-            <input 
-              type="number" 
-              class="qty-input" 
-              value="${item.quantity}"
-              min="1"
-              max="${item.stock}"
-              onclick="event.stopPropagation()"
-              onchange="setQuantity('${item.id}', this.value)"
-            >
-            <button class="qty-btn" onclick="event.stopPropagation(); updateQuantity('${item.id}', 1)">+</button>
-          </div>
+          <button class="cart-item-remove" onclick="event.stopPropagation(); removeFromCart('${item.id}')">×</button>
         </div>
-        <button class="cart-item-remove" onclick="event.stopPropagation(); removeFromCart('${item.id}')">×</button>
       </div>
     `).join('');
+
+        // Initialize swipe functionality for each cart item
+        initializeSwipeToDelete();
     }
 
     // Update totals
@@ -499,6 +508,165 @@ function updateCart() {
             }
         }
     }
+}
+
+// Initialize swipe-to-delete for cart items
+function initializeSwipeToDelete() {
+    const cartItems = document.querySelectorAll('.cart-item');
+
+    cartItems.forEach(item => {
+        let startX = 0;
+        let currentX = 0;
+        let isDragging = false;
+        let startTime = 0;
+        const wrapper = item.closest('.cart-item-wrapper');
+
+        // Touch start
+        item.addEventListener('touchstart', (e) => {
+            startX = e.touches[0].clientX;
+            startTime = Date.now();
+            isDragging = true;
+            item.style.transition = 'none';
+        }, { passive: true });
+
+        // Touch move
+        item.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+
+            currentX = e.touches[0].clientX;
+            const diff = currentX - startX;
+
+            // Only allow left swipe (negative diff)
+            if (diff < 0) {
+                const translateX = Math.max(diff, -100); // Max swipe distance
+                item.style.transform = `translateX(${translateX}px)`;
+
+                // Show delete background
+                wrapper.classList.add('swiping');
+            }
+        }, { passive: true });
+
+        // Touch end
+        item.addEventListener('touchend', (e) => {
+            if (!isDragging) return;
+
+            isDragging = false;
+            const diff = currentX - startX;
+            const swipeTime = Date.now() - startTime;
+            const swipeSpeed = Math.abs(diff) / swipeTime;
+
+            item.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+
+            // Fast swipe or full swipe = delete
+            if (diff < -80 || swipeSpeed > 0.5) {
+                // Full swipe - delete with animation
+                item.style.transform = 'translateX(-120%)';
+                wrapper.classList.add('deleting');
+
+                setTimeout(() => {
+                    const productId = item.dataset.productId;
+                    removeFromCartWithUndo(productId);
+                }, 300);
+            } else if (diff < -30) {
+                // Partial swipe - show delete button
+                item.style.transform = 'translateX(-80px)';
+                wrapper.classList.add('revealed');
+
+                // Add click handler to delete background
+                const deleteBg = wrapper.querySelector('.cart-item-delete-bg');
+                deleteBg.onclick = () => {
+                    item.style.transform = 'translateX(-120%)';
+                    wrapper.classList.add('deleting');
+
+                    setTimeout(() => {
+                        const productId = item.dataset.productId;
+                        removeFromCartWithUndo(productId);
+                    }, 300);
+                };
+            } else {
+                // Snap back
+                item.style.transform = 'translateX(0)';
+                wrapper.classList.remove('swiping', 'revealed');
+            }
+
+            startX = 0;
+            currentX = 0;
+        });
+
+        // Mouse events for desktop testing
+        item.addEventListener('mousedown', (e) => {
+            startX = e.clientX;
+            startTime = Date.now();
+            isDragging = true;
+            item.style.transition = 'none';
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+
+            currentX = e.clientX;
+            const diff = currentX - startX;
+
+            if (diff < 0) {
+                const translateX = Math.max(diff, -100);
+                item.style.transform = `translateX(${translateX}px)`;
+                wrapper.classList.add('swiping');
+            }
+        });
+
+        document.addEventListener('mouseup', (e) => {
+            if (!isDragging) return;
+
+            isDragging = false;
+            const diff = currentX - startX;
+            const swipeTime = Date.now() - startTime;
+            const swipeSpeed = Math.abs(diff) / swipeTime;
+
+            item.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+
+            if (diff < -80 || swipeSpeed > 0.5) {
+                item.style.transform = 'translateX(-120%)';
+                wrapper.classList.add('deleting');
+
+                setTimeout(() => {
+                    const productId = item.dataset.productId;
+                    removeFromCartWithUndo(productId);
+                }, 300);
+            } else if (diff < -30) {
+                item.style.transform = 'translateX(-80px)';
+                wrapper.classList.add('revealed');
+
+                const deleteBg = wrapper.querySelector('.cart-item-delete-bg');
+                deleteBg.onclick = () => {
+                    item.style.transform = 'translateX(-120%)';
+                    wrapper.classList.add('deleting');
+
+                    setTimeout(() => {
+                        const productId = item.dataset.productId;
+                        removeFromCartWithUndo(productId);
+                    }, 300);
+                };
+            } else {
+                item.style.transform = 'translateX(0)';
+                wrapper.classList.remove('swiping', 'revealed');
+            }
+
+            startX = 0;
+            currentX = 0;
+        });
+    });
+}
+
+// Remove from cart with undo option
+let lastRemovedItem = null;
+function removeFromCartWithUndo(productId) {
+    const itemIndex = cart.findIndex(item => item.id === productId);
+    if (itemIndex === -1) return;
+
+    // Just remove from cart - no notification
+    cart.splice(itemIndex, 1);
+    updateCart();
 }
 
 // Checkout

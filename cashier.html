@@ -108,18 +108,36 @@
                         <input type="text" id="searchInput" placeholder="Search products by name or SKU...">
                     </div>
 
-                    <!-- Grid Switcher -->
-                    <div class="grid-switcher d-none d-md-flex" title="Change Card Size">
-                        <button class="grid-btn" onclick="updateGridLayout(2, '250px')" data-cols="2">
-                            <i class="ph ph-squares-four"></i>
+                    <!-- Layout Menu Trigger (The 3 dots) -->
+                    <div class="layout-dropdown">
+                        <button class="btn-layout-trigger" onclick="toggleLayoutMenu(event)"
+                            title="Product Grid Layout">
+                            <i class="ph ph-dots-three-outline-vertical" style="font-size: 1.5rem;"></i>
                         </button>
-                        <button class="grid-btn active" onclick="updateGridLayout('auto-fill', '180px')"
-                            data-cols="auto">
-                            <i class="ph ph-grid-four"></i>
-                        </button>
-                        <button class="grid-btn" onclick="updateGridLayout('auto-fill', '140px')" data-cols="compact">
-                            <i class="ph ph-grid-nine"></i>
-                        </button>
+
+                        <div id="layoutMenu" class="layout-menu">
+                            <div class="layout-menu-header">Display Density</div>
+                            <div class="grid-switcher">
+                                <button class="grid-btn"
+                                    onclick="updateGridLayout('auto-fill', '180px'); toggleLayoutMenu(event)"
+                                    data-cols="standard">
+                                    <i class="ph ph-grid-four"></i> Standard
+                                </button>
+                                <button class="grid-btn"
+                                    onclick="updateGridLayout('auto-fill', '150px'); toggleLayoutMenu(event)"
+                                    data-cols="compact">
+                                    <i class="ph ph-grid-nine"></i> Compact
+                                </button>
+                                <button class="grid-btn" onclick="updateGridLayout(3, '80px'); toggleLayoutMenu(event)"
+                                    data-cols="3">
+                                    <i class="ph ph-columns"></i> 3 Per Row
+                                </button>
+                                <button class="grid-btn" onclick="updateGridLayout(4, '60px'); toggleLayoutMenu(event)"
+                                    data-cols="4">
+                                    <i class="ph ph-rows"></i> 4 Per Row
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="category-filter" id="categoryFilter">

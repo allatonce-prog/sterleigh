@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     setupMobileCart();
 
     // Initialize grid layout from storage
-    const savedLayout = JSON.parse(localStorage.getItem('cashierGridLayout') || '{"cols": "auto-fill", "minWidth": "180px"}');
+    const savedLayout = JSON.parse(localStorage.getItem('cashierGridLayout') || '{"cols": "auto-fill", "minWidth": "150px"}');
     updateGridLayout(savedLayout.cols, savedLayout.minWidth, false);
 
     // Initialize held orders counter
@@ -77,6 +77,18 @@ window.updateGridLayout = function (cols, minWidth, save = true) {
     const grid = document.getElementById('productsGrid');
     if (!grid) return;
 
+    // Smooth transition using View Transitions API if available
+    if (document.startViewTransition) {
+        document.startViewTransition(() => {
+            applyGridSettings(grid, cols, minWidth, save);
+        });
+    } else {
+        // Fallback for older browsers
+        applyGridSettings(grid, cols, minWidth, save);
+    }
+};
+
+function applyGridSettings(grid, cols, minWidth, save) {
     // Apply CSS variables
     grid.style.setProperty('--grid-cols', cols);
     grid.style.setProperty('--grid-min-width', minWidth);
@@ -84,18 +96,43 @@ window.updateGridLayout = function (cols, minWidth, save = true) {
     // Update UI active state
     document.querySelectorAll('.grid-btn').forEach(btn => {
         const btnCols = btn.getAttribute('data-cols');
-        const is2 = cols === 2 && btnCols === '2';
-        const isAuto = cols === 'auto-fill' && minWidth === '180px' && btnCols === 'auto';
-        const isCompact = cols === 'auto-fill' && minWidth === '140px' && btnCols === 'compact';
 
-        btn.classList.toggle('active', is2 || isAuto || isCompact);
+        const isStandard = (cols === 'auto-fill' || cols === 'auto') && minWidth === '180px' && btnCols === 'standard';
+        const isCompact = (cols === 'auto-fill' || cols === 'auto') && minWidth === '150px' && btnCols === 'compact';
+        const is3 = String(cols) === '3' && btnCols === '3';
+        const is4 = String(cols) === '4' && btnCols === '4';
+
+        btn.classList.toggle('active', isStandard || isCompact || is3 || is4);
     });
 
     // Save preference
     if (save) {
-        localStorage.setItem('cashierGridLayout', JSON.stringify({ cols, minWidth }));
+        localStorage.setItem('cashierGridLayout', JSON.stringify({ cols: cols, minWidth: minWidth }));
     }
+}
+
+window.toggleLayoutMenu = function (e) {
+    if (e) e.stopPropagation();
+    const menu = document.getElementById('layoutMenu');
+    const trigger = document.querySelector('.btn-layout-trigger');
+    if (!menu || !trigger) return;
+
+    const isActive = menu.classList.contains('active');
+
+    // Close all other menus if any
+    menu.classList.toggle('active');
+    trigger.classList.toggle('active');
 };
+
+// Close layout menu on outside click
+document.addEventListener('click', (e) => {
+    const menu = document.getElementById('layoutMenu');
+    const trigger = document.querySelector('.btn-layout-trigger');
+    if (menu && menu.classList.contains('active') && !menu.contains(e.target) && !trigger.contains(e.target)) {
+        menu.classList.remove('active');
+        trigger.classList.remove('active');
+    }
+});
 
 // ---------------------------------------------------------
 // Hold / Park Order Functionality

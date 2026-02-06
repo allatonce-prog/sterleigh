@@ -159,6 +159,48 @@
     transition: grid-template-columns 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Adjust cards for density */
+.products-grid[style*="--grid-cols: 3"],
+.products-grid[style*="--grid-cols: 4"] {
+    gap: 8px;
+}
+
+.products-grid[style*="--grid-cols: 3"] .product-image,
+.products-grid[style*="--grid-cols: 4"] .product-image {
+    height: 100px;
+    font-size: 2rem;
+}
+
+.products-grid[style*="--grid-cols: 3"] .product-name,
+.products-grid[style*="--grid-cols: 4"] .product-name {
+    font-size: 0.8rem;
+    line-height: 1.2;
+}
+
+/* Precise Price scaling for Compact and Fixed Grids */
+.products-grid[style*="min-width: 150px"] .product-price {
+    font-size: 1.1rem;
+}
+
+.products-grid[style*="--grid-cols: 3"] .product-price {
+    font-size: 1rem;
+}
+
+.products-grid[style*="--grid-cols: 4"] .product-price {
+    font-size: 0.85rem;
+}
+
+.products-grid[style*="--grid-cols: 3"] .product-info,
+.products-grid[style*="--grid-cols: 4"] .product-info {
+    padding: 8px;
+}
+
+.products-grid[style*="--grid-cols: 4"] .product-category,
+.products-grid[style*="--grid-cols: 4"] .product-stock {
+    display: none;
+    /* Hide extra info in ultra-wide mode to keep it clean */
+}
+
 .product-card {
     background: var(--white);
     border-radius: var(--radius-lg);
@@ -169,6 +211,8 @@
     display: flex;
     flex-direction: column;
     animation: fadeInScale 0.4s ease forwards;
+    /* Important for View Transitions */
+    contain: layout;
 }
 
 @keyframes fadeInScale {
@@ -215,6 +259,98 @@
     background: var(--white);
     color: var(--primary);
     box-shadow: var(--shadow-sm);
+}
+
+/* Layout Dropdown Menu */
+.layout-dropdown {
+    position: relative;
+}
+
+.btn-layout-trigger {
+    background: var(--gray-100);
+    border: none;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--gray-600);
+    transition: all 0.2s;
+}
+
+.btn-layout-trigger:hover,
+.btn-layout-trigger.active {
+    background: var(--gray-200);
+    color: var(--primary);
+}
+
+.layout-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 0.75rem;
+    box-shadow: var(--shadow-xl);
+    z-index: 1000;
+    display: none;
+    min-width: 180px;
+    animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.layout-menu.active {
+    display: block;
+}
+
+.layout-menu-header {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.75rem;
+    padding: 0 0.25rem;
+}
+
+.layout-menu .grid-switcher {
+    flex-direction: column;
+    background: transparent;
+    padding: 0;
+}
+
+.layout-menu .grid-btn {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 0.75rem;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+}
+
+.layout-menu .grid-btn i {
+    font-size: 1.25rem;
+}
+
+.layout-menu .grid-btn.active {
+    background: var(--primary);
+    color: var(--white);
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .product-card:hover {
@@ -655,8 +791,8 @@
 /* Mobile Specific Tweaks */
 @media (max-width: 600px) {
     .products-grid {
-        grid-template-columns: repeat(2, 1fr);
-        /* Force 2 columns */
+        /* Respect user settings even on mobile, default to 2 cols */
+        grid-template-columns: repeat(var(--grid-cols, 2), minmax(var(--grid-min-width, 140px), 1fr)) !important;
         gap: 10px;
     }
 

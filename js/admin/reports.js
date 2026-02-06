@@ -38,7 +38,7 @@ async function loadReports() {
         new Date(c.date) >= monthAgo && c.status !== 'paid'
     );
 
-    // Calculate sales
+    // Calculate sales (regular sales + collectible payments received)
     const weekSales = weekTransactions.reduce((sum, t) => sum + (Number(t.total) || Number(t.amount) || 0), 0);
     const monthSales = monthTransactions.reduce((sum, t) => sum + (Number(t.total) || Number(t.amount) || 0), 0);
     const avgSale = transactions.reduce((sum, t) => sum + (Number(t.total) || Number(t.amount) || 0), 0) / (transactions.length || 1);
@@ -47,19 +47,11 @@ async function loadReports() {
     const weekExpensesTotal = weekExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
     const monthExpensesTotal = monthExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
 
-    // Calculate collectibles outstanding balance
-    const weekCollectiblesTotal = weekCollectibles.reduce((sum, c) => {
-        const balance = (Number(c.totalAmount) || 0) - (Number(c.paidAmount) || 0);
-        return sum + balance;
-    }, 0);
-    const monthCollectiblesTotal = monthCollectibles.reduce((sum, c) => {
-        const balance = (Number(c.totalAmount) || 0) - (Number(c.paidAmount) || 0);
-        return sum + balance;
-    }, 0);
-
-    // Calculate Net Profit = Sales - Expenses - Collectibles
-    const weekNetProfit = weekSales - weekExpensesTotal - weekCollectiblesTotal;
-    const monthNetProfit = monthSales - monthExpensesTotal - monthCollectiblesTotal;
+    // Calculate Net Profit = Sales - Expenses
+    // Note: Collectibles debt is NOT subtracted from profit
+    // Sales already includes collectible_payment transactions (money actually received)
+    const weekNetProfit = weekSales - weekExpensesTotal;
+    const monthNetProfit = monthSales - monthExpensesTotal;
 
     // Find best day
     const salesByDay = {};

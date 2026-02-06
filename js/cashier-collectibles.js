@@ -65,58 +65,43 @@ async function renderCollectibles() {
         const allCollectibles = await db.getAll('collectibles');
 
         // Filter by cashier and storeId
-        let collectibles = allCollectibles.filter(c =>
+        const baseCollectibles = allCollectibles.filter(c =>
             c.cashier === user.username &&
             c.storeId === user.storeId
         );
 
-        // Apply Search Filter
-        if (currentCollectiblesSearch) {
-            const query = currentCollectiblesSearch.toLowerCase();
-            collectibles = collectibles.filter(c =>
-                (c.customerName && c.customerName.toLowerCase().includes(query))
-            );
-        }
-
-        // Calculate stats
+        // Calculate Global Stats & Separate Lists
         let totalAmount = 0;
         let pendingCount = 0;
         let todayAmount = 0;
 
-        // Get today's date range
         const now = new Date();
         const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const todayEnd = new Date(todayStart);
         todayEnd.setDate(todayEnd.getDate() + 1);
 
-        // Separate active and archived
-        const activeCollectibles = [];
-        const archivedCollectibles = [];
+        const allActive = [];
+        const allArchived = [];
 
-        collectibles.forEach(c => {
+        baseCollectibles.forEach(c => {
             const total = parseFloat(c.totalAmount) || 0;
             const paid = parseFloat(c.paidAmount) || 0;
             const balance = total - paid;
 
-            // Check if created today
             const createdDate = new Date(c.createdAt);
             const isToday = createdDate >= todayStart && createdDate < todayEnd;
 
             if (balance > 0) {
                 totalAmount += balance;
                 pendingCount++;
-                activeCollectibles.push(c);
-
-                // Add to today's total if created today
-                if (isToday) {
-                    todayAmount += balance;
-                }
+                allActive.push(c);
+                if (isToday) todayAmount += balance;
             } else {
-                archivedCollectibles.push(c);
+                allArchived.push(c);
             }
         });
 
-        // Update stats
+        // Update Stats UI (Always global for the view)
         const totalEl = document.getElementById('totalCollectibles');
         const pendingEl = document.getElementById('pendingCollectibles');
         const todayEl = document.getElementById('todayCollectibles');
@@ -125,7 +110,15 @@ async function renderCollectibles() {
         if (todayEl) todayEl.textContent = formatCurrency(todayAmount);
 
         // Select which list to display
-        const displayList = window.currentCollectiblesTab === 'active' ? activeCollectibles : archivedCollectibles;
+        let displayList = window.currentCollectiblesTab === 'active' ? allActive : allArchived;
+
+        // Apply Search Filter ONLY to the display list
+        if (currentCollectiblesSearch) {
+            const query = currentCollectiblesSearch.toLowerCase();
+            displayList = displayList.filter(c =>
+                (c.customerName && c.customerName.toLowerCase().includes(query))
+            );
+        }
 
         // Sort by date descending
         displayList.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));

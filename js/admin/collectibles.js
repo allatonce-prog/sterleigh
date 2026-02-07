@@ -62,13 +62,13 @@ async function loadCollectibles() {
                 <div class="collectible-card" onclick="viewCollectibleDetails('${c.id}')" style="cursor: pointer; position: relative;">
                     <div class="collectible-header">
                         <div class="collectible-customer" style="font-weight: bold; font-size: 1.1rem;">${escapeHtml(c.customerName)}</div>
-                        <div class="collectible-amount" style="font-size: 1.1rem;">${formatCurrency(c.totalAmount)}</div>
+                        <div class="collectible-amount" style="font-size: 1.1rem;">${formatCurrency(balance)}</div>
                     </div>
                     <div style="font-size: 0.85rem; color: var(--gray-500); margin-bottom: 0.5rem;">${dateStr}</div>
                     
                     <div class="collectible-body" style="margin-bottom: 1rem;">
                          <div class="collectible-items" style="font-size: 0.9rem; color: var(--gray-700);">
-                            ${c.items.length} item${c.items.length !== 1 ? 's' : ''} &bull; Total: ${formatCurrency(c.totalAmount)}
+                            ${c.items.length} item${c.items.length !== 1 ? 's' : ''} &bull; Balance: ${formatCurrency(balance)}
                          </div>
                     </div>
 

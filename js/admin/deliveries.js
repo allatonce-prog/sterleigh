@@ -1,5 +1,10 @@
 // Delivery Expenses Management
 
+// Filter deliveries by date
+function filterDeliveriesByDate() {
+    loadDeliveries();
+}
+
 // Load deliveries
 async function loadDeliveries() {
     const deliveries = await db.getAll('deliveries');
@@ -10,7 +15,8 @@ async function loadDeliveries() {
     });
 
     const tbody = document.getElementById('deliveriesTable');
-    const monthFilter = document.getElementById('deliveriesMonthFilter');
+    const dateFilter = document.getElementById('deliveriesDateFilter');
+    const periodLabel = document.getElementById('deliveriesPeriodLabel');
 
     // Get current user's store
     const currentUser = auth.getCurrentUser();
@@ -19,32 +25,69 @@ async function loadDeliveries() {
     // Filter by store
     const storeDeliveries = deliveries.filter(d => d.storeId === storeId);
 
-    // Populate month filter
-    populateMonthFilter(storeDeliveries);
+    let finalDeliveries = [];
+    let isDateFiltered = dateFilter && dateFilter.value;
 
-    // Get selected month (default to current month)
-    const selectedMonth = monthFilter?.value || getCurrentMonthKey();
+    if (isDateFiltered) {
+        // Filter by specific date
+        const filterDateString = dateFilter.value;
+        const filterDate = new Date(filterDateString).toDateString();
 
-    // Filter by selected month
-    const monthDeliveries = storeDeliveries.filter(d => {
-        const deliveryMonth = getMonthKey(new Date(d.date));
-        return deliveryMonth === selectedMonth;
-    });
+        finalDeliveries = storeDeliveries.filter(d =>
+            new Date(d.date).toDateString() === filterDate
+        );
+
+        // Update label to show specific date
+        if (periodLabel) {
+            const dateObj = new Date(filterDateString);
+            periodLabel.textContent = dateObj.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+    } else {
+        // Default: Filter by current month
+        const currentMonthKey = getCurrentMonthKey();
+        finalDeliveries = storeDeliveries.filter(d => {
+            const deliveryMonth = getMonthKey(new Date(d.date));
+            return deliveryMonth === currentMonthKey;
+        });
+
+        // Update label to show current month
+        if (periodLabel) {
+            const now = new Date();
+            periodLabel.textContent = now.toLocaleDateString('en-US', {
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+    }
 
     // Sort by date (newest first)
-    const sortedDeliveries = monthDeliveries.sort((a, b) => new Date(b.date) - new Date(a.date));
+    const sortedDeliveries = finalDeliveries.sort((a, b) => new Date(b.date) - new Date(a.date));
 
     // Calculate stats
-    const monthTotal = monthDeliveries.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
-    const monthCount = monthDeliveries.length;
+    const total = finalDeliveries.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+    const count = finalDeliveries.length;
 
-    // Update stats
-    document.getElementById('monthDeliveryTotal').textContent = formatCurrency(monthTotal);
-    document.getElementById('monthDeliveryCount').textContent = monthCount;
+    // Update stats UI
+    const totalElement = document.getElementById('monthDeliveryTotal');
+    const countElement = document.getElementById('monthDeliveryCount');
+
+    // Update card title dynamically
+    const totalCardTitle = totalElement?.closest('.stat-card')?.querySelector('h3');
+    if (totalCardTitle) {
+        totalCardTitle.textContent = isDateFiltered ? 'THIS DAY TOTAL' : 'THIS MONTH TOTAL';
+    }
+
+    if (totalElement) totalElement.textContent = formatCurrency(total);
+    if (countElement) countElement.textContent = count;
 
     // Render list
     if (sortedDeliveries.length === 0) {
-        tbody.innerHTML = '<tr><td class="table-empty">No deliveries for this month</td></tr>';
+        tbody.innerHTML = `<tr><td class="table-empty">No deliveries for ${isDateFiltered ? 'this date' : 'this month'}</td></tr>`;
     } else {
         tbody.innerHTML = sortedDeliveries.map(delivery => {
             const cashierName = userMap[delivery.cashier] || delivery.cashier || 'Unknown';

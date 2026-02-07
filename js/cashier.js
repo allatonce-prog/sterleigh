@@ -523,6 +523,9 @@ function initializeSwipeToDelete() {
 
         // Touch start
         item.addEventListener('touchstart', (e) => {
+            // Ignore if touching interactive elements
+            if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.qty-btn')) return;
+
             startX = e.touches[0].clientX;
             startTime = Date.now();
             isDragging = true;
@@ -595,6 +598,9 @@ function initializeSwipeToDelete() {
 
         // Mouse events for desktop testing
         item.addEventListener('mousedown', (e) => {
+            // Ignore if clicking interactive elements
+            if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.qty-btn')) return;
+
             startX = e.clientX;
             startTime = Date.now();
             isDragging = true;

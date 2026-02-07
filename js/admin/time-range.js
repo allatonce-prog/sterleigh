@@ -141,6 +141,17 @@ async function loadDashboardWithRange(range) {
         const sales = rangeTransactions.reduce((sum, t) => sum + (Number(t.total) || Number(t.amount) || 0), 0);
         const expensesTotal = rangeExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
 
+        // Calculate deliveries for current month (not range-based, always current month)
+        const now = new Date();
+        const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        const allDeliveries = await db.getAll('deliveries');
+        const monthDeliveries = allDeliveries.filter(d => {
+            const deliveryDate = new Date(d.date);
+            const deliveryMonthKey = `${deliveryDate.getFullYear()}-${String(deliveryDate.getMonth() + 1).padStart(2, '0')}`;
+            return deliveryMonthKey === currentMonthKey;
+        });
+        const deliveriesTotal = monthDeliveries.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+
         // Calculate collectibles (new debt created in range)
         const collectiblesTotal = rangeCollectibles.reduce((sum, c) => {
             const totalAmount = Number(c.totalAmount) || 0;
@@ -162,11 +173,13 @@ async function loadDashboardWithRange(range) {
         const todayCollectedEl = document.getElementById('todayCollected');
         const totalTransactionsEl = document.getElementById('totalTransactions');
         const todayNetProfitEl = document.getElementById('todayNetProfit');
+        const monthDeliveriesEl = document.getElementById('monthDeliveries');
 
         if (todaySalesEl) todaySalesEl.textContent = formatCurrency(sales);
         if (todayExpensesDashEl) todayExpensesDashEl.textContent = formatCurrency(expensesTotal);
         if (todayCollectiblesEl) todayCollectiblesEl.textContent = formatCurrency(collectiblesTotal);
         if (todayCollectedEl) todayCollectedEl.textContent = formatCurrency(collectedTotal);
+        if (monthDeliveriesEl) monthDeliveriesEl.textContent = formatCurrency(deliveriesTotal);
 
         const salesTransactionsCount = rangeTransactions.filter(t => t.type !== 'collectible_payment').length;
         if (totalTransactionsEl) totalTransactionsEl.textContent = salesTransactionsCount;

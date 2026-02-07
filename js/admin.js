@@ -337,7 +337,8 @@ async function switchTab(tab) {
 async function loadTabContent(tab) {
     switch (tab) {
         case 'dashboard':
-            await loadDashboard();
+            // Always refresh dashboard to get latest data including deliveries
+            await loadDashboardWithRange();
             break;
         case 'products':
             await loadProducts();
@@ -364,6 +365,9 @@ async function loadTabContent(tab) {
             break;
         case 'expenses':
             await loadExpenses();
+            break;
+        case 'deliveries':
+            await loadDeliveries();
             break;
         case 'collectibles':
             await loadCollectibles();

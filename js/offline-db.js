@@ -33,7 +33,7 @@ const firebaseConfig = {
 // Local IndexedDB Wrapper
 // ---------------------------------------------------------
 const DB_NAME = 'POSDatabase_v3'; // Bump version for safety
-const DB_VERSION = 5; // Incremented for notifications
+const DB_VERSION = 6; // Incremented for deliveries
 
 class LocalDB {
     constructor() {
@@ -121,6 +121,16 @@ class LocalDB {
                     store.createIndex('storeId', 'storeId', { unique: false });
                     store.createIndex('createdAt', 'createdAt', { unique: false });
                     store.createIndex('status', 'status', { unique: false }); // unread, read
+                }
+
+                // Deliveries (NEW for delivery expense tracking)
+                if (!db.objectStoreNames.contains('deliveries')) {
+                    const store = db.createObjectStore('deliveries', { keyPath: 'id' });
+                    store.createIndex('date', 'date', { unique: false });
+                    store.createIndex('month', 'month', { unique: false });
+                    store.createIndex('storeId', 'storeId', { unique: false });
+                    store.createIndex('cashier', 'cashier', { unique: false });
+                    store.createIndex('syncStatus', 'syncStatus', { unique: false });
                 }
             };
         });

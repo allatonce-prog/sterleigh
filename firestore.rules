@@ -94,6 +94,15 @@ service cloud.firestore {
       allow update: if resource.data.storeId == request.resource.data.storeId;
       allow delete: if resource.data.storeId != null;
     }
+
+    // Deliveries - NEW RULE FOR DELIVERY EXPENSES
+    match /deliveries/{deliveryId} {
+      allow read: if resource.data.storeId != null;
+      allow create: if request.resource.data.storeId != null 
+                    && isValidStoreAccess(request.resource.data.storeId);
+      allow update: if resource.data.storeId == request.resource.data.storeId;
+      allow delete: if resource.data.storeId != null;
+    }
     
     // SyncQueue - NEW RULE FOR SYNC QUEUE
     match /syncQueue/{queueId} {

@@ -160,6 +160,29 @@
                     console.log('All caches cleared');
                 }
 
+                // Clear IndexedDB (IMPORTANT for schema updates)
+                if ('indexedDB' in window) {
+                    try {
+                        await new Promise((resolve, reject) => {
+                            const request = indexedDB.deleteDatabase('POSDatabase');
+                            request.onsuccess = () => {
+                                console.log('IndexedDB deleted successfully');
+                                resolve();
+                            };
+                            request.onerror = () => {
+                                console.warn('Error deleting IndexedDB:', request.error);
+                                resolve(); // Continue anyway
+                            };
+                            request.onblocked = () => {
+                                console.warn('IndexedDB deletion blocked');
+                                resolve(); // Continue anyway
+                            };
+                        });
+                    } catch (e) {
+                        console.warn('IndexedDB deletion error:', e);
+                    }
+                }
+
                 // Clear localStorage
                 localStorage.clear();
 

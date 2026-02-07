@@ -1,6 +1,6 @@
 // IndexedDB wrapper for POS System
 const DB_NAME = 'POSDatabase';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 class Database {
     constructor() {
@@ -62,6 +62,15 @@ class Database {
                     expenseStore.createIndex('date', 'date', { unique: false });
                     expenseStore.createIndex('cashier', 'cashier', { unique: false });
                     expenseStore.createIndex('storeId', 'storeId', { unique: false });
+                }
+
+                // Deliveries store (New in v3)
+                if (!db.objectStoreNames.contains('deliveries')) {
+                    const deliveryStore = db.createObjectStore('deliveries', { keyPath: 'id', autoIncrement: true });
+                    deliveryStore.createIndex('date', 'date', { unique: false });
+                    deliveryStore.createIndex('month', 'month', { unique: false });
+                    deliveryStore.createIndex('storeId', 'storeId', { unique: false });
+                    deliveryStore.createIndex('cashier', 'cashier', { unique: false });
                 }
             };
         });

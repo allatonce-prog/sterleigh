@@ -221,6 +221,17 @@ async function switchTab(tab) {
         }
     });
 
+    // Hide all tabs
+    document.querySelectorAll('.tabs').forEach(t => t.classList.remove('active'));
+
+    // Stop dashboard auto-refresh when leaving dashboard
+    if (currentTab === 'dashboard' && tab !== 'dashboard') {
+        if (typeof stopDashboardAutoRefresh === 'function') {
+            stopDashboardAutoRefresh();
+        }
+    }
+
+    // Show selected tab
     const selectedTab = document.getElementById(`${tab}-tab`);
     if (selectedTab) {
         selectedTab.classList.add('active');
@@ -533,6 +544,11 @@ async function loadDashboard() {
     // Initialize Charts
     if (typeof updateDashboardCharts === 'function') {
         updateDashboardCharts(transactions.length ? transactions : [], products);
+    }
+
+    // Start auto-refresh for real-time updates
+    if (typeof startDashboardAutoRefresh === 'function') {
+        startDashboardAutoRefresh();
     }
 }
 

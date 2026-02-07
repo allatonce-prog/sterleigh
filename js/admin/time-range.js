@@ -155,15 +155,22 @@ async function loadDashboardWithRange(range) {
 
         const netProfit = sales - expensesTotal;
 
-        // Update stats
-        document.getElementById('todaySales').textContent = formatCurrency(sales);
-        document.getElementById('todayExpensesDash').textContent = formatCurrency(expensesTotal);
-        document.getElementById('todayCollectibles').textContent = formatCurrency(collectiblesTotal);
-        document.getElementById('todayCollected').textContent = formatCurrency(collectedTotal);
+        // Update stats (with null checks)
+        const todaySalesEl = document.getElementById('todaySales');
+        const todayExpensesDashEl = document.getElementById('todayExpensesDash');
+        const todayCollectiblesEl = document.getElementById('todayCollectibles');
+        const todayCollectedEl = document.getElementById('todayCollected');
+        const totalTransactionsEl = document.getElementById('totalTransactions');
+        const todayNetProfitEl = document.getElementById('todayNetProfit');
+
+        if (todaySalesEl) todaySalesEl.textContent = formatCurrency(sales);
+        if (todayExpensesDashEl) todayExpensesDashEl.textContent = formatCurrency(expensesTotal);
+        if (todayCollectiblesEl) todayCollectiblesEl.textContent = formatCurrency(collectiblesTotal);
+        if (todayCollectedEl) todayCollectedEl.textContent = formatCurrency(collectedTotal);
+
         const salesTransactionsCount = rangeTransactions.filter(t => t.type !== 'collectible_payment').length;
-        document.getElementById('totalTransactions').textContent = salesTransactionsCount;
-        document.getElementById('todayCollectiblesCount').textContent = rangeCollectibles.length;
-        document.getElementById('todayNetProfit').textContent = formatCurrency(netProfit);
+        if (totalTransactionsEl) totalTransactionsEl.textContent = salesTransactionsCount;
+        if (todayNetProfitEl) todayNetProfitEl.textContent = formatCurrency(netProfit);
 
         // Update net profit color
         const netProfitEl = document.getElementById('todayNetProfit');
@@ -244,3 +251,33 @@ document.addEventListener('DOMContentLoaded', () => {
     // Set initial display
     updateRangeDisplay('today');
 });
+
+// Auto-refresh functionality
+let dashboardRefreshInterval = null;
+
+// Start auto-refresh for dashboard
+function startDashboardAutoRefresh() {
+    // Clear any existing interval
+    stopDashboardAutoRefresh();
+
+    // Refresh every 30 seconds
+    dashboardRefreshInterval = setInterval(() => {
+        if (currentTimeRange && document.getElementById('dashboard-tab')?.classList.contains('active')) {
+            console.log('Auto-refreshing dashboard data...');
+            loadDashboardWithRange(currentTimeRange);
+        }
+    }, 30000); // 30 seconds
+}
+
+// Stop auto-refresh
+function stopDashboardAutoRefresh() {
+    if (dashboardRefreshInterval) {
+        clearInterval(dashboardRefreshInterval);
+        dashboardRefreshInterval = null;
+    }
+}
+
+// Export functions for external use
+window.startDashboardAutoRefresh = startDashboardAutoRefresh;
+window.stopDashboardAutoRefresh = stopDashboardAutoRefresh;
+window.loadDashboardWithRange = loadDashboardWithRange;

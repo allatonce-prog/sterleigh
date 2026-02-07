@@ -141,16 +141,13 @@ async function loadDashboardWithRange(range) {
         const sales = rangeTransactions.reduce((sum, t) => sum + (Number(t.total) || Number(t.amount) || 0), 0);
         const expensesTotal = rangeExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
 
-        // Calculate deliveries for current month (not range-based, always current month)
-        const now = new Date();
-        const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        // Calculate deliveries for selected range
         const allDeliveries = await db.getAll('deliveries');
-        const monthDeliveries = allDeliveries.filter(d => {
-            const deliveryDate = new Date(d.date);
-            const deliveryMonthKey = `${deliveryDate.getFullYear()}-${String(deliveryDate.getMonth() + 1).padStart(2, '0')}`;
-            return deliveryMonthKey === currentMonthKey;
+        const rangeDeliveries = allDeliveries.filter(d => {
+            const dDate = new Date(d.date);
+            return dDate >= startDate && dDate <= endDate;
         });
-        const deliveriesTotal = monthDeliveries.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+        const deliveriesTotal = rangeDeliveries.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
 
         // Calculate collectibles (new debt created in range)
         const collectiblesTotal = rangeCollectibles.reduce((sum, c) => {
@@ -174,6 +171,9 @@ async function loadDashboardWithRange(range) {
         const totalTransactionsEl = document.getElementById('totalTransactions');
         const todayNetProfitEl = document.getElementById('todayNetProfit');
         const monthDeliveriesEl = document.getElementById('monthDeliveries');
+
+        // Update Labels based on range
+        updateStatLabels(range);
 
         if (todaySalesEl) todaySalesEl.textContent = formatCurrency(sales);
         if (todayExpensesDashEl) todayExpensesDashEl.textContent = formatCurrency(expensesTotal);
@@ -288,6 +288,63 @@ function stopDashboardAutoRefresh() {
         clearInterval(dashboardRefreshInterval);
         dashboardRefreshInterval = null;
     }
+}
+
+// Update stats labels dynamic
+function updateStatLabels(range) {
+    const labels = {
+        today: {
+            sales: "Today's Sales",
+            expenses: "Today's Expenses",
+            collectibles: "Today's Collectibles",
+            collected: "Collections Today",
+            transactions: "Sales Transactions Today",
+            netProfit: "Net Profit (Today)",
+            deliveries: "Today's Deliveries"
+        },
+        week: {
+            sales: "This Week's Sales",
+            expenses: "This Week's Expenses",
+            collectibles: "This Week's Collectibles",
+            collected: "Collections This Week",
+            transactions: "Sales Transactions This Week",
+            netProfit: "Net Profit (This Week)",
+            deliveries: "This Week's Deliveries"
+        },
+        month: {
+            sales: "This Month's Sales",
+            expenses: "This Month's Expenses",
+            collectibles: "This Month's Collectibles",
+            collected: "Collections This Month",
+            transactions: "Sales Transactions This Month",
+            netProfit: "Net Profit (This Month)",
+            deliveries: "This Month's Deliveries"
+        },
+        custom: {
+            sales: "Period Sales",
+            expenses: "Period Expenses",
+            collectibles: "Period Collectibles",
+            collected: "Collections (Period)",
+            transactions: "Sales Transactions (Period)",
+            netProfit: "Net Profit (Period)",
+            deliveries: "Period Deliveries"
+        }
+    };
+
+    const text = labels[range] || labels.custom;
+
+    const setLabel = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+    };
+
+    setLabel('todaySalesLabel', text.sales);
+    setLabel('todayExpensesLabel', text.expenses);
+    setLabel('todayCollectiblesLabel', text.collectibles);
+    setLabel('todayCollectedLabel', text.collected);
+    setLabel('totalTransactionsLabel', text.transactions);
+    setLabel('todayNetProfitLabel', text.netProfit);
+    setLabel('monthDeliveriesLabel', text.deliveries);
 }
 
 // Export functions for external use

@@ -150,11 +150,34 @@ async function loadDashboardWithRange(range) {
         const deliveriesTotal = rangeDeliveries.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
 
         // Calculate collectibles (new debt created in range)
-        const collectiblesTotal = rangeCollectibles.reduce((sum, c) => {
-            const totalAmount = Number(c.totalAmount) || 0;
-            const paidAmount = Number(c.paidAmount) || 0;
-            const balance = totalAmount - paidAmount;
-            return sum + Math.max(0, balance);
+        // We sum up ITEMS added in the range for precision, or fall back to document creation date
+        const collectiblesTotal = storeCollectibles.reduce((sum, c) => {
+            let amountInPeriod = 0;
+            const cDate = new Date(c.createdAt || c.date);
+            const isDocCreatedInRange = cDate >= startDate && cDate <= endDate;
+
+            // Scenario 1: Document itself created in range
+            // All items/debt in it are new for this period
+            if (isDocCreatedInRange) {
+                const total = Number(c.totalAmount) || 0;
+                const paid = Number(c.paidAmount) || 0;
+                amountInPeriod = Math.max(0, total - paid);
+            }
+            // Scenario 2: Old document, but check for new items added in range
+            else if (c.items && c.items.length > 0 && c.items.some(i => i.dateAdded)) {
+                amountInPeriod = c.items.reduce((isum, i) => {
+                    if (i.dateAdded) {
+                        const iDate = new Date(i.dateAdded);
+                        if (iDate >= startDate && iDate <= endDate) {
+                            return isum + (Number(i.total) || 0);
+                        }
+                    }
+                    return isum;
+                }, 0);
+            }
+            // Scenario 3: Old document, no item dates -> Assumed no activity in range (or handled by updatedAt in future)
+
+            return sum + amountInPeriod;
         }, 0);
 
         // Calculate collected (payments received in range)
@@ -205,6 +228,32 @@ async function loadDashboardWithRange(range) {
         // Update charts if available
         if (typeof updateDashboardCharts === 'function') {
             updateDashboardCharts(rangeTransactions, products);
+        }
+
+        // Update Recent Transactions Table
+        const recentTransactionsBody = document.getElementById('recentTransactions');
+        if (recentTransactionsBody) {
+            const recentTxns = [...rangeTransactions]
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 10);
+
+            if (recentTxns.length === 0) {
+                recentTransactionsBody.innerHTML = '<tr><td colspan="6" class="table-empty">No transactions in this period</td></tr>';
+            } else {
+                recentTransactionsBody.innerHTML = recentTxns.map(t => {
+                    const cashierDisplay = t.cashierName || t.cashier;
+                    return `
+                        <tr onclick="viewTransactionFromDashboard('${t.id}')" style="cursor: pointer;">
+                            <td>${formatTransactionId(t.id)}</td>
+                            <td>${formatDateTime(t.date)}</td>
+                            <td>${escapeHtml(cashierDisplay)}</td>
+                            <td>${t.items.length} items</td>
+                            <td>${formatCurrency(t.total)}</td>
+                            <td><span class="badge badge-primary">${escapeHtml(t.paymentMethod)}</span></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
         }
 
         hideLoading();

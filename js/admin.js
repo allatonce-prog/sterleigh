@@ -386,168 +386,32 @@ async function loadTabContent(tab) {
 
 // Load dashboard
 // Load dashboard
+// Load dashboard
 async function loadDashboard() {
-    const products = await db.getAll('products');
-    const transactions = await db.getAll('transactions');
-    const expenses = await db.getAll('expenses');
-    const collectibles = await db.getAll('collectibles');
-    const users = await db.getAll('users');
-    const userMap = {};
-    users.forEach(u => {
-        userMap[u.username] = u.name || u.username;
-    });
+    // Rely on the robust implementation in time-range.js which handles:
+    // - Date filtering (defaults to 'today')
+    // - Store filtering (unlike old admin.js implementation)
+    // - Stats calculation
+    // - Charts update
+    // - Transactions table update
 
-    // Calculate stats
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const todayTransactions = transactions.filter(t => {
-        const transDate = new Date(t.date);
-        transDate.setHours(0, 0, 0, 0);
-        return transDate.getTime() === today.getTime();
-    });
-
-    const todayExpensesList = expenses.filter(e => {
-        const expenseDate = new Date(e.date);
-        expenseDate.setHours(0, 0, 0, 0);
-        return expenseDate.getTime() === today.getTime();
-    });
-
-    // Filter today's collectibles (unpaid only)
-    const todayCollectiblesList = collectibles.filter(c => {
-        // Collectibles use createdAt primarily, fallback to date
-        const dateStr = c.createdAt || c.date;
-        if (!dateStr) return false;
-
-        const colDate = new Date(dateStr);
-        colDate.setHours(0, 0, 0, 0);
-
-        // We include all that were *created* today and are not fully paid immediately
-        // (If it was created today and fully paid today instantly, it might be counted as just a sale? 
-        // But usually collectibles start as unpaid/partial. If paidAmount < totalAmount it is outstanding debt)
-        return colDate.getTime() === today.getTime();
-    });
-
-    const todaySales = todayTransactions.reduce((sum, t) => {
-        // Handle both standard sales and collectible payments
-        // Ensure values are numbers and default to 0 if invalid
-        const total = Number(t.total) || Number(t.amount) || 0;
-        return sum + total;
-    }, 0);
-
-    // Ensure expenses amount is treated as a number
-    const todayExpensesTotal = todayExpensesList.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-
-    // Calculate Today's Collectibles (New debt created today only)
-    // This ensures that if an existing user has old collectibles, they are NOT added here.
-    const now = new Date();
-    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-    let todayCollectiblesCount = 0;
-
-    const todayCollectiblesTotal = collectibles.reduce((sum, c) => {
-        const cDate = new Date(c.createdAt || c.date);
-        if (cDate >= startOfDay) {
-            todayCollectiblesCount++;
-            const totalAmount = Number(c.totalAmount) || 0;
-            const paidAmount = Number(c.paidAmount) || 0;
-            const balance = totalAmount - paidAmount;
-            return sum + Math.max(0, balance);
+    // Ensure we start with 'today' as requested
+    if (typeof loadDashboardWithRange === 'function') {
+        // We set the global variable if accessible, though time-range.js manages its own state
+        // Re-setting it here guarantees consistency
+        if (typeof currentTimeRange !== 'undefined') {
+            currentTimeRange = 'today';
         }
-        return sum;
-    }, 0);
 
-    // Net Profit = Sales - Expenses (Collectibles excluded as requested)
-    const todayNetProfit = todaySales - todayExpensesTotal;
-
-    const lowStockThreshold = getLowStockThreshold();
-    const lowStockItems = products.filter(p => p.stock <= lowStockThreshold).length;
-
-    // Update stats
-    const todaySalesEl = document.getElementById('todaySales');
-    const todayExpensesEl = document.getElementById('todayExpensesDash');
-    const todayNetProfitEl = document.getElementById('todayNetProfit');
-    const netProfitIcon = document.getElementById('netProfitIcon');
-
-    if (todaySalesEl) todaySalesEl.textContent = formatCurrency(todaySales);
-    if (todayExpensesEl) todayExpensesEl.textContent = formatCurrency(todayExpensesTotal);
-
-    // Update collectibles stat (Now displays TODAY'S NEW collectibles)
-    const todayCollectiblesEl = document.getElementById('todayCollectibles');
-    if (todayCollectiblesEl) {
-        todayCollectiblesEl.textContent = formatCurrency(todayCollectiblesTotal);
-    }
-
-    // Update daily collectibles transaction count
-    const todayCollectiblesCountEl = document.getElementById('todayCollectiblesCount');
-    if (todayCollectiblesCountEl) {
-        todayCollectiblesCountEl.textContent = todayCollectiblesCount;
-    }
-
-    // Calculate COLLECTED TODAY (payments received from customers today)
-    const todayCollectedPayments = todayTransactions.filter(t => t.type === 'collectible_payment');
-    const todayCollectedTotal = todayCollectedPayments.reduce((sum, t) => sum + (Number(t.total) || 0), 0);
-
-    const todayCollectedEl = document.getElementById('todayCollected');
-    if (todayCollectedEl) {
-        todayCollectedEl.textContent = formatCurrency(todayCollectedTotal);
-    }
-
-    if (todayNetProfitEl) {
-        todayNetProfitEl.textContent = formatCurrency(todayNetProfit);
-        if (todayNetProfit < 0) {
-            todayNetProfitEl.style.color = 'var(--danger)';
-            if (netProfitIcon) {
-                netProfitIcon.className = 'stat-icon danger';
-                netProfitIcon.innerHTML = '<i class="ph ph-trend-down"></i>';
-            }
-        } else {
-            todayNetProfitEl.style.color = 'var(--success-dark)';
-            if (netProfitIcon) {
-                netProfitIcon.className = 'stat-icon success';
-                netProfitIcon.innerHTML = '<i class="ph ph-trend-up"></i>';
-            }
+        // Update the display text to match
+        if (typeof updateRangeDisplay === 'function') {
+            updateRangeDisplay('today');
         }
-    }
 
-    // document.getElementById('totalProducts').textContent = products.length; // REMOVED FROM UI
-    // document.getElementById('lowStockItems').textContent = lowStockItems; // REMOVED FROM UI
-    const totalTransactionsEl = document.getElementById('totalTransactions');
-    if (totalTransactionsEl) {
-        // Filter for sales transactions only (exclude collectible_payment)
-        const salesTransactions = todayTransactions.filter(t => t.type !== 'collectible_payment');
-        totalTransactionsEl.textContent = salesTransactions.length;
-    }
-
-    // Load recent transactions
-    const recentTransactions = transactions
-        .sort((a, b) => new Date(b.date) - new Date(a.date))
-        .slice(0, 10);
-
-    const tbody = document.getElementById('recentTransactions');
-    if (recentTransactions.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No transactions yet</td></tr>';
+        await loadDashboardWithRange('today');
     } else {
-        tbody.innerHTML = recentTransactions.map(t => {
-            // Determine cashier display name
-            const cashierDisplay = t.cashierName || userMap[t.cashier] || t.cashier;
-
-            return `
-      <tr onclick="viewTransactionFromDashboard('${t.id}')" style="cursor: pointer;">
-        <td>${formatTransactionId(t.id)}</td>
-        <td>${formatDateTime(t.date)}</td>
-        <td>${escapeHtml(cashierDisplay)}</td>
-        <td>${t.items.length} items</td>
-        <td>${formatCurrency(t.total)}</td>
-        <td><span class="badge badge-primary">${escapeHtml(t.paymentMethod)}</span></td>
-      </tr>
-    `;
-        }).join('');
-    }
-
-    // Initialize Charts
-    if (typeof updateDashboardCharts === 'function') {
-        updateDashboardCharts(transactions.length ? transactions : [], products);
+        console.error('loadDashboardWithRange is not available');
+        showToast('Error loading dashboard modules', 'error');
     }
 
     // Start auto-refresh for real-time updates

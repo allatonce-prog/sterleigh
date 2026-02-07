@@ -118,20 +118,37 @@ function updateCollectibleStats(collectibles) {
     const totalPaid = collectibles.reduce((sum, c) => sum + (c.paidAmount || 0), 0);
     const totalOutstanding = totalAmount - totalPaid;
 
-    // Calculate today's collectibles
+    // Calculate today's collectibles (New Debt Issued Today)
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const todayEnd = new Date(todayStart);
     todayEnd.setDate(todayEnd.getDate() + 1);
 
-    const todayCollectibles = collectibles.filter(c => {
-        const createdDate = new Date(c.createdAt);
-        return createdDate >= todayStart && createdDate < todayEnd;
-    });
+    const todayOutstanding = collectibles.reduce((sum, c) => {
+        let amountInPeriod = 0;
+        const cDate = new Date(c.createdAt || c.date);
+        const isDocCreatedInRange = cDate >= todayStart && cDate < todayEnd;
 
-    const todayAmount = todayCollectibles.reduce((sum, c) => sum + c.totalAmount, 0);
-    const todayPaid = todayCollectibles.reduce((sum, c) => sum + (c.paidAmount || 0), 0);
-    const todayOutstanding = todayAmount - todayPaid;
+        // Scenario 1: Document itself created today
+        if (isDocCreatedInRange) {
+            const total = Number(c.totalAmount) || 0;
+            const paid = Number(c.paidAmount) || 0;
+            amountInPeriod = Math.max(0, total - paid);
+        }
+        // Scenario 2: Old document, but check for new items added today
+        else if (c.items && c.items.length > 0) {
+            amountInPeriod = c.items.reduce((isum, i) => {
+                if (i.dateAdded) {
+                    const iDate = new Date(i.dateAdded);
+                    if (iDate >= todayStart && iDate < todayEnd) {
+                        return isum + (Number(i.total) || 0);
+                    }
+                }
+                return isum;
+            }, 0);
+        }
+        return sum + amountInPeriod;
+    }, 0);
 
     const outstandingEl = document.getElementById('totalOutstandingAmount');
     const todayEl = document.getElementById('todayCollectiblesAmount');

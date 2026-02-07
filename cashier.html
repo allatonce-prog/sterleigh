@@ -1095,7 +1095,15 @@
 
                 try {
                     const user = auth.getCurrentUser();
-                    const newItemsTotal = collectibleSelectedItems.reduce((sum, item) => sum + item.total, 0);
+
+                    // Add date timestamps to new items for better tracking
+                    const currentTimestamp = new Date().toISOString();
+                    const itemsToSave = collectibleSelectedItems.map(item => ({
+                        ...item,
+                        dateAdded: currentTimestamp
+                    }));
+
+                    const newItemsTotal = itemsToSave.reduce((sum, item) => sum + item.total, 0);
 
                     // Check for existing pending collectible for this customer
                     const allCollectibles = await db.getAll('collectibles');
@@ -1110,9 +1118,15 @@
                         console.log('Merging with existing collectible:', existingCollectible.id);
 
                         // Update fields
-                        existingCollectible.items = [...existingCollectible.items, ...collectibleSelectedItems];
-                        existingCollectible.totalAmount += newItemsTotal;
-                        existingCollectible.updatedAt = new Date().toISOString();
+                        // Ensure items array exists
+                        const currentItems = Array.isArray(existingCollectible.items) ? existingCollectible.items : [];
+                        existingCollectible.items = [...currentItems, ...itemsToSave];
+
+                        // Ensure totalAmount is treated as a number
+                        const currentTotal = Number(existingCollectible.totalAmount) || 0;
+                        existingCollectible.totalAmount = currentTotal + newItemsTotal;
+
+                        existingCollectible.updatedAt = currentTimestamp;
 
                         // Append notes if any
                         if (notes) {
@@ -1147,7 +1161,7 @@
 
                         const collectible = {
                             customerName: customerName,
-                            items: collectibleSelectedItems,
+                            items: itemsToSave,
                             totalAmount: newItemsTotal,
                             paidAmount: 0,
                             status: 'pending',
@@ -1156,7 +1170,7 @@
                             cashierName: user.name || user.username,
                             storeId: user.storeId,
                             createdAt: createdDate.toISOString(),
-                            updatedAt: new Date().toISOString(),
+                            updatedAt: currentTimestamp,
                             isLegacy: isManualCollectibleMode // Flag for manual/historical entries
                         };
 

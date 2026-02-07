@@ -559,13 +559,32 @@ body {
     font-size: 1.5rem;
   }
 
+  /* Improve Modal Responsiveness */
+  .modal {
+    padding: 0.5rem;
+    /* Reduce outer padding */
+    align-items: center;
+    /* Center on screen */
+  }
+
   .modal-content {
-    margin: 0.25rem;
-    max-width: 98vw;
+    margin: 0;
+    max-width: 100% !important;
+    /* Ensure it uses full available width */
+    width: 100%;
+    border-radius: var(--radius-lg);
   }
 
   .modal-header h2 {
     font-size: 1.1rem;
+  }
+
+  .modal-body {
+    padding: var(--spacing-md);
+  }
+
+  .modal-footer {
+    padding: var(--spacing-md);
   }
 
   .form-group input,

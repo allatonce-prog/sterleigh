@@ -338,7 +338,8 @@ async function loadTabContent(tab) {
     switch (tab) {
         case 'dashboard':
             // Always refresh dashboard to get latest data including deliveries
-            await loadDashboardWithRange();
+            // Use current range or default to today to keep labels consistent
+            await loadDashboardWithRange((typeof currentTimeRange !== 'undefined') ? currentTimeRange : 'today');
             break;
         case 'products':
             await loadProducts();

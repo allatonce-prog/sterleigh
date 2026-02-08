@@ -48,10 +48,32 @@ document.addEventListener('DOMContentLoaded', async () => {
             await initStoreSwitcher();
         }
 
+        // Clear error tracking on successful load
+        sessionStorage.removeItem('errorReloadCount');
+        sessionStorage.removeItem('lastErrorTime');
+
         hideLoading();
     } catch (error) {
         hideLoading();
-        showToast('Error loading dashboard: ' + error.message, 'error');
+        console.error('Dashboard initialization error:', error);
+
+        // Provide specific error messages
+        let errorMessage = 'Error loading dashboard';
+        if (error.message) {
+            if (error.message.includes('IndexedDB')) {
+                errorMessage = 'Database error. Please clear your browser cache and try again.';
+            } else if (error.message.includes('Firebase') || error.message.includes('network')) {
+                errorMessage = 'Connection error. Please check your internet connection.';
+            } else if (error.message.includes('permission')) {
+                errorMessage = 'Permission denied. Please check your account access.';
+            } else {
+                errorMessage = 'Error: ' + error.message;
+            }
+        }
+
+        showToast(errorMessage, 'error');
+
+        // Don't throw - let the page stay loaded so user can manually refresh
     }
 
     // Setup navigation

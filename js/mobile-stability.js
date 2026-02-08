@@ -177,28 +177,59 @@ class MobileStabilityManager {
 
     // Handle critical errors
     handleCriticalError(error) {
+        const errorMessage = error.message || String(error);
+
         // Store error info
         sessionStorage.setItem('lastError', JSON.stringify({
-            message: error.message || String(error),
+            message: errorMessage,
             timestamp: Date.now()
         }));
 
-        // Show user-friendly error
+        // Check for database initialization errors (don't auto-reload for these)
+        const isDbError = errorMessage.includes('IndexedDB') ||
+            errorMessage.includes('Firebase') ||
+            errorMessage.includes('database') ||
+            errorMessage.includes('init');
+
+        // Check reload loop prevention
+        const lastErrorTime = sessionStorage.getItem('lastErrorTime');
+        const reloadCount = parseInt(sessionStorage.getItem('errorReloadCount') || '0');
+        const now = Date.now();
+
+        // If we've reloaded more than 3 times in the last 30 seconds, stop auto-reloading
+        if (reloadCount >= 3 && lastErrorTime && (now - parseInt(lastErrorTime) < 30000)) {
+            console.error('Too many errors detected. Stopping auto-reload to prevent loop.');
+            if (typeof showToast === 'function') {
+                showToast('Multiple errors detected. Please check your connection and refresh manually.', 'error');
+            }
+            sessionStorage.removeItem('errorReloadCount');
+            return;
+        }
+
+        // Show user-friendly error based on type
         if (typeof showToast === 'function') {
-            showToast('An error occurred. Refreshing...', 'error');
+            if (isDbError) {
+                showToast('Database initialization error. Please refresh the page.', 'error');
+            } else {
+                showToast('An error occurred. The page will refresh shortly.', 'error');
+            }
+        }
+
+        // Don't auto-reload for database errors - let user manually refresh
+        if (isDbError) {
+            console.error('Database error detected:', errorMessage);
+            return;
         }
 
         // Auto-recover by reloading (with delay to prevent infinite loops)
         setTimeout(() => {
-            const lastErrorTime = sessionStorage.getItem('lastErrorTime');
-            const now = Date.now();
-
             // Only reload if last error was more than 5 seconds ago
             if (!lastErrorTime || (now - parseInt(lastErrorTime) > 5000)) {
                 sessionStorage.setItem('lastErrorTime', now.toString());
+                sessionStorage.setItem('errorReloadCount', (reloadCount + 1).toString());
                 window.location.reload();
             }
-        }, 1000);
+        }, 1500);
     }
 
     // Track event listeners for cleanup

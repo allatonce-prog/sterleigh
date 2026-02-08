@@ -528,11 +528,13 @@ async function showStockInModal() {
     document.getElementById('stockInQuantity').value = '';
     document.getElementById('stockInReason').value = '';
     document.getElementById('stockInModal').classList.add('active');
+    document.body.classList.add('modal-open');
 }
 
 // Close stock in modal
 function closeStockInModal() {
     document.getElementById('stockInModal').classList.remove('active');
+    document.body.classList.remove('modal-open');
 }
 
 // Process stock in
@@ -569,11 +571,13 @@ async function showStockOutModal() {
     document.getElementById('stockOutQuantity').value = '';
     document.getElementById('stockOutReason').value = '';
     document.getElementById('stockOutModal').classList.add('active');
+    document.body.classList.add('modal-open');
 }
 
 // Close stock out modal
 function closeStockOutModal() {
     document.getElementById('stockOutModal').classList.remove('active');
+    document.body.classList.remove('modal-open');
 }
 
 // Process stock out
@@ -762,6 +766,7 @@ async function viewStockMovementDetails(id) {
         if (modalBody) {
             modalBody.innerHTML = detailsHtml;
             document.getElementById('transactionModal').classList.add('active');
+            document.body.classList.add('modal-open');
 
             // Update modal title temporarily
             const modalTitle = document.querySelector('#transactionModal h2');
@@ -855,6 +860,7 @@ async function showInventoryListModal(type) {
             const modalTitle = document.querySelector('#transactionModal h2');
             if (modalTitle) modalTitle.textContent = 'Inventory Alert';
             document.getElementById('transactionModal').classList.add('active');
+            document.body.classList.add('modal-open');
 
             // Focus search input on first load
             if (type) {

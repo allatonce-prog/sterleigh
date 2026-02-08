@@ -172,6 +172,7 @@ function showAddProductModal() {
     if (deleteBtn) deleteBtn.style.display = 'none';
 
     document.getElementById('productModal').classList.add('active');
+    document.body.classList.add('modal-open');
 
     // Populate category dropdown
     populateCategoryList();
@@ -218,6 +219,7 @@ async function editProduct(id) {
     populateCategoryList();
 
     document.getElementById('productModal').classList.add('active');
+    document.body.classList.add('modal-open');
 }
 
 // Delete current product from modal
@@ -403,6 +405,7 @@ async function deleteProduct(id) {
 // Close product modal
 function closeProductModal() {
     document.getElementById('productModal').classList.remove('active');
+    document.body.classList.remove('modal-open');
     editingProductId = null;
 }
 

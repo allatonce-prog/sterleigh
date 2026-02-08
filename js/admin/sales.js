@@ -234,6 +234,7 @@ async function viewTransaction(id) {
 
   document.getElementById('transactionDetails').innerHTML = detailsHtml;
   document.getElementById('transactionModal').classList.add('active');
+  document.body.classList.add('modal-open');
 }
 
 // Initiate void transaction
@@ -312,6 +313,7 @@ async function processVoidTransaction(id, reason) {
 // Close transaction modal
 function closeTransactionModal() {
   document.getElementById('transactionModal').classList.remove('active');
+  document.body.classList.remove('modal-open');
 }
 
 // Export sales to CSV

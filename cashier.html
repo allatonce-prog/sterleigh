@@ -32,16 +32,12 @@
         <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleCashierSidebar()">
             <i class="ph ph-list"></i>
         </button>
-        <div style="flex: 1;">
-            <div style="display: flex; align-items: center; gap: 0.65rem;">
-                <h1 id="cashierHeaderTitle"
-                    style="margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em;">🛒 POS System</h1>
-                <span style="color: rgba(255,255,255,0.3); font-size: 1rem;">•</span>
-                <span id="currentPageTitle" style="font-size: 1rem; color: rgba(255,255,255,0.9); font-weight: 600;">New
-                    Sale</span>
-            </div>
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; margin-left: 1rem;">
+            <h1 id="currentPageTitle"
+                style="margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; color: white;">New Sale
+            </h1>
             <p id="cashierStoreName"
-                style="font-size: 0.85rem; color: rgba(255,255,255,0.7); margin: 0.15rem 0 0 0; font-weight: 500;">📍
+                style="font-size: 0.8rem; color: rgba(255,255,255,0.7); margin: 0.25rem 0 0 0; font-weight: 500;">📍
                 Store Name</p>
         </div>
         <div class="cashier-user">

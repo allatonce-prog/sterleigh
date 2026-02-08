@@ -2376,9 +2376,10 @@ textarea.form-control {
 /* Collectibles Grid */
 .collectibles-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1rem;
-    padding: 1rem 0;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.25rem;
+    padding: 1rem;
+    max-width: 100%;
 }
 
 .collectible-card {

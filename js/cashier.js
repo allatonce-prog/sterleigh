@@ -202,10 +202,12 @@ window.showHeldOrders = function () {
     }
 
     modal.classList.add('active');
+    document.body.classList.add('modal-open');
 }
 
 window.closeHeldOrdersModal = function () {
     document.getElementById('heldOrdersModal').classList.remove('active');
+    document.body.classList.remove('modal-open');
 }
 
 window.restoreHeldOrder = function (id) {
@@ -685,6 +687,7 @@ function checkout() {
     // Show checkout modal
     const modal = document.getElementById('checkoutModal');
     modal.classList.add('active');
+    document.body.classList.add('modal-open');
 
     // Set total
     const total = parseFloat(document.getElementById('total').textContent.replace(/[₱,]/g, ''));
@@ -703,6 +706,7 @@ function checkout() {
 function closeCheckoutModal() {
     const modal = document.getElementById('checkoutModal');
     modal.classList.remove('active');
+    document.body.classList.remove('modal-open');
 }
 
 // Toggle cash payment fields
@@ -1332,11 +1336,13 @@ window.viewTransactionDetails = function (transactionId) {
 
     // Show modal
     modal.classList.add('active');
+    document.body.classList.add('modal-open');
 }
 
 window.closeTransactionModal = function () {
     const modal = document.getElementById('transactionDetailsModal');
     modal.classList.remove('active');
+    document.body.classList.remove('modal-open');
 }
 
 // Add event listener for outside click to close
@@ -1561,11 +1567,15 @@ function showPriceSelector(itemId) {
     });
 
     modal.classList.add('active');
+    document.body.classList.add('modal-open');
 }
 
 function closePriceSelector() {
     const modal = document.getElementById('priceSelectorModal');
-    if (modal) modal.classList.remove('active');
+    if (modal) {
+        modal.classList.remove('active');
+        document.body.classList.remove('modal-open');
+    }
 }
 
 function selectItemPrice(itemId, price) {

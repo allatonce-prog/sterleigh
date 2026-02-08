@@ -281,6 +281,7 @@ window.viewCollectibleDetails = async function (id, event) {
         const modal = document.createElement('div');
         modal.className = 'modal active';
         modal.style.zIndex = '10000';
+        document.body.classList.add('modal-open');
 
         const balance = collectible.totalAmount - (collectible.paidAmount || 0);
         const statusClass = collectible.status === 'paid' ? 'badge-success' : (collectible.paidAmount > 0 ? 'badge-warning' : 'badge-danger');
@@ -290,7 +291,7 @@ window.viewCollectibleDetails = async function (id, event) {
             <div class="modal-content" style="max-width: 500px;">
                 <div class="modal-header">
                     <h2>Collectible Details</h2>
-                    <button class="modal-close" onclick="this.closest('.modal').remove()">×</button>
+                    <button class="modal-close" onclick="this.closest('.modal').remove(); document.body.classList.remove('modal-open')">×</button>
                 </div>
                 <div class="modal-body">
                     <div style="text-align: center; margin-bottom: 1.5rem;">
@@ -337,7 +338,7 @@ window.viewCollectibleDetails = async function (id, event) {
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-secondary" onclick="this.closest('.modal').remove()">Close</button>
+                    <button class="btn btn-secondary" onclick="this.closest('.modal').remove(); document.body.classList.remove('modal-open')">Close</button>
                 </div>
             </div>
         `;
@@ -361,7 +362,10 @@ window.deleteCollectible = async function (id) {
 
         // Remove the modal
         const modal = document.querySelector('.modal.active');
-        if (modal) modal.remove();
+        if (modal) {
+            modal.remove();
+            document.body.classList.remove('modal-open');
+        }
 
         // Reload list for cashier view
         if (typeof loadCollectibles === 'function') {

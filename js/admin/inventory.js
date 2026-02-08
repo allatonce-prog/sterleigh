@@ -1,6 +1,11 @@
 // Inventory Management
 const inventoryPaginator = new PaginationManager(5);
 const movementsPaginator = new PaginationManager(5);
+const alertPaginator = new PaginationManager(5);
+
+let currentAlertQuery = '';
+let currentAlertType = '';
+
 
 // Load inventory
 async function loadInventory() {
@@ -34,16 +39,25 @@ async function updateInventoryStats() {
     const products = await db.getAll('products');
 
     const totalProducts = products.length;
-    const lowStockThreshold = getLowStockThreshold();
-    const lowStockItems = products.filter(p => p.stock <= lowStockThreshold).length;
-    const totalStockValue = products.reduce((sum, p) => sum + (p.stock * p.price), 0);
+    const lowStockThreshold = Number(getLowStockThreshold());
+
+    // Use Number() for safe comparison in case stock is stored as string
+    const lowStockItems = products.filter(p => {
+        const stock = Number(p.stock);
+        return stock <= lowStockThreshold && stock > 0;
+    }).length;
+
+    const outOfStockItems = products.filter(p => Number(p.stock) === 0).length;
+    const totalStockValue = products.reduce((sum, p) => sum + (Number(p.stock) * Number(p.price)), 0);
 
     const totalProductsEl = document.getElementById('totalProductsInventory');
     const lowStockCountEl = document.getElementById('lowStockCount');
+    const outOfStockCountEl = document.getElementById('outOfStockCount');
     const totalStockValueEl = document.getElementById('totalStockValue');
 
     if (totalProductsEl) totalProductsEl.textContent = totalProducts;
     if (lowStockCountEl) lowStockCountEl.textContent = lowStockItems;
+    if (outOfStockCountEl) outOfStockCountEl.textContent = outOfStockItems;
     if (totalStockValueEl) totalStockValueEl.textContent = formatCurrency(totalStockValue);
 }
 
@@ -761,3 +775,146 @@ async function viewStockMovementDetails(id) {
         showToast('Error loading details: ' + error.message, 'error');
     }
 }
+
+// Show modal with list of products (low stock or out of stock)
+async function showInventoryListModal(type) {
+    if (type) {
+        currentAlertType = type;
+        currentAlertQuery = '';
+        alertPaginator.setPage(1);
+    }
+
+    showLoading('Loading list...');
+    try {
+        const products = await db.getAll('products');
+        const threshold = Number(getLowStockThreshold());
+
+        let filtered;
+        let title;
+        let iconClass;
+
+        if (currentAlertType === 'low') {
+            filtered = products.filter(p => {
+                const stock = Number(p.stock);
+                return stock <= threshold && stock > 0;
+            });
+            title = 'Low Stock Items';
+            iconClass = 'ph-warning';
+        } else {
+            filtered = products.filter(p => Number(p.stock) === 0);
+            title = 'Out of Stock Items';
+            iconClass = 'ph-warning-octagon';
+        }
+
+        // Apply Search
+        if (currentAlertQuery) {
+            filtered = filtered.filter(p =>
+                p.name.toLowerCase().includes(currentAlertQuery) ||
+                p.sku.toLowerCase().includes(currentAlertQuery)
+            );
+        }
+
+        const detailsHtml = `
+            <div class="transaction-header" style="flex-direction: column; align-items: stretch; gap: 1rem;">
+                <div class="transaction-title" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="ph ${iconClass}" style="color: ${currentAlertType === 'low' ? 'var(--warning)' : 'var(--danger)'}; font-size: 1.5rem;"></i>
+                        <h3 style="margin: 0;">${title}</h3>
+                    </div>
+                    <span style="color: var(--gray-500); font-size: 0.85rem;">${filtered.length} products</span>
+                </div>
+                
+                <div class="search-container">
+                    <input type="text" id="alertSearchInput" class="form-control" 
+                        placeholder="Search by name or SKU..." 
+                        value="${currentAlertQuery}"
+                        oninput="debounceAlertSearch(this.value)">
+                </div>
+            </div>
+
+            <div class="table-responsive" style="margin-top: 1rem; min-height: 300px;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Stock</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alertProductsTable">
+                        ${renderAlertTableRows(filtered)}
+                    </tbody>
+                </table>
+            </div>
+            <div id="alertPaginationContainer" style="margin-top: 1rem;"></div>
+        `;
+
+        const modalBody = document.getElementById('transactionDetails');
+        if (modalBody) {
+            modalBody.innerHTML = detailsHtml;
+            const modalTitle = document.querySelector('#transactionModal h2');
+            if (modalTitle) modalTitle.textContent = 'Inventory Alert';
+            document.getElementById('transactionModal').classList.add('active');
+
+            // Focus search input on first load
+            if (type) {
+                setTimeout(() => document.getElementById('alertSearchInput')?.focus(), 100);
+            }
+        }
+
+        // Handle Pagination Controls
+        const paginated = alertPaginator.paginate(filtered);
+        alertPaginator.renderControls('alertPaginationContainer', paginated.totalPages, (page) => {
+            alertPaginator.setPage(page);
+            showInventoryListModal(); // Re-render with new page
+        });
+
+        hideLoading();
+    } catch (error) {
+        hideLoading();
+        console.error('Error showing inventory list:', error);
+        showToast('Error loading inventory list', 'error');
+    }
+}
+
+// Helper to render rows for pagination
+function renderAlertTableRows(products) {
+    if (products.length === 0) {
+        return '<tr><td colspan="3" class="table-empty">No products found</td></tr>';
+    }
+
+    const paginated = alertPaginator.paginate(products);
+    return paginated.data.map(p => `
+        <tr>
+            <td>
+                <div style="font-weight: 600;">${escapeHtml(p.name)}</div>
+                <div style="font-size: 0.75rem; color: var(--gray-500); font-family: monospace;">SKU: ${escapeHtml(p.sku)}</div>
+            </td>
+            <td style="font-weight: bold; color: ${Number(p.stock) === 0 ? 'var(--danger)' : 'var(--warning)'}">
+                ${p.stock}
+            </td>
+            <td>
+                <div class="inventory-actions">
+                    <button class="btn btn-success btn-sm" onclick="quickStockIn('${p.id}'); showInventoryListModal();" title="Stock In">
+                        <i class="ph ph-plus"></i>
+                    </button>
+                    <button class="btn btn-warning btn-sm" onclick="quickStockOut('${p.id}'); showInventoryListModal();" title="Stock Out">
+                        <i class="ph ph-minus"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+// Debounced search for alert modal
+let alertSearchTimeout;
+function debounceAlertSearch(query) {
+    clearTimeout(alertSearchTimeout);
+    alertSearchTimeout = setTimeout(() => {
+        currentAlertQuery = query.toLowerCase().trim();
+        alertPaginator.setPage(1);
+        showInventoryListModal();
+    }, 300);
+}
+

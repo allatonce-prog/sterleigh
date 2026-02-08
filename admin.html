@@ -388,6 +388,20 @@
                                     <div class="stat-value" id="totalProductsInventory">0</div>
                                 </div>
                             </div>
+                            <div class="stat-card" onclick="showInventoryListModal('low')" style="cursor: pointer;">
+                                <div class="stat-icon warning"><i class="ph ph-warning"></i></div>
+                                <div class="stat-info">
+                                    <h3>Low Stock</h3>
+                                    <div class="stat-value" id="lowStockCount">0</div>
+                                </div>
+                            </div>
+                            <div class="stat-card" onclick="showInventoryListModal('out')" style="cursor: pointer;">
+                                <div class="stat-icon danger"><i class="ph ph-warning-octagon"></i></div>
+                                <div class="stat-info">
+                                    <h3>Out of Stock</h3>
+                                    <div class="stat-value" id="outOfStockCount">0</div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -1268,4 +1282,5 @@
     <script src="js/tawk-to.js"></script>
     <script src="js/pull-to-refresh.js?v=3.8"></script>
 </body>
+
 </html>

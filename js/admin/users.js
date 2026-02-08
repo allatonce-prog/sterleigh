@@ -126,6 +126,7 @@ function showAddUserModal() {
     document.getElementById('userUsername').disabled = false;
     document.getElementById('userPassword').required = true;
     document.getElementById('userModal').classList.add('active');
+    document.body.classList.add('modal-open');
 }
 
 // Edit User
@@ -150,6 +151,7 @@ async function editUser(id) {
     document.getElementById('passwordHint').style.display = 'inline';
 
     document.getElementById('userModal').classList.add('active');
+    document.body.classList.add('modal-open');
 }
 
 // Save User
@@ -270,6 +272,7 @@ async function deleteUser(id) {
 // Close User Modal
 function closeUserModal() {
     document.getElementById('userModal').classList.remove('active');
+    document.body.classList.remove('modal-open');
 }
 
 // Global scope exposure

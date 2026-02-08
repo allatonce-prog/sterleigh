@@ -21,26 +21,34 @@
 </head>
 
 <body>
+    <!-- Decorative Background Elements -->
+    <div class="bg-decorative">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
     <!-- Header -->
     <header class="cashier-header">
         <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleCashierSidebar()">
             <i class="ph ph-list"></i>
         </button>
         <div style="flex: 1;">
-            <div style="display: flex; align-items: center; gap: 0.5rem;">
-                <h1 id="cashierHeaderTitle" style="margin: 0; font-size: 1.25rem;">🛒 POS System</h1>
-                <span style="color: rgba(255,255,255,0.5); font-size: 1rem;">•</span>
-                <span id="currentPageTitle" style="font-size: 1rem; color: rgba(255,255,255,0.9); font-weight: 500;">New
+            <div style="display: flex; align-items: center; gap: 0.65rem;">
+                <h1 id="cashierHeaderTitle"
+                    style="margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em;">🛒 POS System</h1>
+                <span style="color: rgba(255,255,255,0.3); font-size: 1rem;">•</span>
+                <span id="currentPageTitle" style="font-size: 1rem; color: rgba(255,255,255,0.9); font-weight: 600;">New
                     Sale</span>
             </div>
-            <p id="cashierStoreName" style="font-size: 0.85rem; color: var(--gray-300); margin: 0.25rem 0 0 0;">📍 Store
-                Name</p>
+            <p id="cashierStoreName"
+                style="font-size: 0.85rem; color: rgba(255,255,255,0.7); margin: 0.15rem 0 0 0; font-weight: 500;">📍
+                Store Name</p>
         </div>
         <div class="cashier-user">
             <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle Dark Mode">
                 <i class="ph ph-moon" id="themeIcon"></i>
             </button>
-            <span id="cashierName">Cashier</span>
+            <span id="cashierName" style="font-weight: 600; font-size: 0.95rem;">Cashier</span>
         </div>
     </header>
 

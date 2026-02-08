@@ -614,6 +614,8 @@
             window.addToExistingCollectible = async function (customerName) {
                 const modal = document.getElementById('addCollectibleModal');
                 modal.style.display = 'flex';
+                modal.classList.add('active');
+                document.body.classList.add('modal-open');
 
                 // Pre-fill and lock customer name
                 const nameInput = document.getElementById('collectibleCustomer');
@@ -642,6 +644,8 @@
             window.showAddCollectibleModal = async function (manualOnly = false) {
                 const modal = document.getElementById('addCollectibleModal');
                 modal.style.display = 'flex';
+                modal.classList.add('active');
+                document.body.classList.add('modal-open');
 
                 // Set manual mode flag
                 isManualCollectibleMode = manualOnly;
@@ -682,6 +686,8 @@
             window.closeAddCollectibleModal = function () {
                 const modal = document.getElementById('addCollectibleModal');
                 modal.style.display = 'none';
+                modal.classList.remove('active');
+                document.body.classList.remove('modal-open');
             };
 
             async function loadCollectibleProducts() {

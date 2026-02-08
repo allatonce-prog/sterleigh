@@ -52,12 +52,18 @@ window.showCollectPaymentModal = function (collectibleId) {
         document.getElementById('paymentAmount').value = balance.toFixed(2);
         document.getElementById('paymentNotes').value = '';
 
+        // Show modal with both display and active class
         modal.style.display = 'flex';
+        modal.classList.add('active');
+        document.body.classList.add('modal-open');
     });
 };
 
 window.closeCollectPaymentModal = function () {
-    document.getElementById('collectPaymentModal').style.display = 'none';
+    const modal = document.getElementById('collectPaymentModal');
+    modal.style.display = 'none';
+    modal.classList.remove('active');
+    document.body.classList.remove('modal-open');
     currentCollectibleForPayment = null;
 };
 

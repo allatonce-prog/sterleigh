@@ -1778,6 +1778,33 @@ textarea.form-control {
             box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.4);
         }
     }
+
+    /* Business Mode Toggles */
+    /* Hide Pharmacy fields by default */
+    label[for="productGenericName"],
+    #productGenericName,
+    label[for="productExpiry"],
+    #productExpiry,
+    label[for="productBatch"],
+    #productBatch {
+        display: none;
+    }
+
+    label[for="productGenericName"]+input,
+    label[for="productExpiry"]+input,
+    label[for="productBatch"]+input {
+        display: none;
+    }
+
+    /* Show if body has .mode-pharmacy */
+    body.mode-pharmacy label[for="productGenericName"],
+    body.mode-pharmacy #productGenericName,
+    body.mode-pharmacy label[for="productExpiry"],
+    body.mode-pharmacy #productExpiry,
+    body.mode-pharmacy label[for="productBatch"],
+    body.mode-pharmacy #productBatch {
+        display: block;
+    }
 }
 
 /* Charts Section */

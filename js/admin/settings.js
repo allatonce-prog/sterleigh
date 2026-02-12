@@ -5,6 +5,7 @@ const DEFAULT_SETTINGS = {
     systemName: 'POS System',
     systemDescription: 'Point of Sale & Inventory Management',
     systemIcon: '🛒',
+    businessType: 'retail',
     adminEmail: '',
     lowStockThreshold: 10
 };
@@ -16,12 +17,28 @@ async function loadSettings() {
     // Populate form with current settings
     document.getElementById('systemName').value = settings.systemName;
     document.getElementById('systemDescription').value = settings.systemDescription;
+    document.getElementById('systemName').value = settings.systemName;
+    document.getElementById('systemDescription').value = settings.systemDescription;
     document.getElementById('systemIcon').value = settings.systemIcon;
+    const busTypeEl = document.getElementById('businessType');
+    if (busTypeEl) busTypeEl.value = settings.businessType || 'retail';
     document.getElementById('adminEmail').value = settings.adminEmail || '';
     document.getElementById('lowStockThreshold').value = settings.lowStockThreshold;
 
     // Setup form submission
     const form = document.getElementById('settingsForm');
+
+    // Auto-update UI when business type changes
+    const busTypeInput = document.getElementById('businessType');
+    if (busTypeInput) {
+        busTypeInput.addEventListener('change', (e) => {
+            document.body.className = document.body.className.replace(/mode-\w+/g, '').trim();
+            if (e.target.value === 'pharmacy') {
+                document.body.classList.add('mode-pharmacy');
+            }
+        });
+    }
+
     form.onsubmit = async (e) => {
         e.preventDefault();
         await saveSettings();
@@ -123,6 +140,7 @@ async function saveSettings() {
             systemName: document.getElementById('systemName').value.trim() || DEFAULT_SETTINGS.systemName,
             systemDescription: document.getElementById('systemDescription').value.trim() || DEFAULT_SETTINGS.systemDescription,
             systemIcon: document.getElementById('systemIcon').value.trim() || DEFAULT_SETTINGS.systemIcon,
+            businessType: document.getElementById('businessType')?.value || DEFAULT_SETTINGS.businessType,
             adminEmail: document.getElementById('adminEmail').value.trim(),
             lowStockThreshold: isNaN(lowStockThreshold) || lowStockThreshold < 0 ? DEFAULT_SETTINGS.lowStockThreshold : lowStockThreshold
         };
@@ -192,6 +210,12 @@ async function saveSettings() {
 
         // Update the sidebar logo if needed
         updateSidebarLogo(settings);
+
+        // Apply business mode immediately
+        document.body.classList.remove('mode-pharmacy');
+        if (settings.businessType === 'pharmacy') {
+            document.body.classList.add('mode-pharmacy');
+        }
 
         // Update the store name display immediately
         if (typeof updateCurrentStoreName === 'function') {

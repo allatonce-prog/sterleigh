@@ -846,6 +846,15 @@
                                         <small class="form-text">Short description shown on login page</small>
                                     </div>
                                     <div class="form-group">
+                                        <label for="businessType">Business Type</label>
+                                        <select id="businessType" class="form-control">
+                                            <option value="retail">Retail Store (Default)</option>
+                                            <option value="pharmacy">Pharmacy</option>
+                                        </select>
+                                        <small class="form-text">Select your business type to enable specific features
+                                            (e.g., Pharmacy mode enables expiry dates & generic names).</small>
+                                    </div>
+                                    <div class="form-group">
                                         <label for="adminEmail">Admin Email for Reports</label>
                                         <input type="email" id="adminEmail" class="form-control"
                                             placeholder="admin@example.com">

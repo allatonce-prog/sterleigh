@@ -990,6 +990,13 @@
                     </div>
                     <div class="form-row">
                         <div class="form-group">
+                            <label for="productGenericName">Generic Name</label>
+                            <input type="text" id="productGenericName" class="form-control"
+                                placeholder="e.g. Paracetamol">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
                             <label for="productCategory">Category *</label>
                             <input type="text" id="productCategory" class="form-control" list="categoryList" required
                                 autocomplete="off">
@@ -1000,6 +1007,17 @@
                         <div class="form-group">
                             <label for="productPrice">Price * (Default)</label>
                             <input type="number" id="productPrice" class="form-control" step="0.01" min="0" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productExpiry">Expiry Date</label>
+                            <input type="date" id="productExpiry" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="productBatch">Batch Number</label>
+                            <input type="text" id="productBatch" class="form-control" placeholder="e.g. BN-12345">
                         </div>
                     </div>
 

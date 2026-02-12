@@ -60,6 +60,7 @@ async function loadProducts() {
         products = products.filter(product =>
             product.name.toLowerCase().includes(searchTerm) ||
             product.sku.toLowerCase().includes(searchTerm) ||
+            (product.genericName && product.genericName.toLowerCase().includes(searchTerm)) ||
             (product.category && product.category.toLowerCase().includes(searchTerm))
         );
     }
@@ -201,10 +202,13 @@ async function editProduct(id) {
     document.getElementById('productId').value = product.id;
     document.getElementById('productSku').value = product.sku;
     document.getElementById('productName').value = product.name;
+    document.getElementById('productGenericName').value = product.genericName || '';
     document.getElementById('productCategory').value = product.category || '';
     document.getElementById('productPrice').value = product.price;
     document.getElementById('productCost').value = product.cost;
     document.getElementById('productStock').value = product.stock;
+    document.getElementById('productExpiry').value = product.expiryDate || '';
+    document.getElementById('productBatch').value = product.batchNumber || '';
     document.getElementById('productDescription').value = product.description || '';
 
     // Load alternative prices
@@ -260,10 +264,13 @@ async function deleteCurrentProduct() {
 async function saveProduct() {
     const sku = document.getElementById('productSku').value.trim();
     const name = document.getElementById('productName').value.trim();
+    const genericName = document.getElementById('productGenericName').value.trim();
     const category = document.getElementById('productCategory').value.trim();
     const price = parseFloat(document.getElementById('productPrice').value);
     const cost = parseFloat(document.getElementById('productCost').value);
     const stock = parseInt(document.getElementById('productStock').value);
+    const expiryDate = document.getElementById('productExpiry').value;
+    const batchNumber = document.getElementById('productBatch').value.trim();
     const description = document.getElementById('productDescription').value.trim();
 
     // Validation
@@ -287,10 +294,13 @@ async function saveProduct() {
 
             product.sku = sku;
             product.name = name;
+            product.genericName = genericName;
             product.category = category;
             product.price = price;
             product.cost = cost;
             product.stock = stock;
+            product.expiryDate = expiryDate;
+            product.batchNumber = batchNumber;
             product.description = description;
             product.alternativePrices = currentAlternativePrices;
 
@@ -332,10 +342,13 @@ async function saveProduct() {
             const productId = await db.add('products', {
                 sku,
                 name,
+                genericName,
                 category,
                 price,
                 cost,
                 stock,
+                expiryDate,
+                batchNumber,
                 description,
                 alternativePrices: currentAlternativePrices,
                 image: null,

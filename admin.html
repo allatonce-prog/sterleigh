@@ -885,6 +885,38 @@
                                         Reset
                                         to Default</button>
                                 </div>
+
+                                <!-- Data Correction -->
+                                <div class="settings-section">
+                                    <h4>Data Correction</h4>
+                                    <div class="form-group">
+                                        <label>Today's Collectibles Amount</label>
+                                        <div
+                                            style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                            <div
+                                                style="background: var(--light); padding: 5px 10px; border-radius: 4px; border: 1px solid var(--gray-200);">
+                                                <span style="color: var(--gray-600); font-size: 0.9rem;">Current:</span>
+                                                <span id="currentTodayCollectibles"
+                                                    style="font-weight: bold; color: var(--primary);">Loading...</span>
+                                            </div>
+                                            <button type="button" class="btn btn-sm btn-secondary"
+                                                onclick="refreshCorrectionData()">
+                                                <i class="ph ph-arrow-clockwise"></i>
+                                            </button>
+                                        </div>
+                                        <div style="display: flex; gap: 10px;">
+                                            <input type="number" id="targetCollectiblesAmount" class="form-control"
+                                                placeholder="Enter correct amount" step="0.01">
+                                            <button type="button" class="btn btn-primary"
+                                                onclick="applyCollectiblesCorrection()">Update Amount</button>
+                                        </div>
+                                        <small class="form-text">
+                                            This will create a "System Adjustment" record to force the total for
+                                            strictly <b>today</b> to match your input.
+                                        </small>
+                                    </div>
+                                </div>
+
                                 <!-- App Maintenance -->
                                 <div class="settings-section">
                                     <h4>App Maintenance</h4>

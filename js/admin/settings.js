@@ -26,6 +26,9 @@ async function loadSettings() {
         e.preventDefault();
         await saveSettings();
     };
+
+    // Load correction data
+    refreshCorrectionData();
 }
 
 // Get current settings from Firebase (with localStorage fallback)
@@ -331,4 +334,148 @@ if (typeof window !== 'undefined') {
     window.getSettingsSync = getSettingsSync;
     window.getLowStockThreshold = getLowStockThreshold;
     window.applyLoginSettings = applyLoginSettings;
+    window.refreshCorrectionData = refreshCorrectionData;
+    window.applyCollectiblesCorrection = applyCollectiblesCorrection;
+}
+
+// --- Data Correction Logic ---
+
+async function getTodaysCollectiblesTotal() {
+    try {
+        const user = auth.getCurrentUser();
+        if (!user || !user.storeId) return 0;
+
+        const allCollectibles = await db.getAll('collectibles');
+        const storeCollectibles = allCollectibles.filter(c => c.storeId === user.storeId);
+
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const todayEnd = new Date(todayStart);
+        todayEnd.setDate(todayEnd.getDate() + 1);
+
+        const total = storeCollectibles.reduce((sum, c) => {
+            let amountInPeriod = 0;
+            const cDate = new Date(c.createdAt || c.date);
+
+            // Validate date
+            if (isNaN(cDate.getTime())) return sum;
+
+            const isDocCreatedInRange = cDate >= todayStart && cDate < todayEnd;
+
+            // 1. Created today
+            if (isDocCreatedInRange) {
+                const amount = Number(c.totalAmount) || 0;
+                const paid = Number(c.paidAmount) || 0;
+                amountInPeriod = amount - paid;
+            }
+            // 2. Old doc, new items today
+            else if (c.items && c.items.length > 0) {
+                amountInPeriod = c.items.reduce((isum, i) => {
+                    if (i.dateAdded) {
+                        const iDate = new Date(i.dateAdded);
+                        if (!isNaN(iDate.getTime()) && iDate >= todayStart && iDate < todayEnd) {
+                            return isum + (Number(i.total) || 0);
+                        }
+                    }
+                    return isum;
+                }, 0);
+            }
+            return sum + amountInPeriod;
+        }, 0);
+
+        return total;
+
+    } catch (e) {
+        console.error("Error calculating today's collectibles:", e);
+        return 0;
+    }
+}
+
+async function refreshCorrectionData() {
+    const display = document.getElementById('currentTodayCollectibles');
+    const input = document.getElementById('targetCollectiblesAmount');
+    if (!display) return;
+
+    display.textContent = 'Loading...';
+
+    const total = await getTodaysCollectiblesTotal();
+
+    display.textContent = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(total);
+    if (input && !input.value) {
+        input.value = total;
+    }
+}
+
+async function applyCollectiblesCorrection() {
+    const input = document.getElementById('targetCollectiblesAmount');
+    if (!input) return;
+
+    const targetAmount = parseFloat(input.value);
+    if (isNaN(targetAmount) || targetAmount < 0) {
+        showToast('Please enter a valid positive amount', 'error');
+        return;
+    }
+
+    if (!confirm(`Are you sure you want to FORCE the "Today's Collectibles" amount to be ${new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(targetAmount)}? \n\nThis will create a system adjustment record.`)) {
+        return;
+    }
+
+    showLoading('Applying correction...');
+
+    try {
+        const currentTotal = await getTodaysCollectiblesTotal();
+        const difference = targetAmount - currentTotal;
+
+        if (Math.abs(difference) < 0.01) {
+            hideLoading();
+            showToast('Amount is already correct.', 'info');
+            return;
+        }
+
+        const user = auth.getCurrentUser();
+        const storeId = user.storeId;
+
+        // Create adjustment record
+        // Note: For the dashboard to pick this up as "Today's Collectible", it must have items added today.
+        // We will create a fresh collectible record for "System Correction".
+
+        const correctionRecord = {
+            id: 'CORRECTION_' + Date.now(),
+            storeId: storeId,
+            customerName: "System Correction (Admin)",
+            status: 'pending', // Pending because it adds to the outstanding debt usually, or resolves it.
+            // Wait, if difference is negative (we want to reduce total), 'totalAmount' being negative works in sum?
+            // Yes, calculate logic sums totalAmount. 
+            totalAmount: difference,
+            paidAmount: 0,
+            date: new Date().toISOString().split('T')[0],
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            items: [
+                {
+                    id: Date.now().toString(),
+                    name: "Manual Admin Correction",
+                    price: difference,
+                    quantity: 1,
+                    total: difference,
+                    dateAdded: new Date().toISOString()
+                }
+            ],
+            notes: `Manual correction by admin to fix Today's Collectibles amount. Adjusted by ${difference}.`
+        };
+
+        await db.add('collectibles', correctionRecord);
+
+        hideLoading();
+        showToast('Correction applied successfully', 'success');
+        refreshCorrectionData();
+
+        // Refresh dashboard if possible
+        if (typeof loadDashboard === 'function') setTimeout(loadDashboard, 500);
+
+    } catch (error) {
+        hideLoading();
+        console.error('Correction failed:', error);
+        showToast('Correction failed: ' + error.message, 'error');
+    }
 }

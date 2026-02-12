@@ -154,28 +154,32 @@ async function loadDashboardWithRange(range) {
         const collectiblesTotal = storeCollectibles.reduce((sum, c) => {
             let amountInPeriod = 0;
             const cDate = new Date(c.createdAt || c.date);
-            const isDocCreatedInRange = cDate >= startDate && cDate <= endDate;
+
+            // Validate date
+            if (isNaN(cDate.getTime())) {
+                return sum;
+            }
+
+            const isDocCreatedInRange = cDate >= startDate && cDate < endDate;
 
             // Scenario 1: Document itself created in range
-            // All items/debt in it are new for this period
             if (isDocCreatedInRange) {
                 const total = Number(c.totalAmount) || 0;
                 const paid = Number(c.paidAmount) || 0;
-                amountInPeriod = Math.max(0, total - paid);
+                amountInPeriod = total - paid;
             }
             // Scenario 2: Old document, but check for new items added in range
-            else if (c.items && c.items.length > 0 && c.items.some(i => i.dateAdded)) {
+            else if (c.items && c.items.length > 0) {
                 amountInPeriod = c.items.reduce((isum, i) => {
                     if (i.dateAdded) {
                         const iDate = new Date(i.dateAdded);
-                        if (iDate >= startDate && iDate <= endDate) {
+                        if (!isNaN(iDate.getTime()) && iDate >= startDate && iDate < endDate) {
                             return isum + (Number(i.total) || 0);
                         }
                     }
                     return isum;
                 }, 0);
             }
-            // Scenario 3: Old document, no item dates -> Assumed no activity in range (or handled by updatedAt in future)
 
             return sum + amountInPeriod;
         }, 0);

@@ -55,16 +55,28 @@ window.loadExpenses = async function () {
             const timeStr = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
             return `
-            <tr onclick="viewExpenseDetails('${expense.id}')" style="cursor: pointer;">
-                <td>
-                    <div style="font-weight: 500;">${dateStr}</div>
-                    <div style="font-size: 0.75rem; color: var(--gray-500);">${timeStr}</div>
+            <tr>
+                <td colspan="4" style="padding: 0; border: none;">
+                    <div onclick="viewExpenseDetails('${expense.id}')" style="cursor: pointer; border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 0.75rem; background: var(--white); display: flex; flex-direction: column; gap: 0.5rem; transition: all 0.2s;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div>
+                                <div style="font-weight: 600; color: var(--dark);">${escapeHtml(expense.reason)}</div>
+                                <div style="font-size: 0.8rem; color: var(--gray-500); margin-top: 2px;">
+                                    ${dateStr} • ${timeStr}
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="color: var(--danger); font-weight: 700; font-size: 1.1rem;">${formatCurrency(expense.amount)}</div>
+                                <div style="font-size: 0.75rem; color: var(--gray-400); margin-top: 2px;">
+                                    ${escapeHtml(expense.cashierName || expense.cashier || 'Unknown')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </td>
-                <td>${escapeHtml(expense.cashierName || expense.cashier || 'Unknown')}</td>
-                <td style="white-space: normal; word-break: break-word;">${escapeHtml(expense.reason)}</td>
-                <td style="color: var(--danger); font-weight: bold; white-space: nowrap;">${formatCurrency(expense.amount)}</td>
             </tr>
-        `}).join('');
+        `;
+        }).join('');
 
         // Pagination Controls
         let paginationContainer = document.getElementById('expensesPaginationContainer');

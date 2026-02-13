@@ -60,34 +60,43 @@ async function loadCollectibles() {
             const balance = c.totalAmount - (c.paidAmount || 0);
             const statusClass = c.status === 'paid' ? 'badge-success' : (c.paidAmount > 0 ? 'badge-warning' : 'badge-danger');
             const statusText = c.status === 'paid' ? 'Paid' : (c.paidAmount > 0 ? 'Partial' : 'Unpaid');
-            const dateStr = formatDate(c.createdAt || c.date);
+            const dateDisplay = c.updatedAt ? c.updatedAt : (c.createdAt || c.date);
 
             return `
-                <div class="collectible-card" onclick="viewCollectibleDetails('${c.id}')" style="cursor: pointer; position: relative;">
-                    <div class="collectible-header">
-                        <div class="collectible-customer" style="font-weight: bold; font-size: 1.1rem;">${escapeHtml(c.customerName)}</div>
-                        <div class="collectible-amount" style="font-size: 1.1rem;">${formatCurrency(balance)}</div>
-                    </div>
-                    <div style="font-size: 0.85rem; color: var(--gray-500); margin-bottom: 0.5rem;">${formatDateTime(c.createdAt || c.date)}</div>
+                <div class="collectible-card" onclick="viewCollectibleDetails('${c.id}')" style="cursor: pointer; border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 0.75rem; background: var(--white); display: flex; flex-direction: column; gap: 0.75rem; transition: all 0.2s; position: relative;">
                     
-                    <div class="collectible-body" style="margin-bottom: 1rem;">
-                         <div class="collectible-items" style="font-size: 0.9rem; color: var(--gray-700);">
-                            ${c.items.length} item${c.items.length !== 1 ? 's' : ''} &bull; Balance: ${formatCurrency(balance)}
-                         </div>
+                    <!-- Header: Name & Amount -->
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <div style="font-weight: 700; color: var(--dark); font-size: 1.1rem; margin-bottom: 2px;">
+                                ${escapeHtml(c.customerName)}
+                            </div>
+                            <div style="font-size: 0.8rem; color: var(--gray-500);">
+                                ${formatDateTime(dateDisplay)}
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="color: ${balance > 0 ? 'var(--dark)' : 'var(--success)'}; font-weight: 800; font-size: 1.25rem;">
+                                ${formatCurrency(balance)}
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="collectible-footer" style="display: flex; gap: 0.5rem; align-items: center; justify-content: flex-end;">
-                        <span class="badge ${statusClass}" style="margin-right: auto; padding: 0.4rem 0.6rem;">${statusText}</span>
-                        
-                        <!-- 
-                           If these buttons are needed, we need to add stopPropagation. 
-                           Since the user's image showed buttons but my code didn't have them, 
-                           I will assume they might want them or I should just stick to the simple clickable card 
-                           that opens the details where they can Delete.
-                           The user's image showed specific buttons "Add Items", "Collect".
-                           I will just keep the card simple and clickable for now to fix the "can't open" issue.
-                           The 'Delete' is INSIDE the modal.
-                        -->
+                    <!-- Divider -->
+                    <div style="height: 1px; background: var(--gray-100); width: 100%;"></div>
+
+                    <!-- Details: Items & Balance Text -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+                        <span style="color: var(--gray-600); font-weight: 500;">
+                            ${c.items.length} item${c.items.length !== 1 ? 's' : ''} &bull; Balance: ${formatCurrency(balance)}
+                        </span>
+                    </div>
+
+                    <!-- Footer: Status -->
+                    <div style="display: flex; justify-content: flex-start;">
+                        <span class="badge ${statusClass}" style="font-size: 0.75rem; padding: 0.4rem 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;">
+                            ${statusText}
+                        </span>
                     </div>
                 </div>
             `;

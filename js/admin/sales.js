@@ -109,34 +109,66 @@ async function loadSales() {
 
   tbody.innerHTML = displayTransactions.map(transaction => {
     const isVoided = transaction.status === 'voided';
-    const rowStyle = isVoided ? 'opacity: 0.6; background-color: #f9fafb;' : '';
-    const textStyle = isVoided ? 'text-decoration: line-through; color: #6b7280;' : '';
 
     // Determine cashier display name
-    // 1. Use saved name in transaction (for new transactions)
-    // 2. Lookup user by username (for old transactions)
-    // 3. Fallback to username
     const cashierDisplay = transaction.cashierName || userMap[transaction.cashier] || transaction.cashier;
 
     return `
-    <tr class="clickable-row" style="${rowStyle}" onclick="viewTransaction('${transaction.id}')">
-      <td data-label="ID">
-        ${formatTransactionId(transaction.id)}
-        ${isVoided ? '<span class="badge badge-danger" style="margin-left: 0.5rem; font-size: 0.7rem;">VOIDED</span>' : ''}
-      </td>
-      <td data-label="Date" style="${textStyle}">${formatDateTime(transaction.date)}</td>
-      <td data-label="Cashier" style="${textStyle}">${escapeHtml(cashierDisplay)}</td>
-      <td data-label="Customer" style="${textStyle}">${escapeHtml(transaction.customerName || 'Walk-in')}</td>
-      <td data-label="Items" style="${textStyle}">${transaction.items ? transaction.items.length : 0} items</td>
-      <td data-label="Total" style="${textStyle} font-weight: bold; color: var(--success);">${formatCurrency(Number(transaction.total) || Number(transaction.amount) || 0)}</td>
-      <td data-label="Payment"><span class="badge ${isVoided ? 'badge-secondary' : 'badge-primary'}">${escapeHtml(transaction.paymentMethod || 'Cash')}</span></td>
-      <td data-label="Actions">
-        <button class="btn btn-sm btn-secondary btn-icon" onclick="event.stopPropagation(); viewTransaction('${transaction.id}')" title="View Details">
-          <i class="ph ph-eye"></i>
-        </button>
+    <tr>
+      <td colspan="8" style="padding: 0; border: none;">
+        <div class="transaction-card clickable-row" onclick="viewTransaction('${transaction.id}')" style="cursor: pointer; border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 0.75rem; background: ${isVoided ? '#f9fafb' : 'var(--white)'}; display: flex; flex-direction: column; gap: 0.75rem; transition: all 0.2s; position: relative; overflow: hidden; ${isVoided ? 'opacity: 0.8;' : ''}">
+            
+            ${isVoided ? '<div style="position: absolute; top: 10px; right: -25px; background: var(--danger); color: white; padding: 2px 30px; transform: rotate(45deg); font-size: 0.7rem; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">VOIDED</div>' : ''}
+
+            <!-- Header: Date & ID -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <div style="font-weight: 700; color: var(--dark); font-size: 1rem; margin-bottom: 2px;">
+                        ${formatTransactionId(transaction.id)}
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--gray-500);">
+                        ${formatDateTime(transaction.date)}
+                    </div>
+                </div>
+                <div style="text-align: right; padding-right: ${isVoided ? '20px' : '0'};">
+                    <div style="color: ${isVoided ? 'var(--gray-500)' : 'var(--success)'}; font-weight: 800; font-size: 1.25rem; ${isVoided ? 'text-decoration: line-through;' : ''}">
+                        ${formatCurrency(Number(transaction.total) || Number(transaction.amount) || 0)}
+                    </div>
+                    <span class="badge ${isVoided ? 'badge-secondary' : 'badge-primary'}" style="font-size: 0.7rem; padding: 2px 6px;">
+                        ${escapeHtml(transaction.paymentMethod || 'Cash')}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div style="height: 1px; background: var(--gray-100); width: 100%;"></div>
+
+            <!-- Details: Cashier, Customer, Items -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.5rem; font-size: 0.85rem;">
+                <div>
+                    <span style="color: var(--gray-500); display: block; font-size: 0.75rem; font-weight: 600;">Cashier</span>
+                    <span style="color: var(--dark); font-weight: 500;">
+                        <i class="ph ph-user-circle" style="vertical-align: middle;"></i> ${escapeHtml(cashierDisplay)}
+                    </span>
+                </div>
+                <div>
+                    <span style="color: var(--gray-500); display: block; font-size: 0.75rem; font-weight: 600;">Customer</span>
+                    <span style="color: var(--dark); font-weight: 500;">
+                         ${escapeHtml(transaction.customerName || 'Walk-in')}
+                    </span>
+                </div>
+                <div>
+                    <span style="color: var(--gray-500); display: block; font-size: 0.75rem; font-weight: 600;">Items</span>
+                    <span style="color: var(--dark); font-weight: 500;">
+                        <i class="ph ph-basket" style="vertical-align: middle;"></i> ${transaction.items ? transaction.items.length : 0} items
+                    </span>
+                </div>
+            </div>
+        </div>
       </td>
     </tr>
-  `}).join('');
+  `;
+  }).join('');
 
   // Pagination Controls
   let paginationContainer = document.getElementById('salesPaginationContainer');

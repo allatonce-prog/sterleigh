@@ -234,32 +234,6 @@ async function loadDashboardWithRange(range) {
             updateDashboardCharts(rangeTransactions, products);
         }
 
-        // Update Recent Transactions Table
-        const recentTransactionsBody = document.getElementById('recentTransactions');
-        if (recentTransactionsBody) {
-            const recentTxns = [...rangeTransactions]
-                .sort((a, b) => new Date(b.date) - new Date(a.date))
-                .slice(0, 10);
-
-            if (recentTxns.length === 0) {
-                recentTransactionsBody.innerHTML = '<tr><td colspan="6" class="table-empty">No transactions in this period</td></tr>';
-            } else {
-                recentTransactionsBody.innerHTML = recentTxns.map(t => {
-                    const cashierDisplay = t.cashierName || t.cashier;
-                    return `
-                        <tr onclick="viewTransactionFromDashboard('${t.id}')" style="cursor: pointer;">
-                            <td>${formatTransactionId(t.id)}</td>
-                            <td>${formatDateTime(t.date)}</td>
-                            <td>${escapeHtml(cashierDisplay)}</td>
-                            <td>${t.items.length} items</td>
-                            <td>${formatCurrency(t.total)}</td>
-                            <td><span class="badge badge-primary">${escapeHtml(t.paymentMethod)}</span></td>
-                        </tr>
-                    `;
-                }).join('');
-            }
-        }
-
         hideLoading();
     } catch (error) {
         console.error('Error loading dashboard with range:', error);

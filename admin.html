@@ -289,39 +289,48 @@
                     </div>
 
                     <!-- Charts Section -->
-                    <div class="charts-grid">
+                    <!-- Charts Section -->
+                    <div class="charts-grid" style="grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));">
 
+                        <!-- Sales Trend (Full Width) -->
+                        <div class="chart-card" style="grid-column: 1 / -1;">
+                            <div class="chart-header">
+                                <h3><i class="ph ph-trend-up"></i> Sales Trend</h3>
+                            </div>
+                            <div class="chart-body" style="height: 300px;">
+                                <canvas id="salesTrendChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Top Categories -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3><i class="ph ph-chart-pie-slice"></i> Sales by Category</h3>
+                            </div>
+                            <div class="chart-body" style="height: 300px;">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Payment Methods -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3><i class="ph ph-credit-card"></i> Payment Methods</h3>
+                            </div>
+                            <div class="chart-body" style="height: 300px;">
+                                <canvas id="paymentMethodChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Peak Hours -->
                         <div class="chart-card">
                             <div class="chart-header">
                                 <h3><i class="ph ph-clock"></i> Peak Hours Heatmap</h3>
                             </div>
-                            <div class="chart-body">
+                            <div class="chart-body" style="height: 300px;">
                                 <canvas id="peakHoursChart"></canvas>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="table-container">
-                        <div class="table-header">
-                            <h3>Recent Transactions</h3>
-                        </div>
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Date</th>
-                                    <th>Cashier</th>
-                                    <th>Items</th>
-                                    <th>Total</th>
-                                    <th>Payment</th>
-                                </tr>
-                            </thead>
-                            <tbody id="recentTransactions">
-                                <tr>
-                                    <td colspan="6" class="table-empty">Loading...</td>
-                                </tr>
-                            </tbody>
-                        </table>
                     </div>
                 </div>
 
@@ -467,8 +476,9 @@
                             </div>
                         </div>
                         <div class="table-responsive">
-                            <table class="data-table movement-table">
-                                <thead>
+                            <table class="data-table movement-table"
+                                style="border-collapse: separate; border-spacing: 0;">
+                                <thead style="display: none;">
                                     <tr>
                                         <th>Date & Time</th>
                                         <th>Product</th>
@@ -508,8 +518,8 @@
                                 </select>
                             </div>
                         </div>
-                        <table class="data-table">
-                            <thead>
+                        <table class="data-table" style="border-collapse: separate; border-spacing: 0;">
+                            <thead style="display: none;">
                                 <tr>
                                     <th>ID</th>
                                     <th>Date</th>
@@ -644,14 +654,15 @@
                                 </div>
                             </div>
                         </div>
-                        <table class="data-table">
-                            <thead>
+                        <table class="data-table" style="border-collapse: separate; border-spacing: 0;">
+                            <thead style="display: none;">
                                 <tr>
                                     <th>Date</th>
                                     <th>Cashier</th>
                                     <th>Reason</th>
                                     <th>Amount</th>
                                 </tr>
+                            </thead>
                             </thead>
                             <tbody id="expensesTable">
                                 <tr>
@@ -758,8 +769,8 @@
                         <div class="table-header">
                             <h3>Top Selling Products</h3>
                         </div>
-                        <table class="data-table">
-                            <thead>
+                        <table class="data-table" style="border-collapse: separate; border-spacing: 0;">
+                            <thead style="display: none;">
                                 <tr>
                                     <th>Rank</th>
                                     <th>Product</th>

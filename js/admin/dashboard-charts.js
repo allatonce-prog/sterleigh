@@ -2,6 +2,7 @@
 
 let salesTrendChartInstance = null;
 let categoryChartInstance = null;
+let paymentMethodChartInstance = null;
 let peakHoursChartInstance = null;
 
 // Initialize or update dashboard charts
@@ -11,34 +12,85 @@ function updateDashboardCharts(transactions, products) {
         return;
     }
 
-    renderSalesTrendChart(transactions);
+    // Determine time granularity based on transaction spread
+    const dates = transactions.map(t => t.date.split('T')[0]);
+    const uniqueDates = new Set(dates);
+    const isSingleDay = uniqueDates.size <= 1;
+
+    renderSalesTrendChart(transactions, isSingleDay);
     renderCategoryChart(transactions, products);
+    renderPaymentMethodChart(transactions);
     renderPeakHoursChart(transactions);
 }
 
-// 1. Sales Trend Chart (Last 7 Days)
-function renderSalesTrendChart(transactions) {
+// 1. Sales Trend Chart (Dynamic: Hourly for single day, Daily otherwise)
+function renderSalesTrendChart(transactions, isSingleDay) {
     const ctx = document.getElementById('salesTrendChart')?.getContext('2d');
     if (!ctx) return;
 
-    // Process data: Get last 7 days sales
-    const last7Days = [];
-    const salesData = [];
+    let labels = [];
+    let data = [];
+    let labelText = '';
 
-    for (let i = 6; i >= 0; i--) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
-        const dateStr = d.toISOString().split('T')[0]; // YYYY-MM-DD
-        const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    if (isSingleDay) {
+        // Hourly Trend
+        labelText = 'Hourly Sales';
+        const hours = {};
+        // Initialize 6 AM to 10 PM mostly, but let's do all active hours
+        // Or just 24 hours
+        for (let i = 0; i < 24; i++) hours[i] = 0;
 
-        last7Days.push(label);
+        transactions.forEach(t => {
+            const h = new Date(t.date).getHours();
+            hours[h] += (Number(t.total) || Number(t.amount) || 0);
+        });
 
-        // Sum sales for this day
-        const dayTotal = transactions
-            .filter(t => t.date.startsWith(dateStr))
-            .reduce((sum, t) => sum + t.total, 0);
+        // Determine range to show (trim empty start/end if desired, or show full day)
+        // Showing full day 6am-10pm is usually better for retail, but let's show all 24h or active range?
+        // Let's simple show 0-23
+        labels = Array.from({ length: 24 }, (_, i) => {
+            if (i === 0) return '12 AM';
+            if (i === 12) return '12 PM';
+            return i > 12 ? `${i - 12} PM` : `${i} AM`;
+        });
+        data = Object.values(hours);
+    } else {
+        // Daily Trend
+        labelText = 'Daily Sales';
+        // Group by date
+        const salesByDate = {};
 
-        salesData.push(dayTotal);
+        // Sort transactions by date
+        const sortedTxns = [...transactions].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+        if (sortedTxns.length > 0) {
+            const startDate = new Date(sortedTxns[0].date);
+            const endDate = new Date(sortedTxns[sortedTxns.length - 1].date);
+
+            // Fill all dates in range
+            for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+                const dateStr = d.toISOString().split('T')[0];
+                salesByDate[dateStr] = 0;
+            }
+        }
+
+        transactions.forEach(t => {
+            const dateStr = t.date.split('T')[0];
+            if (salesByDate[dateStr] !== undefined) {
+                salesByDate[dateStr] += (Number(t.total) || Number(t.amount) || 0);
+            } else {
+                // If distinct dates are sparse/outside init range (shouldn't happen with sorted logic above)
+                salesByDate[dateStr] = (salesByDate[dateStr] || 0) + (Number(t.total) || Number(t.amount) || 0);
+            }
+        });
+
+        // Sort keys again to be sure
+        const sortedDates = Object.keys(salesByDate).sort();
+        labels = sortedDates.map(d => {
+            const date = new Date(d);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        });
+        data = sortedDates.map(d => salesByDate[d]);
     }
 
     // Destroy existing chart if any
@@ -54,10 +106,10 @@ function renderSalesTrendChart(transactions) {
     salesTrendChartInstance = new Chart(ctx, {
         type: 'line',
         data: {
-            labels: last7Days,
+            labels: labels,
             datasets: [{
-                label: 'Daily Sales',
-                data: salesData,
+                label: labelText,
+                data: data,
                 borderColor: '#6366f1',
                 backgroundColor: gradient,
                 borderWidth: 2,
@@ -136,17 +188,37 @@ function renderCategoryChart(transactions, products) {
     const categorySales = {};
 
     transactions.forEach(t => {
+        if (!t.items) return;
         t.items.forEach(item => {
             const category = productCategories[item.id] || item.category || 'Uncategorized';
             if (!categorySales[category]) {
                 categorySales[category] = 0;
             }
-            categorySales[category] += (item.price * item.quantity);
+            categorySales[category] += ((Number(item.price) || 0) * (Number(item.quantity) || 0));
         });
     });
 
-    const labels = Object.keys(categorySales);
-    const data = Object.values(categorySales);
+    // Sort by value desc
+    const sortedEntries = Object.entries(categorySales).sort((a, b) => b[1] - a[1]);
+
+    // Limit to top 5 + Others
+    let labels = [];
+    let data = [];
+
+    if (sortedEntries.length > 5) {
+        const top5 = sortedEntries.slice(0, 5);
+        const others = sortedEntries.slice(5);
+
+        labels = top5.map(e => e[0]);
+        data = top5.map(e => e[1]);
+
+        const othersTotal = others.reduce((sum, e) => sum + e[1], 0);
+        labels.push('Others');
+        data.push(othersTotal);
+    } else {
+        labels = sortedEntries.map(e => e[0]);
+        data = sortedEntries.map(e => e[1]);
+    }
 
     // Modern colors array
     const backgroundColors = [
@@ -173,11 +245,12 @@ function renderCategoryChart(transactions, products) {
             maintainAspectRatio: false,
             plugins: {
                 legend: {
-                    position: 'right',
+                    position: 'bottom', // Move to bottom for better space
                     labels: {
                         usePointStyle: true,
-                        padding: 20,
+                        padding: 15,
                         font: {
+                            size: 11,
                             family: "'Inter', sans-serif"
                         }
                     }
@@ -197,12 +270,86 @@ function renderCategoryChart(transactions, products) {
                     }
                 }
             },
-            cutout: '70%',
+            cutout: '65%',
         }
     });
 }
 
-// 3. Peak Hours Chart
+// 3. Payment Method Chart (New)
+function renderPaymentMethodChart(transactions) {
+    const ctx = document.getElementById('paymentMethodChart')?.getContext('2d');
+    if (!ctx) return;
+
+    const methodStats = {};
+
+    transactions.forEach(t => {
+        const method = t.paymentMethod || 'Cash';
+        if (!methodStats[method]) methodStats[method] = 0;
+        methodStats[method] += (Number(t.total) || Number(t.amount) || 0); // Summing amounts
+        // Alternatively, we could count transactions: methodStats[method]++
+    });
+
+    const labels = Object.keys(methodStats);
+    const data = Object.values(methodStats);
+
+    const backgroundColors = [
+        '#10b981', // Emerald (Cash)
+        '#3b82f6', // Blue (Gcash etc)
+        '#f59e0b', // Amber
+        '#6366f1', // Indigo
+        '#ec4899'  // Pink
+    ];
+
+    if (paymentMethodChartInstance) {
+        paymentMethodChartInstance.destroy();
+    }
+
+    paymentMethodChartInstance = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: data,
+                backgroundColor: backgroundColors,
+                borderWidth: 0,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 15,
+                        font: {
+                            size: 11,
+                            family: "'Inter', sans-serif"
+                        }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            let label = context.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            if (context.parsed !== null) {
+                                label += new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(context.parsed);
+                            }
+                            return label;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// 4. Peak Hours Chart
 function renderPeakHoursChart(transactions) {
     const ctx = document.getElementById('peakHoursChart')?.getContext('2d');
     if (!ctx) return;
@@ -213,7 +360,7 @@ function renderPeakHoursChart(transactions) {
     transactions.forEach(t => {
         const date = new Date(t.date);
         const hour = date.getHours();
-        hours[hour]++;
+        hours[hour]++; // Count transactions
     });
 
     // Create labels (12 AM, 1 AM, ...)

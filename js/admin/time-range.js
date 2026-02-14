@@ -137,8 +137,10 @@ async function loadDashboardWithRange(range) {
             return cDate >= startDate && cDate <= endDate;
         });
 
-        // Calculate stats
-        const sales = rangeTransactions.reduce((sum, t) => sum + (Number(t.total) || Number(t.amount) || 0), 0);
+        // Calculate stats (exclude voided transactions from sales)
+        const sales = rangeTransactions
+            .filter(t => t.status !== 'voided')
+            .reduce((sum, t) => sum + (Number(t.total) || Number(t.amount) || 0), 0);
         const expensesTotal = rangeExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
 
         // Calculate deliveries for selected range
@@ -208,7 +210,7 @@ async function loadDashboardWithRange(range) {
         if (todayCollectedEl) todayCollectedEl.textContent = formatCurrency(collectedTotal);
         if (monthDeliveriesEl) monthDeliveriesEl.textContent = formatCurrency(deliveriesTotal);
 
-        const salesTransactionsCount = rangeTransactions.filter(t => t.type !== 'collectible_payment').length;
+        const salesTransactionsCount = rangeTransactions.filter(t => t.type !== 'collectible_payment' && t.status !== 'voided').length;
         if (totalTransactionsEl) totalTransactionsEl.textContent = salesTransactionsCount;
         if (todayNetProfitEl) todayNetProfitEl.textContent = formatCurrency(netProfit);
 

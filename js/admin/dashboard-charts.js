@@ -32,6 +32,9 @@ function renderSalesTrendChart(transactions, isSingleDay) {
     let data = [];
     let labelText = '';
 
+    // Filter out voided transactions
+    const validTransactions = transactions.filter(t => t.status !== 'voided');
+
     if (isSingleDay) {
         // Hourly Trend
         labelText = 'Hourly Sales';
@@ -40,7 +43,7 @@ function renderSalesTrendChart(transactions, isSingleDay) {
         // Or just 24 hours
         for (let i = 0; i < 24; i++) hours[i] = 0;
 
-        transactions.forEach(t => {
+        validTransactions.forEach(t => {
             const h = new Date(t.date).getHours();
             hours[h] += (Number(t.total) || Number(t.amount) || 0);
         });
@@ -61,7 +64,7 @@ function renderSalesTrendChart(transactions, isSingleDay) {
         const salesByDate = {};
 
         // Sort transactions by date
-        const sortedTxns = [...transactions].sort((a, b) => new Date(a.date) - new Date(b.date));
+        const sortedTxns = [...validTransactions].sort((a, b) => new Date(a.date) - new Date(b.date));
 
         if (sortedTxns.length > 0) {
             const startDate = new Date(sortedTxns[0].date);
@@ -74,7 +77,7 @@ function renderSalesTrendChart(transactions, isSingleDay) {
             }
         }
 
-        transactions.forEach(t => {
+        validTransactions.forEach(t => {
             const dateStr = t.date.split('T')[0];
             if (salesByDate[dateStr] !== undefined) {
                 salesByDate[dateStr] += (Number(t.total) || Number(t.amount) || 0);
@@ -184,10 +187,13 @@ function renderCategoryChart(transactions, products) {
         productCategories[p.id] = p.category || 'Uncategorized';
     });
 
+    // Filter out voided transactions
+    const validTransactions = transactions.filter(t => t.status !== 'voided');
+
     // Aggregate sales by category
     const categorySales = {};
 
-    transactions.forEach(t => {
+    validTransactions.forEach(t => {
         if (!t.items) return;
         t.items.forEach(item => {
             const category = productCategories[item.id] || item.category || 'Uncategorized';
@@ -280,9 +286,12 @@ function renderPaymentMethodChart(transactions) {
     const ctx = document.getElementById('paymentMethodChart')?.getContext('2d');
     if (!ctx) return;
 
+    // Filter out voided transactions
+    const validTransactions = transactions.filter(t => t.status !== 'voided');
+
     const methodStats = {};
 
-    transactions.forEach(t => {
+    validTransactions.forEach(t => {
         const method = t.paymentMethod || 'Cash';
         if (!methodStats[method]) methodStats[method] = 0;
         methodStats[method] += (Number(t.total) || Number(t.amount) || 0); // Summing amounts
@@ -354,10 +363,13 @@ function renderPeakHoursChart(transactions) {
     const ctx = document.getElementById('peakHoursChart')?.getContext('2d');
     if (!ctx) return;
 
+    // Filter out voided transactions
+    const validTransactions = transactions.filter(t => t.status !== 'voided');
+
     // Initialize 24-hour array
     const hours = Array(24).fill(0);
 
-    transactions.forEach(t => {
+    validTransactions.forEach(t => {
         const date = new Date(t.date);
         const hour = date.getHours();
         hours[hour]++; // Count transactions

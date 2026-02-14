@@ -307,11 +307,14 @@ async function processVoidTransaction(id, reason) {
       }
       const product = await db.get('products', item.id);
       if (product) {
+        // Record stock before change
+        const stockBefore = product.stock;
+
         // Update stock
         product.stock += item.quantity;
         await db.update('products', product);
 
-        // Record stock movement
+        // Record stock movement with complete information
         await db.add('stockMovements', {
           productId: product.id,
           productName: product.name, // Redundant but useful for logs
@@ -319,6 +322,10 @@ async function processVoidTransaction(id, reason) {
           quantity: item.quantity,
           reason: `Void Transaction: ${formatTransactionId(id)} `,
           date: new Date().toISOString(),
+          user: auth.getCurrentUser().username,
+          stockBefore: stockBefore,
+          stockAfter: product.stock,
+          unitPrice: item.price || product.price,
           storeId: transaction.storeId // Preserve store context
         });
       }

@@ -315,7 +315,10 @@ async function saveProduct() {
                     quantity: Math.abs(diff),
                     reason: 'Product update - stock adjustment',
                     date: new Date().toISOString(),
-                    user: auth.getCurrentUser().username
+                    user: auth.getCurrentUser().username,
+                    stockBefore: oldStock,
+                    stockAfter: stock,
+                    unitPrice: product.price
                 });
             }
 
@@ -363,7 +366,10 @@ async function saveProduct() {
                     quantity: stock,
                     reason: 'Initial stock',
                     date: new Date().toISOString(),
-                    user: auth.getCurrentUser().username
+                    user: auth.getCurrentUser().username,
+                    stockBefore: 0,
+                    stockAfter: stock,
+                    unitPrice: price
                 });
             }
 

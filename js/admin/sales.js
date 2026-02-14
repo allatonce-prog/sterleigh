@@ -121,20 +121,20 @@ async function loadSales() {
             ${isVoided ? '<div style="position: absolute; top: 10px; right: -25px; background: var(--danger); color: white; padding: 2px 30px; transform: rotate(45deg); font-size: 0.7rem; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">VOIDED</div>' : ''}
 
             <!-- Header: Date & ID -->
-            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                <div>
-                    <div style="font-weight: 700; color: var(--dark); font-size: 1rem; margin-bottom: 2px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 0;">
+                    <div style="font-weight: 700; color: var(--dark); font-size: 1rem; margin-bottom: 2px; word-break: break-all;">
                         ${formatTransactionId(transaction.id)}
                     </div>
                     <div style="font-size: 0.8rem; color: var(--gray-500);">
                         ${formatDateTime(transaction.date)}
                     </div>
                 </div>
-                <div style="text-align: right; padding-right: ${isVoided ? '20px' : '0'};">
-                    <div style="color: ${isVoided ? 'var(--gray-500)' : 'var(--success)'}; font-weight: 800; font-size: 1.25rem; ${isVoided ? 'text-decoration: line-through;' : ''}">
+                <div style="text-align: right; flex-shrink: 0; padding-right: ${isVoided ? '20px' : '0'}; min-width: fit-content;">
+                    <div style="color: ${isVoided ? 'var(--gray-500)' : 'var(--success)'}; font-weight: 800; font-size: 1.15rem; ${isVoided ? 'text-decoration: line-through;' : ''} white-space: nowrap;">
                         ${formatCurrency(Number(transaction.total) || Number(transaction.amount) || 0)}
                     </div>
-                    <span class="badge ${isVoided ? 'badge-secondary' : 'badge-primary'}" style="font-size: 0.7rem; padding: 2px 6px;">
+                    <span class="badge ${isVoided ? 'badge-secondary' : 'badge-primary'}" style="font-size: 0.7rem; padding: 2px 6px; margin-top: 2px; display: inline-block;">
                         ${escapeHtml(transaction.paymentMethod || 'Cash')}
                     </span>
                 </div>
@@ -144,23 +144,23 @@ async function loadSales() {
             <div style="height: 1px; background: var(--gray-100); width: 100%;"></div>
 
             <!-- Details: Cashier, Customer, Items -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.5rem; font-size: 0.85rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 0.5rem; font-size: 0.85rem;">
                 <div>
                     <span style="color: var(--gray-500); display: block; font-size: 0.75rem; font-weight: 600;">Cashier</span>
-                    <span style="color: var(--dark); font-weight: 500;">
-                        <i class="ph ph-user-circle" style="vertical-align: middle;"></i> ${escapeHtml(cashierDisplay)}
+                    <span style="color: var(--dark); font-weight: 500; word-break: break-word;">
+                        <i class="ph ph-user" style="vertical-align: middle;"></i> ${escapeHtml(cashierDisplay)}
                     </span>
                 </div>
                 <div>
                     <span style="color: var(--gray-500); display: block; font-size: 0.75rem; font-weight: 600;">Customer</span>
-                    <span style="color: var(--dark); font-weight: 500;">
+                    <span style="color: var(--dark); font-weight: 500; word-break: break-word;">
                          ${escapeHtml(transaction.customerName || 'Walk-in')}
                     </span>
                 </div>
                 <div>
                     <span style="color: var(--gray-500); display: block; font-size: 0.75rem; font-weight: 600;">Items</span>
-                    <span style="color: var(--dark); font-weight: 500;">
-                        <i class="ph ph-basket" style="vertical-align: middle;"></i> ${transaction.items ? transaction.items.length : 0} items
+                    <span style="color: var(--primary); font-weight: 600;">
+                        ${transaction.items ? transaction.items.length : 0} item${transaction.items && transaction.items.length !== 1 ? 's' : ''}
                     </span>
                 </div>
             </div>

@@ -239,9 +239,42 @@ window.deleteHeldOrder = function (id) {
     showToast('Held order deleted', 'info');
 }
 
-// Load products
+// Load products types with recipe support
 async function loadProducts() {
-    products = await db.getAll('products');
+    // Fetch all necessary data
+    const [allProducts, allRecipes, allIngredients] = await Promise.all([
+        db.getAll('products'),
+        db.getAll('recipes'),
+        db.getAll('ingredients')
+    ]);
+
+    // Process products to update stock based on recipes
+    products = allProducts.map(product => {
+        if (product.hasRecipe) {
+            const recipe = allRecipes.find(r => r.productId === product.id);
+            if (recipe) {
+                let maxPossible = Infinity;
+
+                recipe.ingredients.forEach(item => {
+                    const ing = allIngredients.find(i => i.id === item.ingredientId);
+                    if (ing) {
+                        const qtyNeeded = parseFloat(item.quantity) || 0;
+                        if (qtyNeeded > 0) {
+                            const possible = Math.floor((parseFloat(ing.stock) || 0) / qtyNeeded);
+                            if (possible < maxPossible) maxPossible = possible; // Limit by scarcest ingredient
+                        }
+                    }
+                });
+
+                if (maxPossible === Infinity) maxPossible = 0;
+
+                // Overwrite stock with calculated availability
+                // We keep original stock in _originalStock if needed, but for POS logic 'stock' is what matters
+                return { ...product, stock: maxPossible, isRecipeProduct: true };
+            }
+        }
+        return product;
+    });
 
     // Extract categories
     categories = new Set(['all']);
@@ -766,26 +799,72 @@ async function completeTransaction() {
         // Save transaction
         const transactionId = await db.add('transactions', transaction);
 
+        // Pre-fetch recipes and ingredients if any product has a recipe
+        // This optimization prevents N+1 queries inside the loop
+        const productsWithRecipe = cart.filter(item => item.hasRecipe || (products.find(p => p.id === item.id) || {}).hasRecipe);
+        let allRecipes = [];
+        let allIngredients = [];
+
+        if (productsWithRecipe.length > 0) {
+            [allRecipes, allIngredients] = await Promise.all([
+                db.getAll('recipes'),
+                db.getAll('ingredients')
+            ]);
+        }
+
         // Update product stock and record movements
         for (const item of cart) {
             const product = await db.get('products', item.id);
             const stockBefore = product.stock;
 
-            product.stock -= item.quantity;
-            await db.update('products', product);
+            // CHECK RECIPE LOGIC
+            const recipe = product.hasRecipe ? allRecipes.find(r => r.productId === product.id) : null;
 
-            // Record stock movement with unit price
-            await db.add('stockMovements', {
-                productId: item.id,
-                type: 'out',
-                quantity: item.quantity,
-                reason: `Sale - Transaction ${formatTransactionId(transactionId)}`,
-                date: new Date().toISOString(),
-                user: auth.getCurrentUser().username,
-                stockBefore: stockBefore,
-                stockAfter: product.stock,
-                unitPrice: item.price
-            });
+            if (recipe) {
+                // Deduct Ingredients
+                for (const ingItem of recipe.ingredients) {
+                    const ingredient = allIngredients.find(i => i.id === ingItem.ingredientId);
+                    if (ingredient) {
+                        const qtyToDeduct = (parseFloat(ingItem.quantity) || 0) * item.quantity;
+                        const ingStockBefore = ingredient.stock;
+
+                        ingredient.stock -= qtyToDeduct;
+                        await db.update('ingredients', ingredient);
+
+                        // Record Ingredient Usage (Optional but good for tracking)
+                        await db.add('stockMovements', {
+                            productId: item.id, // Linked to product sold
+                            ingredientId: ingredient.id, // Specific ingredient
+                            type: 'out',
+                            quantity: qtyToDeduct,
+                            reason: `Ingredient Used - Sale ${formatTransactionId(transactionId)}`,
+                            date: new Date().toISOString(),
+                            user: auth.getCurrentUser().username,
+                            stockBefore: ingStockBefore,
+                            stockAfter: ingredient.stock,
+                            unitPrice: ingredient.cost
+                        });
+                    }
+                }
+                // Product stock doesn't change for recipe items (infinity/computed)
+            } else {
+                // NORMAL PRODUCT DEDUCTION
+                product.stock -= item.quantity;
+                await db.update('products', product);
+
+                // Record stock movement with unit price
+                await db.add('stockMovements', {
+                    productId: item.id,
+                    type: 'out',
+                    quantity: item.quantity,
+                    reason: `Sale - Transaction ${formatTransactionId(transactionId)}`,
+                    date: new Date().toISOString(),
+                    user: auth.getCurrentUser().username,
+                    stockBefore: stockBefore,
+                    stockAfter: product.stock,
+                    unitPrice: item.price
+                });
+            }
         }
 
         hideLoading();

@@ -276,6 +276,7 @@ async function switchTab(tab) {
     const titles = {
         dashboard: 'Dashboard',
         products: 'Products',
+        recipes: 'Recipe Management',
         inventory: 'Inventory Management',
         sales: 'Sales Records',
         collections: 'Daily Collections',
@@ -365,6 +366,21 @@ async function loadTabContent(tab) {
             break;
         case 'products':
             await loadProducts();
+            break;
+        case 'recipes':
+            if (typeof loadIngredientsData === 'function') {
+                await loadIngredientsData();
+            } else if (typeof loadRecipeData === 'function') {
+                // Fallback if rename didn't propagate
+                await loadRecipeData();
+            }
+            break;
+        case 'modifiers':
+            if (typeof loadModifiers === 'function') {
+                await loadModifiers();
+            } else {
+                console.error('loadModifiers function not found');
+            }
             break;
         case 'inventory':
             await loadInventory();

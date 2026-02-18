@@ -159,6 +159,13 @@ function viewDeliveryDetails(id) {
                 noteContainer.style.display = 'none';
             }
 
+            // Update delete button
+            const deleteBtn = document.getElementById('btnDeleteDelivery');
+            if (deleteBtn) {
+                // Ensure the button calls deleteDelivery with the correct ID
+                deleteBtn.onclick = () => deleteDelivery(delivery.id);
+            }
+
             modal.classList.add('active');
         });
     });
@@ -344,6 +351,11 @@ async function deleteDelivery(id) {
     try {
         await db.remove('deliveries', id);
         showToast('Delivery deleted successfully', 'success');
+
+        // Close view modal if it's open (e.g. deleted from details view)
+        if (typeof closeViewDeliveryModal === 'function') {
+            closeViewDeliveryModal();
+        }
         await loadDeliveries();
 
         // Refresh dashboard stats if on dashboard tab

@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="css/styles.css?v=3.8">
     <link rel="stylesheet" href="css/admin.css?v=3.8">
     <link rel="stylesheet" href="css/mobile-no-zoom.css?v=3.8">
+    <link rel="stylesheet" href="css/recipes.css">
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="js/pagination.js"></script>
@@ -23,7 +24,7 @@
     <!-- iOS Cache Buster - Force reload if old version detected -->
     <script>
         (function () {
-            const CURRENT_VERSION = '3.8';
+            const CURRENT_VERSION = '3.9';
             const storedVersion = localStorage.getItem('admin_js_version');
 
             // If version mismatch or first load, clear everything and reload
@@ -88,6 +89,15 @@
                     <i class="ph ph-package nav-icon"></i>
                     <span>Products</span>
                 </div>
+                <div class="nav-item" data-tab="recipes">
+                    <i class="ph ph-chef-hat nav-icon"></i>
+                    <span>Recipes</span>
+                </div>
+                <div class="nav-item" data-tab="modifiers">
+                    <i class="ph ph-list-plus nav-icon"></i>
+                    <span>Modifiers</span>
+                </div>
+
                 <div class="nav-item" data-tab="inventory">
                     <i class="ph ph-clipboard-text nav-icon"></i>
                     <span>Inventory</span>
@@ -165,7 +175,8 @@
                         <div class="notifications-panel" id="notificationsPanel">
                             <div class="notifications-header">
                                 <h3>Notifications</h3>
-                                <button class="btn-clear-all" id="clearAllNotifications">Clear All</button>
+                                <button class="btn-clear-all" id="clearAllNotifications">Clear
+                                    All</button>
                             </div>
                             <div class="notifications-list" id="notificationsList">
                                 <div class="empty-notifications">
@@ -371,6 +382,71 @@
                     </div>
                 </div>
 
+                <!-- Recipes Tab -->
+                <div class="tabs" id="recipes-tab">
+                    <!-- Ingredients Section -->
+                    <div class="table-container"
+                        style="margin-bottom: 2rem; background: transparent; border: none; box-shadow: none; padding: 0;">
+                        <div class="table-header"
+                            style="background: white; padding: 1rem; border-radius: var(--radius-md); box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="ph ph-package" style="font-size: 1.25rem; color: var(--primary);"></i>
+                                <h3 style="margin: 0;">Ingredients Inventory</h3>
+                            </div>
+                            <div class="table-actions" style="flex: 1; justify-content: flex-end; min-width: 300px;">
+                                <input type="text" id="ingredientSearchInput" placeholder="Search ingredients..."
+                                    class="form-control" style="max-width: 100%; width: 100%; flex: 1;">
+                                <button class="btn btn-primary" onclick="showAddIngredientModal()"
+                                    style="white-space: nowrap;">
+                                    + Add Ingredient
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Responsive Grid/List -->
+                        <div id="ingredientsList"
+                            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">
+                            <!-- Dynamic Cards -->
+                        </div>
+                        <div id="ingredientsEmpty"
+                            style="display: none; text-align: center; padding: 3rem; color: var(--gray-500); background: white; border-radius: var(--radius-md);">
+                            No ingredients found.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modifiers Tab -->
+                <div class="tabs" id="modifiers-tab">
+                    <div class="table-container"
+                        style="margin-bottom: 2rem; background: transparent; border: none; box-shadow: none; padding: 0;">
+                        <div class="table-header"
+                            style="background: white; padding: 1rem; border-radius: var(--radius-md); box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="ph ph-list-plus" style="font-size: 1.25rem; color: var(--primary);"></i>
+                                <h3 style="margin: 0;">Modifiers & Extras</h3>
+                            </div>
+                            <div class="table-actions" style="flex: 1; justify-content: flex-end; min-width: 300px;">
+                                <input type="text" id="modifierSearchInput" placeholder="Search modifiers..."
+                                    class="form-control" style="max-width: 100%; width: 100%; flex: 1;">
+                                <button class="btn btn-primary" onclick="showAddModifierModal()"
+                                    style="white-space: nowrap;">
+                                    + Add Modifier Group
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Responsive Grid/List -->
+                        <div id="modifiersList"
+                            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1rem;">
+                            <!-- Dynamic Modifier Cards -->
+                        </div>
+                        <div id="modifiersEmpty"
+                            style="display: none; text-align: center; padding: 3rem; color: var(--gray-500); background: white; border-radius: var(--radius-md);">
+                            No modifiers found.
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Inventory Tab -->
                 <div class="tabs" id="inventory-tab">
                     <!-- Current Stock Overview -->
@@ -405,7 +481,8 @@
                                 </div>
                             </div>
                             <div class="stat-card" onclick="showInventoryListModal('out')" style="cursor: pointer;">
-                                <div class="stat-icon danger"><i class="ph ph-warning-octagon"></i></div>
+                                <div class="stat-icon danger"><i class="ph ph-warning-octagon"></i>
+                                </div>
                                 <div class="stat-info">
                                     <h3>Out of Stock</h3>
                                     <div class="stat-value" id="outOfStockCount">0</div>
@@ -491,7 +568,8 @@
                                 </thead>
                                 <tbody id="stockMovementsTable">
                                     <tr>
-                                        <td colspan="7" class="table-empty">Loading stock movements...</td>
+                                        <td colspan="7" class="table-empty">Loading stock movements...
+                                        </td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -607,7 +685,8 @@
                             <div class="stats-grid" style="margin-bottom: 20px;">
 
                                 <div class="stat-card">
-                                    <div class="stat-icon primary"><i class="ph ph-calendar-check"></i></div>
+                                    <div class="stat-icon primary"><i class="ph ph-calendar-check"></i>
+                                    </div>
                                     <div class="stat-info">
                                         <h3>TODAY COLLECTIBLES</h3>
                                         <div class="stat-value" id="todayCollectiblesAmount">₱0.00</div>
@@ -848,13 +927,15 @@
                                         <label for="systemName">POS System Name *</label>
                                         <input type="text" id="systemName" class="form-control"
                                             placeholder="e.g., My Store POS" required>
-                                        <small class="form-text">This name will appear on the login page</small>
+                                        <small class="form-text">This name will appear on the login
+                                            page</small>
                                     </div>
                                     <div class="form-group">
                                         <label for="systemDescription">System Description</label>
                                         <input type="text" id="systemDescription" class="form-control"
                                             placeholder="e.g., Point of Sale & Inventory Management">
-                                        <small class="form-text">Short description shown on login page</small>
+                                        <small class="form-text">Short description shown on login
+                                            page</small>
                                     </div>
                                     <div class="form-group">
                                         <label for="businessType">Business Type</label>
@@ -862,18 +943,22 @@
                                             <option value="retail">Retail Store (Default)</option>
                                             <option value="pharmacy">Pharmacy</option>
                                         </select>
-                                        <small class="form-text">Select your business type to enable specific features
-                                            (e.g., Pharmacy mode enables expiry dates & generic names).</small>
+                                        <small class="form-text">Select your business type to enable
+                                            specific features
+                                            (e.g., Pharmacy mode enables expiry dates & generic
+                                            names).</small>
                                     </div>
                                     <div class="form-group">
                                         <label for="adminEmail">Admin Email for Reports</label>
                                         <input type="email" id="adminEmail" class="form-control"
                                             placeholder="admin@example.com">
-                                        <small class="form-text"> Daily sales reports will be sent to this email.
+                                        <small class="form-text"> Daily sales reports will be sent to
+                                            this email.
                                             <button type="button" class="btn btn-sm btn-secondary"
                                                 style="margin-top: 5px; padding: 2px 8px; font-size: 0.75rem;"
                                                 onclick="sendManualYesterdayReport()">
-                                                <i class="ph ph-paper-plane-right"></i> Send Yesterday's Report Now
+                                                <i class="ph ph-paper-plane-right"></i> Send Yesterday's
+                                                Report Now
                                             </button>
                                         </small>
                                     </div>
@@ -893,14 +978,16 @@
                                         <label for="lowStockThreshold">Low Stock Threshold *</label>
                                         <input type="number" id="lowStockThreshold" class="form-control"
                                             placeholder="10" min="0" required>
-                                        <small class="form-text">Products with stock at or below this value will be
+                                        <small class="form-text">Products with stock at or below this
+                                            value will be
                                             marked as low stock</small>
                                     </div>
                                 </div>
 
                                 <!-- Save Button -->
                                 <div class="settings-actions">
-                                    <button type="submit" class="btn btn-primary">💾 Save Settings</button>
+                                    <button type="submit" class="btn btn-primary">💾 Save
+                                        Settings</button>
                                     <button type="button" class="btn btn-secondary" onclick="resetSettings()">🔄
                                         Reset
                                         to Default</button>
@@ -928,10 +1015,12 @@
                                             <input type="number" id="targetCollectiblesAmount" class="form-control"
                                                 placeholder="Enter correct amount" step="0.01">
                                             <button type="button" class="btn btn-primary"
-                                                onclick="applyCollectiblesCorrection()">Update Amount</button>
+                                                onclick="applyCollectiblesCorrection()">Update
+                                                Amount</button>
                                         </div>
                                         <small class="form-text">
-                                            This will create a "System Adjustment" record to force the total for
+                                            This will create a "System Adjustment" record to force the
+                                            total for
                                             strictly <b>today</b> to match your input.
                                         </small>
                                     </div>
@@ -942,11 +1031,13 @@
                                     <h4>App Maintenance</h4>
                                     <div class="form-group">
                                         <p style="font-size: 0.9rem; color: var(--gray-600); margin-bottom: 0.5rem;">
-                                            Use this if you are experiencing issues or not seeing the latest
+                                            Use this if you are experiencing issues or not seeing the
+                                            latest
                                             updates.
                                         </p>
                                         <button type="button" class="btn btn-warning" onclick="resetAppCache()">
-                                            <i class="ph ph-arrow-clockwise"></i> Reset App / Clear Cache
+                                            <i class="ph ph-arrow-clockwise"></i> Reset App / Clear
+                                            Cache
                                         </button>
                                     </div>
                                 </div>
@@ -959,7 +1050,8 @@
                             <div class="form-group">
                                 <p
                                     style="font-size: 0.9rem; color: var(--danger); margin-bottom: 0.5rem; font-weight: 500;">
-                                    This action will permanently delete ALL data (Products, Sales, History, Users).
+                                    This action will permanently delete ALL data (Products, Sales,
+                                    History, Users).
                                     Only your current admin account will remain.
                                 </p>
                                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
@@ -1025,8 +1117,92 @@
                             </datalist>
                         </div>
                         <div class="form-group">
-                            <label for="productPrice">Price * (Default)</label>
-                            <input type="number" id="productPrice" class="form-control" step="0.01" min="0" required>
+                            <label for="productStock">Initial Stock *</label>
+                            <input type="number" id="productStock" class="form-control" min="0" required>
+                        </div>
+                    </div>
+
+                    <!-- Smart Pricing Calculator -->
+                    <div
+                        style="margin-bottom: 1rem; border: 2px solid var(--primary); padding: 1.25rem; border-radius: var(--radius-md); background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);">
+                        <h4
+                            style="margin-bottom: 1rem; font-size: 1rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="ph ph-calculator"></i> Smart Pricing Calculator
+                        </h4>
+                        <small style="display: block; margin-bottom: 1rem; color: var(--gray-600); font-size: 0.85rem;">
+                            💡 Enter any 2 values and the 3rd will auto-calculate!
+                        </small>
+
+                        <div class="form-group">
+                            <label for="productCost" style="font-weight: 600; color: var(--dark);">Cost Price *</label>
+                            <div style="position: relative;">
+                                <span
+                                    style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--gray-500); font-weight: 600;">₱</span>
+                                <input type="number" id="productCost" class="form-control" step="0.01" min="0" required
+                                    style="padding-left: 28px; font-size: 1rem; font-weight: 600;" placeholder="0.00">
+                            </div>
+                            <small
+                                style="display: block; margin-top: 0.25rem; color: var(--gray-600); font-size: 0.75rem;">
+                                Your purchase/wholesale cost
+                            </small>
+                        </div>
+
+                        <div style="text-align: center; margin: 0.75rem 0; color: var(--gray-400);">
+                            <i class="ph ph-arrow-down" style="font-size: 1.5rem;"></i>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="productMarkup" style="font-weight: 600; color: var(--dark);">Markup Percentage
+                                *</label>
+                            <div style="position: relative;">
+                                <input type="number" id="productMarkup" class="form-control" step="0.01" min="0"
+                                    style="padding-right: 35px; font-size: 1rem; font-weight: 600;" placeholder="0.00">
+                                <span
+                                    style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--gray-500); font-weight: 600;">%</span>
+                            </div>
+                            <small
+                                style="display: block; margin-top: 0.25rem; color: var(--gray-600); font-size: 0.75rem;">
+                                Your profit margin percentage
+                            </small>
+                        </div>
+
+                        <div style="text-align: center; margin: 0.75rem 0; color: var(--gray-400);">
+                            <i class="ph ph-arrow-down" style="font-size: 1.5rem;"></i>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="productPrice" style="font-weight: 600; color: var(--dark);">Selling Price
+                                *</label>
+                            <div style="position: relative;">
+                                <span
+                                    style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--gray-500); font-weight: 600;">₱</span>
+                                <input type="number" id="productPrice" class="form-control" step="0.01" min="0" required
+                                    style="padding-left: 28px; font-size: 1rem; font-weight: 600;" placeholder="0.00">
+                            </div>
+                            <small
+                                style="display: block; margin-top: 0.25rem; color: var(--gray-600); font-size: 0.75rem;">
+                                Final price for customers
+                            </small>
+                        </div>
+
+                        <!-- Profit Display -->
+                        <div id="profitDisplay"
+                            style="margin-top: 1rem; padding: 0.75rem; background: white; border-radius: var(--radius-sm); border: 1px solid var(--gray-200); display: none;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-weight: 600; color: var(--gray-700); font-size: 0.9rem;">💰 Profit per
+                                    Unit:</span>
+                                <span id="profitAmount"
+                                    style="font-weight: 700; color: var(--success); font-size: 1.1rem;">₱0.00</span>
+                            </div>
+                        </div>
+
+                        <!-- Warning Display -->
+                        <div id="pricingWarning"
+                            style="margin-top: 0.75rem; padding: 0.75rem; background: #fef3c7; border-radius: var(--radius-sm); border: 1px solid #fbbf24; display: none;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="ph ph-warning" style="color: #f59e0b; font-size: 1.2rem;"></i>
+                                <span id="warningText" style="font-size: 0.85rem; color: #92400e;"></span>
+                            </div>
                         </div>
                     </div>
 
@@ -1041,6 +1217,58 @@
                         </div>
                     </div>
 
+                    <!-- Ingredient Recipe Management -->
+                    <div
+                        style="margin-bottom: 1rem; border: 2px solid var(--success); padding: 1rem; border-radius: var(--radius-md); background: #f0fdf4;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <h4
+                                    style="margin: 0; font-size: 1rem; font-weight: 700; color: #166534; display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="ph ph-chef-hat"></i> Recipe / Ingredients
+                                </h4>
+                                <label class="switch" style="transform: scale(0.8);">
+                                    <input type="checkbox" id="enableRecipeToggle" onchange="toggleRecipeConfig()">
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                            <button type="button" id="btnAddIngredient" class="btn btn-sm btn-success"
+                                onclick="addIngredientRow()" style="display: none;">
+                                + Add Ingredient
+                            </button>
+                        </div>
+
+                        <div id="recipeConfigContainer" style="display: none;">
+                            <div style="margin-bottom: 1rem;">
+                                <div id="recipeIngredientsList"
+                                    style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                    <!-- Dynamic rows -->
+                                </div>
+                                <div id="recipeEmptyState"
+                                    style="text-align: center; padding: 1.5rem; color: var(--gray-500); background: white; border: 1px dashed var(--gray-300); border-radius: var(--radius-sm);">
+                                    No ingredients linked.
+                                </div>
+                            </div>
+
+                            <!-- Cost Analysis -->
+                            <div
+                                style="background: white; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--success-light);">
+                                <div
+                                    style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: var(--gray-600); font-size: 0.9rem;">
+                                    <span>Recipe Cost:</span>
+                                    <span id="recipeTotalCost"
+                                        style="font-weight: 600; color: var(--dark);">₱0.00</span>
+                                </div>
+                                <div
+                                    style="display: flex; justify-content: space-between; font-size: 0.95rem; font-weight: 600; padding-top: 0.5rem; border-top: 1px dashed var(--gray-200);">
+                                    <span>Profit Margin:</span>
+                                    <span id="recipeProfit" style="color: var(--success);">₱0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alternative Prices -->
                     <div
                         style="margin-bottom: 1rem; border: 1px solid var(--gray-200); padding: 1rem; border-radius: var(--radius-md);">
                         <h4 style="margin-bottom: 0.5rem; font-size: 0.9rem; font-weight: 600; color: var(--gray-700);">
@@ -1063,16 +1291,6 @@
                             </div>
                             <button type="button" class="btn btn-secondary btn-sm" onclick="addAlternativePrice()"
                                 style="height: 38px;">Add Price</button>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="productCost">Cost *</label>
-                            <input type="number" id="productCost" class="form-control" step="0.01" min="0" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="productStock">Initial Stock *</label>
-                            <input type="number" id="productStock" class="form-control" min="0" required>
                         </div>
                     </div>
                     <div class="form-group">
@@ -1301,7 +1519,8 @@
                         <div style="font-size: 0.85rem; color: var(--gray-600); margin-bottom: 0.25rem;">Amount Paid
                         </div>
                         <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);"
-                            id="viewDeliveryAmount">₱0.00</div>
+                            id="viewDeliveryAmount">₱0.00
+                        </div>
                     </div>
                     <div style="padding: 1rem; background: var(--light); border-radius: var(--radius-md);">
                         <div style="font-size: 0.85rem; color: var(--gray-600); margin-bottom: 0.25rem;">Added By</div>
@@ -1318,39 +1537,248 @@
                         <div style="font-size: 0.75rem; color: var(--gray-500); margin-bottom: 0.25rem;">Delivery ID
                         </div>
                         <div style="font-size: 0.85rem; color: var(--gray-600); font-family: monospace;"
-                            id="viewDeliveryId">-</div>
+                            id="viewDeliveryId">-
+                        </div>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
+                <button class="btn btn-danger" id="btnDeleteDelivery" onclick="deleteDelivery()">
+                    <i class="ph ph-trash"></i> Delete
+                </button>
                 <button class="btn btn-secondary" onclick="closeViewDeliveryModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Ingredient Modal -->
+    <div class="modal" id="ingredientModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="ingredientModalTitle">Add Ingredient</h2>
+                <button class="modal-close" onclick="closeIngredientModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="ingredientForm">
+                    <input type="hidden" id="ingredientId">
+                    <div class="form-group">
+                        <label for="ingredientName">Name *</label>
+                        <input type="text" id="ingredientName" class="form-control" required
+                            placeholder="e.g. Beef Patty">
+                    </div>
+                    <div class="form-group">
+                        <label for="ingredientUnit">Unit of Measurement *</label>
+                        <select id="ingredientUnit" class="form-control" required>
+                            <option value="pieces">pieces</option>
+                            <option value="grams">grams (g)</option>
+                            <option value="kg">kilograms (kg)</option>
+                            <option value="ml">milliliters (ml)</option>
+                            <option value="liters">liters (L)</option>
+                            <option value="cups">cups</option>
+                            <option value="tbsp">tablespoons (tbsp)</option>
+                            <option value="tsp">teaspoons (tsp)</option>
+                            <option value="oz">ounces (oz)</option>
+                            <option value="lb">pounds (lb)</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="ingredientStock">Current Stock *</label>
+                            <input type="number" id="ingredientStock" class="form-control" min="0" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ingredientCost">Cost per Unit (₱) *</label>
+                            <input type="number" id="ingredientCost" class="form-control" min="0" step="0.01" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeIngredientModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveIngredient()">Save Ingredient</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Link Recipe Modal -->
+    <div class="modal" id="recipeModal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2 id="recipeModalTitle">Link Recipe to Product</h2>
+                <button class="modal-close" onclick="closeRecipeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Select Product *</label>
+                    <div class="searchable-select" id="recipeProductSelect">
+                        <div class="select-header" onclick="toggleSearchableSelect('recipeProductSelect')">
+                            <input type="text" class="select-search-input" id="recipeProductSearch"
+                                placeholder="Search Product..." autocomplete="off">
+                            <i class="ph ph-caret-down"></i>
+                        </div>
+                        <div class="select-options" id="recipeProductOptions"></div>
+                        <input type="hidden" id="recipeProductId" required>
+                    </div>
+                </div>
+
+                <div style="margin: 1.5rem 0; border: 1px solid var(--gray-200); border-radius: 8px; overflow: hidden;">
+                    <div
+                        style="background: var(--gray-50); padding: 0.75rem 1rem; border-bottom: 1px solid var(--gray-200); display: flex; justify-content: space-between; align-items: center;">
+                        <h4 style="margin: 0;">Ingredients List</h4>
+                        <button class="btn btn-sm btn-primary" onclick="addIngredientRow()">
+                            + Add Ingredient
+                        </button>
+                    </div>
+                    <div style="padding: 1rem;">
+                        <table class="data-table" style="margin: 0;">
+                            <thead>
+                                <tr>
+                                    <th>Ingredient</th>
+                                    <th style="width: 120px;">Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Est. Cost</th>
+                                    <th style="width: 50px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="recipeIngredientsTable">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                        <div id="recipeEmptyState" style="text-align: center; padding: 2rem; color: var(--gray-500);">
+                            No ingredients added yet. Click "+ Add Ingredient" to start.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recipe Summary Card -->
+                <div
+                    style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); padding: 1rem; border-radius: 8px; border: 1px solid #bbf7d0;">
+                    <h4 style="margin: 0 0 0.5rem 0; color: #166534;"><i class="ph ph-receipt"></i> Cost Analysis</h4>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                        <span>Total Recipe Cost:</span>
+                        <span id="recipeTotalCost" style="font-weight: bold;">₱0.00</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                        <span>Selling Price:</span>
+                        <span id="recipeSellingPrice">Select a product...</span>
+                    </div>
+                    <div
+                        style="display: flex; justify-content: space-between; border-top: 1px dashed #86efac; padding-top: 0.5rem; margin-top: 0.5rem;">
+                        <span>Est. Profit:</span>
+                        <span id="recipeProfit" style="font-weight: bold; color: #166534;">₱0.00</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" id="btnDeleteRecipe" onclick="deleteRecipe()"
+                    style="display: none; margin-right: auto;">
+                    Remove Recipe
+                </button>
+                <button class="btn btn-secondary" onclick="closeRecipeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveRecipe()">Save Recipe</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modifier Modal -->
+    <div class="modal" id="modifierModal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2 id="modifierModalTitle">Add Modifier Group</h2>
+                <button class="modal-close" onclick="closeModifierModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="modifierForm">
+                    <input type="hidden" id="modifierId">
+
+                    <div class="form-group">
+                        <label for="modifierName">Group Name *</label>
+                        <input type="text" id="modifierName" class="form-control"
+                            placeholder="e.g. Size, Toppings, Sugar Level" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Selection Type</label>
+                        <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                            <label class="radio-card" style="flex: 1; cursor: pointer;">
+                                <input type="radio" name="modifierType" value="single" checked
+                                    onchange="updateModifierTypeUI()">
+                                <div
+                                    style="padding: 0.75rem; border: 1px solid var(--gray-300); border-radius: 8px; text-align: center;">
+                                    <i class="ph ph-check-circle"
+                                        style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--primary);"></i>
+                                    <div style="font-weight: 600;">Single Select</div>
+                                    <small style="color: var(--gray-500);">Radio buttons (Only one)</small>
+                                </div>
+                            </label>
+                            <label class="radio-card" style="flex: 1; cursor: pointer;">
+                                <input type="radio" name="modifierType" value="multiple"
+                                    onchange="updateModifierTypeUI()">
+                                <div
+                                    style="padding: 0.75rem; border: 1px solid var(--gray-300); border-radius: 8px; text-align: center;">
+                                    <i class="ph ph-checks"
+                                        style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--success);"></i>
+                                    <div style="font-weight: 600;">Multi Select</div>
+                                    <small style="color: var(--gray-500);">Checkboxes (Choose many)</small>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="maxSelectionDev" style="display: none;">
+                        <label for="modifierMaxSelections">Max Selections (Optional)</label>
+                        <input type="number" id="modifierMaxSelections" class="form-control" min="0"
+                            placeholder="Leave empty for unlimited">
+                    </div>
+
+                    <div style="margin-top: 1.5rem; border-top: 1px dashed var(--gray-300); padding-top: 1rem;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <label style="margin: 0;">Options / Variants</label>
+                            <button type="button" class="btn btn-sm btn-secondary" onclick="addModifierOptionRow()">+
+                                Add Option</button>
+                        </div>
+
+                        <div id="modifierOptionsList" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <!-- Dynamic Rows -->
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" id="btnDeleteModifier" onclick="deleteModifier()"
+                    style="display: none; margin-right: auto;">Delete</button>
+                <button class="btn btn-secondary" onclick="closeModifierModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveModifier()">Save Modifier</button>
             </div>
         </div>
     </div>
 
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script src="js/email-service.js"></script>
-    <script type="module" src="js/offline-db.js"></script>
+    <script type="module" src="js/offline-db.js?v=4.1"></script>
     <script src="js/mobile-stability.js"></script>
-    <script src="js/auth.js"></script>
-    <script src="js/utils.js"></script>
-    <script src="js/admin/dashboard-charts.js"></script>
-    <script src="js/admin.js?v=3.8"></script>
-    <script src="js/admin/time-range.js"></script>
-    <script src="js/admin/products.js"></script>
-    <script src="js/admin/inventory.js"></script>
-    <script src="js/admin/sales.js"></script>
-    <script src="js/admin/daily-collections.js"></script>
-    <script src="js/admin/expenses.js"></script>
-    <script src="js/admin/deliveries.js"></script>
-    <script src="js/admin/reports.js"></script>
-    <script src="js/admin/users.js"></script>
-    <script src="js/admin/collectibles.js"></script>
-    <script src="js/admin/settings.js"></script>
-    <script src="js/admin/store-switcher.js"></script>
-    <script src="js/admin/notifications.js"></script>
+    <script src="js/auth.js?v=4.1"></script>
+    <script src="js/utils.js?v=4.1"></script>
+    <script src="js/admin/dashboard-charts.js?v=4.1"></script>
+    <script src="js/admin.js?v=4.1"></script>
+    <script src="js/admin/time-range.js?v=4.1"></script>
+    <script src="js/admin/products.js?v=4.1"></script>
+    <script src="js/admin/recipes.js?v=4.1"></script>
+    <script src="js/admin/modifiers.js?v=4.1"></script>
+    <script src="js/admin/inventory.js?v=4.1"></script>
+    <script src="js/admin/sales.js?v=4.1"></script>
+    <script src="js/admin/daily-collections.js?v=4.1"></script>
+    <script src="js/admin/expenses.js?v=4.1"></script>
+    <script src="js/admin/deliveries.js?v=4.1"></script>
+    <script src="js/admin/reports.js?v=4.1"></script>
+    <script src="js/admin/users.js?v=4.1"></script>
+    <script src="js/admin/collectibles.js?v=4.1"></script>
+    <script src="js/admin/settings.js?v=4.1"></script>
+    <script src="js/admin/store-switcher.js?v=4.1"></script>
+    <script src="js/admin/notifications.js?v=4.1"></script>
     <script src="js/tawk-to.js"></script>
-    <script src="js/pull-to-refresh.js?v=3.8"></script>
+    <script src="js/pull-to-refresh.js?v=4.1"></script>
 </body>
 
 </html>

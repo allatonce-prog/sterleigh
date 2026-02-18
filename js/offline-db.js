@@ -32,8 +32,8 @@ const firebaseConfig = {
 // ---------------------------------------------------------
 // Local IndexedDB Wrapper
 // ---------------------------------------------------------
-const DB_NAME = 'POSDatabase_v3'; // Bump version for safety
-const DB_VERSION = 6; // Incremented for deliveries
+const DB_NAME = 'POSDatabase_v5'; // Force fresh DB creation (again) to fix missing modifiers
+const DB_VERSION = 1; // Reset version for new DB
 
 class LocalDB {
     constructor() {
@@ -123,13 +123,36 @@ class LocalDB {
                     store.createIndex('status', 'status', { unique: false }); // unread, read
                 }
 
-                // Deliveries (NEW for delivery expense tracking)
+                // Deliveries
                 if (!db.objectStoreNames.contains('deliveries')) {
                     const store = db.createObjectStore('deliveries', { keyPath: 'id' });
                     store.createIndex('date', 'date', { unique: false });
                     store.createIndex('month', 'month', { unique: false });
                     store.createIndex('storeId', 'storeId', { unique: false });
                     store.createIndex('cashier', 'cashier', { unique: false });
+                    store.createIndex('syncStatus', 'syncStatus', { unique: false });
+                }
+
+                // Ingredients (NEW)
+                if (!db.objectStoreNames.contains('ingredients')) {
+                    const store = db.createObjectStore('ingredients', { keyPath: 'id' });
+                    store.createIndex('name', 'name', { unique: false });
+                    store.createIndex('storeId', 'storeId', { unique: false });
+                    store.createIndex('syncStatus', 'syncStatus', { unique: false });
+                }
+
+                // Recipes (NEW)
+                if (!db.objectStoreNames.contains('recipes')) {
+                    const store = db.createObjectStore('recipes', { keyPath: 'id' });
+                    store.createIndex('productId', 'productId', { unique: false });
+                    store.createIndex('storeId', 'storeId', { unique: false });
+                    store.createIndex('syncStatus', 'syncStatus', { unique: false });
+                }
+
+                // Modifiers (NEW)
+                if (!db.objectStoreNames.contains('modifiers')) {
+                    const store = db.createObjectStore('modifiers', { keyPath: 'id' });
+                    store.createIndex('storeId', 'storeId', { unique: false });
                     store.createIndex('syncStatus', 'syncStatus', { unique: false });
                 }
             };
@@ -179,12 +202,31 @@ class LocalDB {
 
     async getPendingSync(storeName) {
         return new Promise((resolve, reject) => {
-            const tx = this.db.transaction([storeName], 'readonly');
-            const store = tx.objectStore(storeName);
-            const index = store.index('syncStatus');
-            const request = index.getAll('pending');
-            request.onsuccess = () => resolve(request.result);
-            request.onerror = () => reject(request.error);
+            if (!this.db) {
+                resolve([]);
+                return;
+            }
+
+            // Check if store exists in current DB connection
+            if (!this.db.objectStoreNames.contains(storeName)) {
+                // If checking sync for a store that doesn't exist, just return empty
+                // This happens during initial migration or version mismatches
+                console.warn(`LocalDB: getPendingSync called for non-existent store '${storeName}'`);
+                resolve([]);
+                return;
+            }
+
+            try {
+                const tx = this.db.transaction([storeName], 'readonly');
+                const store = tx.objectStore(storeName);
+                const index = store.index('syncStatus');
+                const request = index.getAll('pending');
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            } catch (error) {
+                console.error(`LocalDB: Error accessing '${storeName}' for sync:`, error);
+                resolve([]);
+            }
         });
     }
 }
@@ -494,7 +536,7 @@ class OfflineDB {
 
     async syncPendingData() {
         console.log("🔄 Starting Sync...");
-        const collections = ['products', 'transactions'];
+        const collections = ['products', 'transactions', 'ingredients', 'recipes', 'modifiers'];
         let syncCount = 0;
 
         for (const col of collections) {

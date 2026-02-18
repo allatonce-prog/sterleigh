@@ -103,6 +103,33 @@ service cloud.firestore {
       allow update: if resource.data.storeId == request.resource.data.storeId;
       allow delete: if resource.data.storeId != null;
     }
+
+    // Ingredients - NEW RULE FOR INGREDIENTS
+    match /ingredients/{ingredientId} {
+      allow read: if resource.data.storeId != null;
+      allow create: if request.resource.data.storeId != null 
+                    && isValidStoreAccess(request.resource.data.storeId);
+      allow update: if resource.data.storeId == request.resource.data.storeId;
+      allow delete: if resource.data.storeId != null;
+    }
+
+    // Recipes - NEW RULE FOR RECIPES
+    match /recipes/{recipeId} {
+      allow read: if resource.data.storeId != null;
+      allow create: if request.resource.data.storeId != null 
+                    && isValidStoreAccess(request.resource.data.storeId);
+      allow update: if resource.data.storeId == request.resource.data.storeId;
+      allow delete: if resource.data.storeId != null;
+    }
+
+    // Modifiers - NEW RULE FOR MODIFIERS
+    match /modifiers/{modifierId} {
+      allow read: if resource.data.storeId != null;
+      allow create: if request.resource.data.storeId != null 
+                    && isValidStoreAccess(request.resource.data.storeId);
+      allow update: if resource.data.storeId == request.resource.data.storeId;
+      allow delete: if resource.data.storeId != null;
+    }
     
     // SyncQueue - NEW RULE FOR SYNC QUEUE
     match /syncQueue/{queueId} {

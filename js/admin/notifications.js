@@ -152,6 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
             case 'stock_out': return 'ph-minus-circle';
             case 'low_stock': return 'ph-warning-octagon';
             case 'product_update': return 'ph-pencil-simple';
+            case 'delivery': return 'ph-truck';
             default: return 'ph-bell';
         }
     }

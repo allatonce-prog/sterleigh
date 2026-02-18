@@ -324,7 +324,30 @@ async function saveDelivery() {
             createdAt: new Date().toISOString()
         };
 
-        await db.add('deliveries', delivery);
+        const deliveryId = await db.add('deliveries', delivery);
+
+        // Real-time notification
+        try {
+            if (typeof db.notify === 'function') {
+                const adminName = auth.getCurrentUser()?.name || auth.getCurrentUser()?.username || 'Admin';
+                const formattedAmount = typeof formatCurrency === 'function' ? formatCurrency(amount) : `₱${amount.toFixed(2)}`;
+
+                await db.notify(
+                    'delivery',
+                    'New Delivery Added',
+                    `${adminName} added a delivery expense of ${formattedAmount}`,
+                    {
+                        deliveryId: deliveryId,
+                        user: adminName,
+                        amount: amount,
+                        action: 'add'
+                    }
+                );
+            }
+        } catch (notifError) {
+            console.warn('Notification skipped:', notifError);
+            // Continue execution, don't block main flow
+        }
 
         showToast('Delivery expense added successfully', 'success');
         closeAddDeliveryModal();

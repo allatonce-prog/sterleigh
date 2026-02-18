@@ -239,9 +239,20 @@ async function viewTransaction(id) {
           <div class="item-info">
             <span class="item-name">${escapeHtml(item.name)}</span>
             <span class="item-meta">${formatCurrency(item.price)} × ${item.quantity}</span>
+            ${(item.modifiers && Array.isArray(item.modifiers) && item.modifiers.length > 0) ? `
+              <div class="item-modifiers" style="margin-top: 6px; padding: 6px; background-color: var(--gray-50); border-radius: 6px; border: 1px solid var(--gray-100);">
+                <div style="font-size: 0.75rem; font-weight: 700; color: var(--gray-500); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;">Extras</div>
+                ${item.modifiers.map(m => `
+                  <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--gray-700); margin-bottom: 2px;">
+                      <span>+ ${escapeHtml(m.name || 'Unknown')} ${m.quantity > 1 ? `<strong style="color: var(--primary);">(x${m.quantity})</strong>` : ''}</span>
+                      <span style="font-weight: 500;">${formatCurrency((m.price || 0) * (m.quantity || 1))}</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
           </div>
           <div class="item-total">
-            ${formatCurrency(item.subtotal)}
+            ${formatCurrency(item.subtotal || ((item.price + (item.modifiers ? item.modifiers.reduce((s, m) => s + (m.price * (m.quantity || 1)), 0) : 0)) * item.quantity))}
           </div>
         </div>
       `).join('')}

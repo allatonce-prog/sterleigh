@@ -1,7 +1,9 @@
 // Cashier functionality
 let products = [];
 let cart = [];
+let modifiers = []; // Global modifiers list
 let categories = new Set(['all']);
+let currentEditingCartItemIndex = null; // Track which item is being modified
 
 // Initialize
 document.addEventListener('DOMContentLoaded', async () => {
@@ -242,11 +244,15 @@ window.deleteHeldOrder = function (id) {
 // Load products types with recipe support
 async function loadProducts() {
     // Fetch all necessary data
-    const [allProducts, allRecipes, allIngredients] = await Promise.all([
+    const [allProducts, allRecipes, allIngredients, allModifiers] = await Promise.all([
         db.getAll('products'),
         db.getAll('recipes'),
-        db.getAll('ingredients')
+        db.getAll('ingredients'),
+        db.getAll('modifiers')
     ]);
+
+    modifiers = allModifiers || [];
+    console.log('Loaded modifiers:', modifiers.length);
 
     // Process products to update stock based on recipes
     products = allProducts.map(product => {
@@ -386,7 +392,8 @@ function addToCart(product) {
     } else {
         cart.push({
             ...product,
-            quantity: 1
+            quantity: 1,
+            modifiers: [] // Initialize empty modifiers
         });
     }
 
@@ -474,7 +481,7 @@ function updateCart() {
       </div>
     `;
     } else {
-        cartItemsContainer.innerHTML = cart.map(item => `
+        cartItemsContainer.innerHTML = cart.map((item, index) => `
       <div class="cart-item-wrapper" data-product-id="${item.id}">
         <div class="cart-item-delete-bg">
           <i class="ph ph-trash"></i>
@@ -485,13 +492,24 @@ function updateCart() {
             ${item.image ? `<img src="${item.image}" alt="${item.name}">` : '📦'}
           </div>
           <div class="cart-item-info">
-            <div class="cart-item-name">${escapeHtml(item.name)}</div>
-            <div class="cart-item-price">
-              ${formatCurrency(item.price)} × ${item.quantity}
-               ${item.alternativePrices && item.alternativePrices.length > 0 ?
-                `<button class="btn btn-sm btn-outline-primary" style="padding: 2px 8px; margin-left: 8px; font-size: 0.9rem;" onclick="event.stopPropagation(); showPriceSelector('${item.id}')" title="Change Price">🏷️</button>`
+              <div class="cart-item-name">
+                  ${escapeHtml(item.name)}
+                  ${item.modifiers && item.modifiers.length > 0 ?
+                `<div class="cart-item-modifiers" style="font-size: 0.75rem; color: var(--primary); margin-top: 2px;">
+                          ${item.modifiers.map(m => `+ ${m.name} ${m.quantity > 1 ? `(x${m.quantity})` : ''}`).join(', ')}
+                      </div>`
                 : ''}
-            </div>
+              </div>
+              <div class="cart-item-price">
+                ${formatCurrency((item.price + (item.modifiers ? item.modifiers.reduce((sum, m) => sum + (m.price * (m.quantity || 1)), 0) : 0)))} × ${item.quantity}
+                 
+                 <div style="display: inline-flex; gap: 4px; margin-left: 8px;">
+                    ${item.alternativePrices && item.alternativePrices.length > 0 ?
+                `<button class="btn btn-sm btn-outline-primary" style="padding: 2px 8px; font-size: 0.9rem;" onclick="event.stopPropagation(); showPriceSelector('${item.id}')" title="Change Price">🏷️</button>`
+                : ''}
+                    <button class="btn btn-sm btn-outline-secondary" style="padding: 2px 8px; font-size: 0.9rem;" onclick="event.stopPropagation(); showModifiersModal('${item.id}', ${index})" title="Add Modifiers">📝</button>
+                 </div>
+              </div>
             <div class="cart-item-controls">
               <button class="qty-btn" onclick="event.stopPropagation(); updateQuantity('${item.id}', -1)">−</button>
               <input 
@@ -515,8 +533,12 @@ function updateCart() {
         initializeSwipeToDelete();
     }
 
-    // Update totals
-    const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    // Update totals (include modifiers)
+    const subtotal = cart.reduce((sum, item) => {
+        const itemPrice = item.price;
+        const modifiersPrice = item.modifiers ? item.modifiers.reduce((mSum, m) => mSum + (m.price * (m.quantity || 1)), 0) : 0;
+        return sum + ((itemPrice + modifiersPrice) * item.quantity);
+    }, 0);
     const tax = 0; // Tax removed
     const total = subtotal + tax;
 
@@ -787,7 +809,8 @@ async function completeTransaction() {
                 name: item.name,
                 price: item.price,
                 quantity: item.quantity,
-                subtotal: item.price * item.quantity
+                modifiers: item.modifiers || [],
+                subtotal: (item.price + (item.modifiers ? item.modifiers.reduce((s, m) => s + (m.price * (m.quantity || 1)), 0) : 0)) * item.quantity
             })),
             subtotal: parseFloat(document.getElementById('subtotal').textContent.replace(/[₱,]/g, '')),
             tax: 0,
@@ -801,15 +824,24 @@ async function completeTransaction() {
 
         // Pre-fetch recipes and ingredients if any product has a recipe
         // This optimization prevents N+1 queries inside the loop
+        // Check if we need to load recipes or ingredients
         const productsWithRecipe = cart.filter(item => item.hasRecipe || (products.find(p => p.id === item.id) || {}).hasRecipe);
+        const hasModifiersWithIngredients = cart.some(item => item.modifiers && item.modifiers.some(m => m.ingredientId));
+
         let allRecipes = [];
         let allIngredients = [];
 
-        if (productsWithRecipe.length > 0) {
-            [allRecipes, allIngredients] = await Promise.all([
-                db.getAll('recipes'),
-                db.getAll('ingredients')
-            ]);
+        if (productsWithRecipe.length > 0 || hasModifiersWithIngredients) {
+            const promises = [db.getAll('ingredients')];
+            if (productsWithRecipe.length > 0) {
+                promises.push(db.getAll('recipes'));
+            }
+
+            const results = await Promise.all(promises);
+            allIngredients = results[0];
+            if (productsWithRecipe.length > 0) {
+                allRecipes = results[1];
+            }
         }
 
         // Update product stock and record movements
@@ -864,6 +896,43 @@ async function completeTransaction() {
                     stockAfter: product.stock,
                     unitPrice: item.price
                 });
+            }
+
+            // DEDUCT MODIFIER INGREDIENTS
+            if (item.modifiers && item.modifiers.length > 0) {
+                for (const mod of item.modifiers) {
+                    if (mod.ingredientId) {
+                        // Find in pre-fetched list or fetch individually if missed (fallback)
+                        let ingredient = allIngredients.find(i => i.id === mod.ingredientId);
+                        if (!ingredient) {
+                            ingredient = await db.get('ingredients', mod.ingredientId);
+                        }
+
+                        if (ingredient) {
+                            const modQty = mod.quantity || 1;
+                            const qtyToDeduct = item.quantity * modQty;
+                            const ingStockBefore = ingredient.stock;
+
+                            ingredient.stock -= qtyToDeduct;
+                            await db.update('ingredients', ingredient);
+
+                            // Record Ingredient Usage for Modifier
+                            await db.add('stockMovements', {
+                                productId: item.id,
+                                modifierName: mod.name,
+                                ingredientId: ingredient.id,
+                                type: 'out',
+                                quantity: qtyToDeduct,
+                                reason: `Modifier Used - Sale ${formatTransactionId(transactionId)}`,
+                                date: new Date().toISOString(),
+                                user: auth.getCurrentUser().username,
+                                stockBefore: ingStockBefore,
+                                stockAfter: ingredient.stock,
+                                unitPrice: ingredient.cost || 0
+                            });
+                        }
+                    }
+                }
             }
         }
 
@@ -1579,12 +1648,12 @@ function showPriceSelector(itemId) {
     if (!item || !item.alternativePrices || item.alternativePrices.length === 0) return;
 
     // Create modal if not exists
-    let modal = document.getElementById('priceSelectorModal');
-    if (!modal) {
-        modal = document.createElement('div');
-        modal.id = 'priceSelectorModal';
-        modal.className = 'modal';
-        modal.innerHTML = `
+    let priceModal = document.getElementById('priceSelectorModal');
+    if (!priceModal) {
+        priceModal = document.createElement('div');
+        priceModal.id = 'priceSelectorModal';
+        priceModal.className = 'modal';
+        priceModal.innerHTML = `
             <div class="modal-content" style="max-width: 400px;">
                 <div class="modal-header">
                     <h2>Select Price</h2>
@@ -1595,10 +1664,10 @@ function showPriceSelector(itemId) {
                 </div>
             </div>
         `;
-        document.body.appendChild(modal);
+        document.body.appendChild(priceModal);
 
         // Close on outside click
-        modal.addEventListener('click', (e) => {
+        priceModal.addEventListener('click', (e) => {
             if (e.target.id === 'priceSelectorModal') closePriceSelector();
         });
     }
@@ -1645,24 +1714,311 @@ function showPriceSelector(itemId) {
         list.appendChild(btn);
     });
 
-    modal.classList.add('active');
-    document.body.classList.add('modal-open');
+    const modal = document.getElementById('priceSelectorModal');
+    if (modal) {
+        modal.classList.add('active');
+        modal.style.display = 'flex';
+        document.body.classList.add('modal-open');
+    }
 }
 
 function closePriceSelector() {
     const modal = document.getElementById('priceSelectorModal');
     if (modal) {
         modal.classList.remove('active');
+        modal.style.display = 'none';
         document.body.classList.remove('modal-open');
     }
 }
 
 function selectItemPrice(itemId, price) {
     const item = cart.find(i => i.id === itemId);
-    if (item) {
-        item.price = parseFloat(price);
-        updateCart();
-        showToast('Price updated', 'success');
-    }
+    if (!item) return;
+
+    item.price = parseFloat(price);
+    updateCart();
     closePriceSelector();
+    showToast('Price updated', 'success');
 }
+
+
+// ---------------------------------------------------------
+// Modifiers Modal Functionality
+// ---------------------------------------------------------
+
+window.showModifiersModal = function (productId, cartIndex) {
+    const item = cart[cartIndex];
+    if (!item) return;
+
+    currentEditingCartItemIndex = cartIndex;
+    const modal = document.getElementById('modifiersModal');
+    const title = document.getElementById('modifiersModalTitle');
+    const list = document.getElementById('modifiersList');
+
+    if (!modal || !list) return;
+
+    title.textContent = `Extras for ${item.name}`;
+    list.innerHTML = '';
+
+    // Filter modifiers relevant to this store
+    const user = auth.getCurrentUser();
+
+    // Safety check: Filter out nulls or malformed modifiers
+    const validModifiers = modifiers.filter(m => m && m.name && m.id);
+
+    // Filter by storeId if present (modifiers without storeId are treated as global or manual)
+    const storeModifiers = validModifiers.filter(m => !m.storeId || m.storeId === user.storeId);
+
+    if (storeModifiers.length === 0) {
+        list.innerHTML = `
+            <div style="text-align: center; color: var(--gray-500); padding: 2rem;">
+                <p>No modifiers available.</p>
+                <small>Go to Admin > Modifiers to add some.</small>
+            </div>
+        `;
+    } else {
+        // Sort modifiers by name
+        storeModifiers.sort((a, b) => a.name.localeCompare(b.name));
+
+        const searchInput = document.getElementById('modifierSearch');
+        if (searchInput) {
+            searchInput.value = '';
+            searchInput.onclick = (e) => e.stopPropagation(); // prevent modal close
+            searchInput.oninput = (e) => {
+                const term = e.target.value.toLowerCase();
+                const groups = list.querySelectorAll('.modifier-group');
+
+                groups.forEach(group => {
+                    const groupName = group.querySelector('h4').textContent.toLowerCase();
+                    const options = group.querySelectorAll('.modifier-option-container');
+                    let hasVisibleOption = false;
+
+                    options.forEach(opt => {
+                        // The name is in the first span inside the first div
+                        const nameSpan = opt.querySelector('span'); // Gets the first span which is name
+                        const optName = nameSpan ? nameSpan.textContent.toLowerCase() : '';
+
+                        if (term === '' || groupName.includes(term) || optName.includes(term)) {
+                            opt.style.display = 'flex';
+                            hasVisibleOption = true;
+                        } else {
+                            opt.style.display = 'none';
+                        }
+                    });
+
+                    group.style.display = hasVisibleOption ? 'block' : 'none';
+                });
+            };
+        }
+
+        storeModifiers.forEach(group => {
+            const groupDiv = document.createElement('div');
+            groupDiv.className = 'modifier-group';
+            groupDiv.style.border = '1px solid var(--gray-200)';
+            groupDiv.style.borderRadius = '8px';
+            groupDiv.style.padding = '1rem';
+
+            // Group Header
+            const header = document.createElement('div');
+            header.style.marginBottom = '0.5rem';
+            header.innerHTML = `
+                <h4 style="margin: 0; color: var(--dark); font-size: 1rem;">${escapeHtml(group.name)}</h4>
+                <div style="font-size: 0.8rem; color: var(--gray-500);">
+                    ${group.type === 'multiple' ?
+                    (group.maxSelections ? `Select up to ${group.maxSelections}` : 'Select multiple') :
+                    'Select one'}
+                </div>
+            `;
+            groupDiv.appendChild(header);
+
+            // Options Container
+            const optionsDiv = document.createElement('div');
+            optionsDiv.style.display = 'flex';
+            optionsDiv.style.flexDirection = 'column';
+            optionsDiv.style.gap = '0.5rem';
+
+            // Check currently selected modifiers for this item
+            const currentModifiers = item.modifiers || [];
+
+            if (group.options && group.options.length > 0) {
+                group.options.forEach(opt => {
+                    const isSelected = currentModifiers.some(m => m.name === opt.name && m.price === opt.price);
+                    const selectedMod = currentModifiers.find(m => m.name === opt.name && m.price === opt.price);
+                    const currentQty = selectedMod ? (selectedMod.quantity || 1) : 1;
+
+                    // Construct unique value for the input
+                    const optionValue = `${opt.name}::${opt.price}::${opt.ingredientId || ''}`;
+                    const inputType = group.type === 'multiple' ? 'checkbox' : 'radio';
+                    const inputName = `modifier_group_${group.id}`;
+
+                    const label = document.createElement('div');
+                    label.style.display = 'flex';
+                    label.style.flexDirection = 'column';
+                    label.style.padding = '0.5rem';
+                    label.style.borderRadius = '6px';
+                    label.style.cursor = 'pointer';
+                    label.style.background = isSelected ? 'var(--primary-light)' : 'var(--gray-50)';
+                    label.className = 'modifier-option-container';
+                    label.onclick = (e) => {
+                        e.stopPropagation();
+                        if (!e.target.closest('.modifier-qty-controls')) {
+                            const input = label.querySelector('input.modifier-input');
+                            if (input) {
+                                if (input.type === 'checkbox') input.click();
+                                else if (input.type === 'radio' && !input.checked) input.click();
+                            }
+                        }
+                    };
+
+                    const mainRow = document.createElement('div');
+                    mainRow.style.display = 'flex';
+                    mainRow.style.alignItems = 'center';
+                    mainRow.style.justifyContent = 'space-between';
+                    mainRow.style.width = '100%';
+
+                    mainRow.innerHTML = `
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <input type="${inputType}" 
+                                   name="${inputName}" 
+                                   value="${optionValue.replace(/"/g, '&quot;')}"
+                                   ${isSelected ? 'checked' : ''}
+                                   data-group-id="${group.id}"
+                                   data-max="${group.maxSelections || 999}"
+                                   class="modifier-input"
+                                   style="width: 18px; height: 18px; accent-color: var(--primary);">
+                            <span style="font-weight: 500;">${escapeHtml(opt.name)}</span>
+                        </div>
+                        <span style="font-weight: 600; color: var(--primary); font-size: 0.9rem;">
+                            +${formatCurrency(opt.price)}
+                        </span>
+                    `;
+
+                    label.appendChild(mainRow);
+
+                    // Quantity Controls
+                    const qtyControls = document.createElement('div');
+                    qtyControls.className = 'modifier-qty-controls';
+                    qtyControls.style.display = isSelected ? 'flex' : 'none';
+                    qtyControls.style.alignItems = 'center';
+                    qtyControls.style.gap = '0.5rem';
+                    qtyControls.style.marginTop = '0.5rem';
+                    qtyControls.style.paddingLeft = '2.2rem';
+
+                    qtyControls.innerHTML = `
+                         <button type="button" class="btn btn-sm btn-outline-secondary" style="padding: 2px 8px;" onclick="updateModifierQty(this, -1)">-</button>
+                         <input type="number" class="modifier-qty-input" value="${currentQty}" min="1" max="99" style="width: 40px; text-align: center; padding: 2px; border: 1px solid var(--gray-300); border-radius: 4px;" onclick="event.stopPropagation()">
+                         <button type="button" class="btn btn-sm btn-outline-secondary" style="padding: 2px 8px;" onclick="updateModifierQty(this, 1)">+</button>
+                    `;
+
+                    label.appendChild(qtyControls);
+
+                    // Input Listener
+                    const input = mainRow.querySelector('input');
+                    input.onclick = (e) => e.stopPropagation();
+
+                    input.addEventListener('change', () => {
+                        if (input.checked) {
+                            if (inputType === 'radio') {
+                                const allContainers = optionsDiv.querySelectorAll('.modifier-option-container');
+                                allContainers.forEach(div => {
+                                    div.style.background = 'var(--gray-50)';
+                                    div.querySelector('.modifier-qty-controls').style.display = 'none';
+                                });
+                            }
+                            label.style.background = 'var(--primary-light)';
+                            qtyControls.style.display = 'flex';
+                        } else {
+                            label.style.background = 'var(--gray-50)';
+                            qtyControls.style.display = 'none';
+                            qtyControls.querySelector('input').value = 1;
+                        }
+
+                        if (inputType === 'checkbox' && group.maxSelections) {
+                            const checked = optionsDiv.querySelectorAll(`input[name="${inputName}"]:checked`);
+                            if (checked.length > group.maxSelections) {
+                                input.checked = false;
+                                label.style.background = 'var(--gray-50)';
+                                qtyControls.style.display = 'none';
+                                showToast(`Maximum ${group.maxSelections} selections allowed for ${group.name}`, 'warning');
+                            }
+                        }
+                    });
+
+                    optionsDiv.appendChild(label);
+                });
+            } else {
+                optionsDiv.innerHTML = '<div style="font-style: italic; color: var(--gray-400);">No options in this group</div>';
+            }
+
+            groupDiv.appendChild(optionsDiv);
+            list.appendChild(groupDiv);
+        });
+    }
+
+    modal.classList.add('active');
+    document.body.classList.add('modal-open');
+};
+
+window.closeModifiersModal = function () {
+    const modal = document.getElementById('modifiersModal');
+    if (modal) {
+        modal.classList.remove('active');
+        document.body.classList.remove('modal-open');
+    }
+    currentEditingCartItemIndex = null;
+};
+
+// Helper to update modifier quantity in modal
+window.updateModifierQty = function (btn, change) {
+    if (window.event) window.event.stopPropagation();
+
+    const input = btn.parentElement.querySelector('input');
+    let val = parseInt(input.value) || 1;
+    val += change;
+    if (val < 1) val = 1;
+    if (val > 99) val = 99;
+    input.value = val;
+};
+
+window.saveModifiersToCart = function () {
+    if (currentEditingCartItemIndex === null || !cart[currentEditingCartItemIndex]) return;
+
+    const modal = document.getElementById('modifiersModal');
+    // Find containers where input is checked
+    const selectedContainers = modal.querySelectorAll('.modifier-option-container');
+
+    const newModifiers = [];
+
+    selectedContainers.forEach(container => {
+        const input = container.querySelector('input.modifier-input');
+        if (input && input.checked) {
+            const qtyInput = container.querySelector('.modifier-qty-input');
+            const quantity = qtyInput ? (parseInt(qtyInput.value) || 1) : 1;
+
+            const parts = input.value.split('::');
+            if (parts.length >= 2) {
+                const name = parts[0];
+                const price = parseFloat(parts[1]) || 0;
+                const ingredientId = parts[2] || null;
+
+                newModifiers.push({
+                    name: name,
+                    price: price,
+                    ingredientId: ingredientId,
+                    quantity: quantity
+                });
+            }
+        }
+    });
+
+    // Update cart item
+    cart[currentEditingCartItemIndex].modifiers = newModifiers;
+
+    // Refresh Cart UI
+    updateCart();
+
+    // Close modal
+    closeModifiersModal();
+    showToast('Modifiers updated', 'success');
+};
+

@@ -2082,3 +2082,21 @@ body.dark-mode .toast.undo-toast {
         margin-left: 12px;
     }
 }
+
+/* Modifiers Modal Fixes */
+.modifier-option-label,
+.modifier-option-container {
+    user-select: none;
+    /* Prevent text selection */
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Ensure modal content doesn't trigger close when clicking inside */
+.modal-content {
+    cursor: default;
+}
+
+.modal {
+    cursor: pointer;
+    /* Suggests clicking outside closes it */
+}

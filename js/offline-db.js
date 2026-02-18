@@ -32,7 +32,7 @@ const firebaseConfig = {
 // ---------------------------------------------------------
 // Local IndexedDB Wrapper
 // ---------------------------------------------------------
-const DB_NAME = 'POSDatabase_v5'; // Force fresh DB creation (again) to fix missing modifiers
+const DB_NAME = 'POSDatabase_v6'; // Force fresh DB creation (again) to fix missing modifiers
 const DB_VERSION = 1; // Reset version for new DB
 
 class LocalDB {
@@ -567,6 +567,7 @@ class OfflineDB {
 
     async refreshCollectionFromCloud(collectionName, storeId) {
         try {
+            console.log(`Refreshing ${collectionName} for store: ${storeId}`);
             const colRef = collection(this.firestore, collectionName);
             let q = query(colRef, where('storeId', '==', storeId));
 
@@ -575,6 +576,8 @@ class OfflineDB {
             }
 
             const snap = await getDocs(q);
+            console.log(`Cloud Query Result (${collectionName}): ${snap.size} docs found`);
+
             const cloudItems = snap.docs.map(d => ({ id: d.id, ...d.data(), syncStatus: 'synced' }));
 
             // Batch save to local
@@ -582,8 +585,10 @@ class OfflineDB {
                 await this.local.put(collectionName, item);
             }
             console.log(`Updated local cache for ${collectionName}: ${cloudItems.length} items`);
+            return cloudItems;
         } catch (e) {
             console.warn("Background refresh failed:", e);
+            throw e;
         }
     }
 

@@ -26,16 +26,38 @@ document.addEventListener('DOMContentLoaded', () => {
 async function loadModifiers() {
     showLoading('Loading modifiers...');
     try {
-        const modifiers = await db.getAll('modifiers');
-        allModifiers = modifiers || [];
+        console.log("Fetching modifiers...");
+        let modifiers = [];
 
-        console.log('Modifiers:', allModifiers.length);
+        // 1. Try to get fresh from cloud if online
+        if (db && db.isOnline) {
+            console.log("Online: Fetching from cloud...");
+            try {
+                // Use the explicit refresh method which we know works
+                if (typeof db.refreshCollectionFromCloud === 'function') {
+                    // Force a refresh based on current store
+                    await db.refreshCollectionFromCloud('modifiers', db.getCurrentStoreId());
+                }
+                // Then get from local which is now updated
+                modifiers = await db.getAll('modifiers');
+            } catch (e) {
+                console.warn("Cloud fetch failed, falling back to local", e);
+                modifiers = await db.getAll('modifiers');
+            }
+        } else {
+            // 2. Offline: Get from local
+            console.log("Offline: Fetching from local DB...");
+            modifiers = await db.getAll('modifiers');
+        }
+
+        allModifiers = modifiers || [];
+        console.log('Modifiers loaded:', allModifiers.length, allModifiers);
 
         renderModifiersList();
 
     } catch (error) {
         console.error('Error loading modifier data:', error);
-        showToast('Failed to load modifiers', 'error');
+        showToast('Failed to load modifiers: ' + error.message, 'error');
     } finally {
         hideLoading();
     }
@@ -346,7 +368,7 @@ window.saveModifier = async function () {
             name,
             type,
             options,
-            storeId: typeof currentStoreId !== 'undefined' ? currentStoreId : 'default_store',
+            storeId: db.getCurrentStoreId(),
             updatedAt: new Date().toISOString()
         };
 

@@ -58,12 +58,29 @@
     }
 }
 
+@media (min-width: 1025px) {
+    body {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+    }
+}
+
 .cashier-layout {
     display: flex;
     height: 100vh;
     background: transparent;
     overflow: hidden;
     touch-action: pan-x pan-y;
+}
+
+@media (min-width: 1025px) {
+    .cashier-layout {
+        height: auto;
+        flex: 1;
+        min-height: 0;
+    }
 }
 
 /* Header */
@@ -1637,8 +1654,9 @@ body.dark-mode .toast.undo-toast {
     opacity: 0.3;
 }
 
-/* Mobile Cart Bar (Hidden by default) */
-.mobile-cart-bar {
+/* Mobile Cart Elements (Hidden by default on desktop) */
+.mobile-cart-bar,
+.mobile-cart-close {
     display: none;
 }
 

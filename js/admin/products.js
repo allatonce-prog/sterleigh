@@ -2,6 +2,58 @@
 let editingProductId = null;
 const productsPaginator = new PaginationManager(5);
 
+// -----------------------------------------------
+// Stock Mode Toggle Helpers
+// -----------------------------------------------
+window.setStockMode = function (mode) {
+    const modeInput = document.getElementById('productStockMode');
+    const stockInput = document.getElementById('productStock');
+    const panelStock = document.getElementById('panelStockBased');
+    const panelAvail = document.getElementById('panelAvailabilityBased');
+    const btnStock = document.getElementById('btnStockBased');
+    const btnAvail = document.getElementById('btnAvailabilityBased');
+
+    if (!modeInput) return;
+    modeInput.value = mode;
+
+    if (mode === 'stock') {
+        // Active styles
+        btnStock.style.background = 'var(--primary)';
+        btnStock.style.color = 'white';
+        btnStock.style.boxShadow = '0 2px 6px rgba(99,102,241,0.3)';
+        btnAvail.style.background = 'transparent';
+        btnAvail.style.color = 'var(--gray-600)';
+        btnAvail.style.boxShadow = 'none';
+        // Panels
+        panelStock.style.display = 'block';
+        panelAvail.style.display = 'none';
+        // Re-enable required
+        if (stockInput) { stockInput.required = true; stockInput.disabled = false; }
+    } else {
+        // Active styles
+        btnAvail.style.background = 'var(--primary)';
+        btnAvail.style.color = 'white';
+        btnAvail.style.boxShadow = '0 2px 6px rgba(99,102,241,0.3)';
+        btnStock.style.background = 'transparent';
+        btnStock.style.color = 'var(--gray-600)';
+        btnStock.style.boxShadow = 'none';
+        // Panels
+        panelStock.style.display = 'none';
+        panelAvail.style.display = 'block';
+        // Disable required so form can submit
+        if (stockInput) { stockInput.required = false; stockInput.value = 0; stockInput.disabled = true; }
+        updateAvailabilityLabel();
+    }
+};
+
+window.updateAvailabilityLabel = function () {
+    const cb = document.getElementById('productAvailability');
+    const lbl = document.getElementById('availabilityLabel');
+    if (!cb || !lbl) return;
+    lbl.textContent = cb.checked ? 'Available' : 'Not Available';
+    lbl.style.color = cb.checked ? 'var(--success)' : 'var(--danger)';
+};
+
 // Populate category dropdown with existing categories
 async function populateCategoryList() {
     try {
@@ -88,37 +140,14 @@ async function loadProducts() {
     tbody.innerHTML = displayProducts.map(product => {
         let stockHtml = '';
 
-        // CHECK RECIPE AVAILABILITY
-        if (product.hasRecipe) {
-            const recipe = allRecipes.find(r => r.productId === product.id);
-            if (recipe) {
-                // Calculate max makeable
-                let maxPossible = Infinity;
-
-                recipe.ingredients.forEach(item => {
-                    const ing = allIngredients.find(i => i.id === item.ingredientId);
-                    if (ing) {
-                        const qtyNeeded = parseFloat(item.quantity) || 0;
-                        if (qtyNeeded > 0) {
-                            const possible = Math.floor((parseFloat(ing.stock) || 0) / qtyNeeded);
-                            if (possible < maxPossible) maxPossible = possible;
-                        }
-                    }
-                });
-
-                if (maxPossible === Infinity) maxPossible = 0;
-
-                if (maxPossible > 0) {
-                    stockHtml = `<span class="badge badge-success" style="background-color: var(--success); color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.85rem;">Available (${maxPossible})</span>`;
-                } else {
-                    stockHtml = `<span class="badge badge-danger" style="background-color: var(--danger); color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.85rem;">Not Available</span>`;
-                }
-            } else {
-                // Has flag but no recipe found
-                stockHtml = `<span class="badge badge-warning" style="background-color: var(--warning); color: #854d0e; padding: 2px 8px; border-radius: 12px; font-size: 0.85rem;">Top Empty</span>`;
-            }
+        // AVAILABILITY MODE takes priority over recipe/stock
+        if (product.stockMode === 'availability') {
+            const avail = product.isAvailable !== false;
+            stockHtml = avail
+                ? `<span style="background-color: var(--success); color: white; padding: 2px 10px; border-radius: 12px; font-size: 0.85rem; font-weight: 600;">Available</span>`
+                : `<span style="background-color: var(--danger); color: white; padding: 2px 10px; border-radius: 12px; font-size: 0.85rem; font-weight: 600;">Not Available</span>`;
         } else {
-            // NORMAL STOCK
+            // NORMAL STOCK-BASED
             const isLowStock = product.stock <= lowStockThreshold;
             const stockStyle = isLowStock
                 ? 'background-color: var(--danger); color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.85rem;'
@@ -386,6 +415,11 @@ function showAddProductModal() {
         toggleRecipeConfig(); // Hide section
     }
 
+    // Reset stock mode to 'stock' (default)
+    setStockMode('stock');
+    const availCb = document.getElementById('productAvailability');
+    if (availCb) availCb.checked = true;
+
     loadIngredients().then(() => {
         renderRecipeIngredientRows();
     });
@@ -476,6 +510,17 @@ async function editProduct(id) {
         renderRecipeIngredientRows();
     });
 
+    // Restore stock mode
+    const savedMode = product.stockMode || 'stock';
+    setStockMode(savedMode);
+    if (savedMode === 'availability') {
+        const availCb = document.getElementById('productAvailability');
+        if (availCb) {
+            availCb.checked = product.isAvailable !== false; // default true
+            updateAvailabilityLabel();
+        }
+    }
+
     // Show delete button for existing products
     const deleteBtn = document.getElementById('btnDeleteProduct');
     if (deleteBtn) deleteBtn.style.display = 'block';
@@ -542,18 +587,31 @@ async function saveProduct() {
     const price = parseFloat(document.getElementById('productPrice').value);
     const cost = parseFloat(document.getElementById('productCost').value);
     const markup = parseFloat(document.getElementById('productMarkup').value) || 0;
-    const stock = parseInt(document.getElementById('productStock').value);
     const expiryDate = document.getElementById('productExpiry').value;
     const batchNumber = document.getElementById('productBatch').value.trim();
     const description = document.getElementById('productDescription').value.trim();
+    // NOTE: stock is read AFTER stockMode is determined (below)
 
-    // Validation
-    if (!sku || !name || !category || isNaN(price) || isNaN(cost) || isNaN(stock)) {
+    // Read stock mode FIRST (before reading stock value)
+    const stockMode = document.getElementById('productStockMode')?.value || 'stock';
+    const availCbEl = document.getElementById('productAvailability');
+    const isAvailable = stockMode === 'availability'
+        ? (availCbEl ? availCbEl.checked : true)
+        : true;
+
+    // Read stock — when field is disabled (availability mode) value is '', default to 0
+    const stockRaw = document.getElementById('productStock').value;
+    const stock = stockMode === 'availability' ? 0 : (parseInt(stockRaw) || 0);
+
+    console.log('[saveProduct] stockMode:', stockMode, '| isAvailable:', isAvailable, '| stock:', stock);
+
+    // Validation (relax stock requirement in availability mode)
+    if (!sku || !name || !category || isNaN(price) || isNaN(cost) || (stockMode === 'stock' && isNaN(stock))) {
         showToast('Please fill in all required fields', 'warning');
         return;
     }
 
-    if (price < 0 || cost < 0 || stock < 0) {
+    if (price < 0 || cost < 0 || (stockMode === 'stock' && stock < 0)) {
         showToast('Values cannot be negative', 'warning');
         return;
     }
@@ -573,7 +631,9 @@ async function saveProduct() {
             product.price = price;
             product.cost = cost;
             product.markup = markup;
-            product.stock = stock;
+            product.stock = stockMode === 'stock' ? stock : 0;
+            product.stockMode = stockMode;
+            product.isAvailable = isAvailable;
             product.expiryDate = expiryDate;
             product.batchNumber = batchNumber;
             product.description = description;
@@ -649,8 +709,8 @@ async function saveProduct() {
                 }
             }
 
-            // Record stock movement if stock changed
-            if (oldStock !== stock) {
+            // Record stock movement if stock changed (skip for availability-mode)
+            if (stockMode === 'stock' && oldStock !== stock) {
                 const diff = stock - oldStock;
                 await db.add('stockMovements', {
                     productId: product.id,
@@ -714,11 +774,9 @@ async function saveProduct() {
                 price,
                 cost,
                 markup,
-                stock, // Logic: if recipe, stock is calculated, but original stock might be useful? For now, we trust the input.
-                // Actually, if recipe, stock is calculated on load. But we might want to store 0 or some base value.
-                // The user inputs 'Initial Stock', we save it. `loadProducts` overwrites it in UI if recipe.
-                // Wait, if hasRecipe, we might want to ignore manual stock? 
-                // Let's keep manual stock as is, but UI overrides.
+                stock: stockMode === 'stock' ? stock : 0,
+                stockMode,
+                isAvailable,
                 expiryDate,
                 batchNumber,
                 description,

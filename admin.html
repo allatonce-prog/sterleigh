@@ -152,7 +152,10 @@
                             📍 Store Name</p>
                     </div>
                 </div>
-
+                <button class="sidebar-logout" onclick="auth.logout()">
+                    <i class="ph ph-sign-out"></i>
+                    Logout
+                </button>
             </div>
         </aside>
 
@@ -1117,8 +1120,50 @@
                             </datalist>
                         </div>
                         <div class="form-group">
-                            <label for="productStock">Initial Stock *</label>
-                            <input type="number" id="productStock" class="form-control" min="0" required>
+                            <!-- Stock Mode Toggle -->
+                            <label
+                                style="font-weight: 600; color: var(--dark); margin-bottom: 0.5rem; display: block;">Stock
+                                Type</label>
+                            <div id="stockModeToggle"
+                                style="display: flex; background: var(--gray-100); border-radius: 10px; padding: 4px; gap: 4px; margin-bottom: 0.85rem;">
+                                <button type="button" id="btnStockBased" onclick="setStockMode('stock')"
+                                    style="flex: 1; padding: 0.45rem 0.5rem; border: none; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; transition: all 0.2s; background: var(--primary); color: white; box-shadow: 0 2px 6px rgba(99,102,241,0.3);">
+                                    <i class="ph ph-stack"></i> Stock-Based
+                                </button>
+                                <button type="button" id="btnAvailabilityBased" onclick="setStockMode('availability')"
+                                    style="flex: 1; padding: 0.45rem 0.5rem; border: none; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; transition: all 0.2s; background: transparent; color: var(--gray-600);">
+                                    <i class="ph ph-toggle-right"></i> Available / N/A
+                                </button>
+                            </div>
+                            <input type="hidden" id="productStockMode" value="stock">
+
+                            <!-- Stock-Based Panel -->
+                            <div id="panelStockBased">
+                                <label for="productStock" style="font-size: 0.85rem; color: var(--gray-600);">Quantity
+                                    *</label>
+                                <input type="number" id="productStock" class="form-control" min="0" required
+                                    placeholder="0">
+                                <small style="color: var(--gray-500); font-size: 0.75rem;">Deducts automatically on
+                                    every sale.</small>
+                            </div>
+
+                            <!-- Availability-Based Panel -->
+                            <div id="panelAvailabilityBased" style="display: none;">
+                                <div
+                                    style="display: flex; align-items: center; justify-content: space-between; background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 0.85rem 1rem;">
+                                    <div>
+                                        <div style="font-weight: 600; color: var(--dark); font-size: 0.9rem;"
+                                            id="availabilityLabel">Available</div>
+                                        <div style="font-size: 0.75rem; color: var(--gray-500);">Customers can order
+                                            this item</div>
+                                    </div>
+                                    <label class="avail-switch">
+                                        <input type="checkbox" id="productAvailability" checked
+                                            onchange="updateAvailabilityLabel()">
+                                        <span class="avail-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
                         </div>
                     </div>
 

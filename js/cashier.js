@@ -254,33 +254,9 @@ async function loadProducts() {
     modifiers = allModifiers || [];
     console.log('Loaded modifiers:', modifiers.length);
 
-    // Process products to update stock based on recipes
-    products = allProducts.map(product => {
-        if (product.hasRecipe) {
-            const recipe = allRecipes.find(r => r.productId === product.id);
-            if (recipe) {
-                let maxPossible = Infinity;
-
-                recipe.ingredients.forEach(item => {
-                    const ing = allIngredients.find(i => i.id === item.ingredientId);
-                    if (ing) {
-                        const qtyNeeded = parseFloat(item.quantity) || 0;
-                        if (qtyNeeded > 0) {
-                            const possible = Math.floor((parseFloat(ing.stock) || 0) / qtyNeeded);
-                            if (possible < maxPossible) maxPossible = possible; // Limit by scarcest ingredient
-                        }
-                    }
-                });
-
-                if (maxPossible === Infinity) maxPossible = 0;
-
-                // Overwrite stock with calculated availability
-                // We keep original stock in _originalStock if needed, but for POS logic 'stock' is what matters
-                return { ...product, stock: maxPossible, isRecipeProduct: true };
-            }
-        }
-        return product;
-    });
+    // Recipe-based auto-calculation has been removed per request.
+    // We now just use the base product stock or availability mode logic.
+    products = allProducts;
 
     // Extract categories
     categories = new Set(['all']);
@@ -292,6 +268,14 @@ async function loadProducts() {
 
     renderCategoryFilters();
     renderProducts(products);
+}
+
+// Helper — is a product currently orderable?
+function isProductAvailable(product) {
+    if (product.stockMode === 'availability') {
+        return product.isAvailable !== false; // true by default
+    }
+    return product.stock > 0; // stock-based
 }
 
 // Render category filters
@@ -346,8 +330,17 @@ function renderProducts(productsToRender) {
         card.className = 'product-card';
         card.onclick = () => addToCart(product);
 
-        const stockClass = product.stock <= lowStockThreshold ? 'low' : '';
-        const stockText = product.stock > 0 ? `${product.stock} in stock` : 'Out of stock';
+        const available = isProductAvailable(product);
+
+        // Stock label
+        let stockText, stockClass;
+        if (product.stockMode === 'availability') {
+            stockText = available ? 'Available' : 'Not Available';
+            stockClass = available ? '' : 'low';
+        } else {
+            stockClass = product.stock <= lowStockThreshold ? 'low' : '';
+            stockText = product.stock > 0 ? `${product.stock} in stock` : 'Out of stock';
+        }
 
         card.innerHTML = `
       <div class="product-image">
@@ -361,11 +354,14 @@ function renderProducts(productsToRender) {
       </div>
     `;
 
-        // Disable if out of stock
-        if (product.stock <= 0) {
+        // Disable if not available
+        if (!available) {
             card.style.opacity = '0.5';
             card.style.cursor = 'not-allowed';
-            card.onclick = () => showToast('Product out of stock', 'warning');
+            card.onclick = () => showToast(
+                product.stockMode === 'availability' ? 'Item is not available' : 'Product out of stock',
+                'warning'
+            );
         }
 
         grid.appendChild(card);
@@ -374,8 +370,11 @@ function renderProducts(productsToRender) {
 
 // Add to cart
 function addToCart(product) {
-    if (product.stock <= 0) {
-        showToast('Product out of stock', 'warning');
+    if (!isProductAvailable(product)) {
+        showToast(
+            product.stockMode === 'availability' ? 'Item is not available' : 'Product out of stock',
+            'warning'
+        );
         return;
     }
 
@@ -383,8 +382,8 @@ function addToCart(product) {
     const existingItem = cart.find(item => item.id === product.id);
 
     if (existingItem) {
-        // Check if we can add more
-        if (existingItem.quantity >= product.stock) {
+        // For stock-based items cap at available stock; availability-based items have no cap
+        if (product.stockMode !== 'availability' && existingItem.quantity >= product.stock) {
             showToast('Cannot add more than available stock', 'warning');
             return;
         }
@@ -408,13 +407,13 @@ function updateQuantity(productId, change) {
 
     const newQuantity = item.quantity + change;
 
-    // Check bounds
     if (newQuantity <= 0) {
         removeFromCart(productId);
         return;
     }
 
-    if (newQuantity > item.stock) {
+    // Only cap by stock for stock-based items
+    if (item.stockMode !== 'availability' && newQuantity > item.stock) {
         showToast('Cannot exceed available stock', 'warning');
         return;
     }
@@ -435,7 +434,8 @@ function setQuantity(productId, quantity) {
         return;
     }
 
-    if (qty > item.stock) {
+    // Only cap by stock for stock-based items
+    if (item.stockMode !== 'availability' && qty > item.stock) {
         showToast('Cannot exceed available stock', 'warning');
         item.quantity = item.stock;
     } else {

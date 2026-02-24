@@ -139,11 +139,24 @@
     --nav-active-bg: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%);
 }
 
+.mobile-menu-toggle,
+.mobile-logout {
+    display: none;
+}
+
 .admin-layout {
     display: flex;
     min-height: 100vh;
     background: var(--admin-bg);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.admin-main {
+    flex: 1;
+    width: calc(100% - var(--admin-sidebar-width));
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
 }
 
 /* Premium Sidebar */
@@ -162,6 +175,24 @@
     z-index: 100;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Custom Scrollbar for Sidebar */
+.admin-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.admin-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
 }
 
 .admin-logo {
@@ -196,7 +227,8 @@
 
 .admin-nav {
     flex: 1;
-    padding: 2rem 1rem;
+    padding: 2rem 0.5rem;
+    /* Reduced horizontal padding to fit the scrollbar better */
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -282,6 +314,35 @@
     color: #64748b;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+}
+
+.sidebar-logout {
+    margin-top: 1rem;
+    width: 100%;
+    padding: 0.75rem;
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.sidebar-logout i {
+    font-size: 1.25rem;
+}
+
+.sidebar-logout:hover {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.1);
 }
 
 /* Modern Header */
@@ -3228,4 +3289,51 @@ textarea.form-control {
         text-align: center;
         margin-top: 0.5rem;
     }
+}
+
+/* =============================================
+   Stock Mode Toggle (Availability Switch)
+   ============================================= */
+.avail-switch {
+    position: relative;
+    display: inline-block;
+    width: 52px;
+    height: 28px;
+    flex-shrink: 0;
+}
+
+.avail-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.avail-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: var(--gray-300);
+    border-radius: 34px;
+    transition: background 0.2s;
+}
+
+.avail-slider::before {
+    content: '';
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    left: 4px;
+    bottom: 4px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.avail-switch input:checked+.avail-slider {
+    background: #10b981;
+}
+
+.avail-switch input:checked+.avail-slider::before {
+    transform: translateX(24px);
 }

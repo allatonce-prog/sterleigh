@@ -860,7 +860,7 @@ async function completeTransaction() {
                         const qtyToDeduct = (parseFloat(ingItem.quantity) || 0) * item.quantity;
                         const ingStockBefore = ingredient.stock;
 
-                        ingredient.stock -= qtyToDeduct;
+                        ingredient.stock = Math.max(0, ingredient.stock - qtyToDeduct);
                         await db.update('ingredients', ingredient);
 
                         // Record Ingredient Usage (Optional but good for tracking)
@@ -882,7 +882,7 @@ async function completeTransaction() {
             } else {
                 // NORMAL PRODUCT DEDUCTION (Skip for availability-mode products)
                 if (product.stockMode !== 'availability') {
-                    product.stock -= item.quantity;
+                    product.stock = Math.max(0, product.stock - item.quantity);
                     await db.update('products', product);
 
                     // Record stock movement with unit price
@@ -915,7 +915,7 @@ async function completeTransaction() {
                             const qtyToDeduct = item.quantity * modQty;
                             const ingStockBefore = ingredient.stock;
 
-                            ingredient.stock -= qtyToDeduct;
+                            ingredient.stock = Math.max(0, ingredient.stock - qtyToDeduct);
                             await db.update('ingredients', ingredient);
 
                             // Record Ingredient Usage for Modifier

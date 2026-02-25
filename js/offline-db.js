@@ -32,7 +32,7 @@ const firebaseConfig = {
 // ---------------------------------------------------------
 // Local IndexedDB Wrapper
 // ---------------------------------------------------------
-const DB_NAME = 'POSDatabase_v6'; // Force fresh DB creation (again) to fix missing modifiers
+const DB_NAME = 'POSDatabase_v7'; // Force fresh DB creation (again) to fix missing modifiers
 const DB_VERSION = 1; // Reset version for new DB
 
 class LocalDB {
@@ -153,6 +153,15 @@ class LocalDB {
                 if (!db.objectStoreNames.contains('modifiers')) {
                     const store = db.createObjectStore('modifiers', { keyPath: 'id' });
                     store.createIndex('storeId', 'storeId', { unique: false });
+                    store.createIndex('syncStatus', 'syncStatus', { unique: false });
+                }
+
+                // Salaries (NEW)
+                if (!db.objectStoreNames.contains('salaries')) {
+                    const store = db.createObjectStore('salaries', { keyPath: 'id' });
+                    store.createIndex('date', 'date', { unique: false });
+                    store.createIndex('storeId', 'storeId', { unique: false });
+                    store.createIndex('cashier', 'cashier', { unique: false });
                     store.createIndex('syncStatus', 'syncStatus', { unique: false });
                 }
             };
@@ -536,7 +545,7 @@ class OfflineDB {
 
     async syncPendingData() {
         console.log("🔄 Starting Sync...");
-        const collections = ['products', 'transactions', 'ingredients', 'recipes', 'modifiers'];
+        const collections = ['products', 'transactions', 'ingredients', 'recipes', 'modifiers', 'salaries'];
         let syncCount = 0;
 
         for (const col of collections) {

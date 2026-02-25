@@ -281,6 +281,7 @@ async function switchTab(tab) {
         sales: 'Sales Records',
         collections: 'Daily Collections',
         expenses: 'Expenses Tracking',
+        salaries: 'Staff Salaries',
         collectibles: 'Collectibles Monitoring',
         reports: 'Reports & Analytics',
         users: 'User Management',
@@ -404,6 +405,9 @@ async function loadTabContent(tab) {
             break;
         case 'expenses':
             await loadExpenses();
+            break;
+        case 'salaries':
+            await loadSalaries();
             break;
         case 'deliveries':
             await loadDeliveries();

@@ -124,6 +124,11 @@
                     <i class="ph ph-money nav-icon"></i>
                     <span>Expenses</span>
                 </div>
+                <!-- Salaries Tab -->
+                <div class="nav-item" data-tab="salaries">
+                    <i class="ph ph-wallet nav-icon"></i>
+                    <span>Salaries</span>
+                </div>
                 <div class="nav-item" data-tab="deliveries">
                     <i class="ph ph-truck nav-icon"></i>
                     <span>Deliveries</span>
@@ -749,6 +754,67 @@
                             <tbody id="expensesTable">
                                 <tr>
                                     <td colspan="4" class="table-empty">Loading expenses...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Salaries Tab -->
+                <div class="tabs" id="salaries-tab">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>💼 Staff Salaries</h3>
+                            <div class="table-actions"
+                                style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                                <div id="salariesPeriodLabel"
+                                    style="font-weight: 600; color: var(--dark); margin-right: 0.5rem;">
+                                    This Month
+                                </div>
+                                <input type="month" id="salariesMonthFilter" class="form-control"
+                                    style="max-width: 150px;" onchange="filterSalariesByMonth()">
+                                <button class="btn btn-primary" onclick="showAddSalaryModal()">
+                                    <i class="ph ph-plus"></i> Add
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Stats Cards -->
+                        <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 20px;">
+                            <div class="stat-card">
+                                <div class="stat-icon warning">
+                                    <i class="ph ph-wallet"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3>Total Salaries (Month)</h3>
+                                    <div class="stat-value" id="monthSalariesTotal">₱0.00</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon primary">
+                                    <i class="ph ph-users"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <h3>Staff Paid</h3>
+                                    <div class="stat-value" id="monthSalariesCount">0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Salaries List -->
+                        <table class="data-table" style="border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th>Date Paid</th>
+                                    <th>Staff Name</th>
+                                    <th>Role / Description</th>
+                                    <th>Amount</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="salariesTable">
+                                <tr>
+                                    <td colspan="5" class="table-empty">Loading salaries...</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -1509,6 +1575,85 @@
         </div>
     </div>
 
+    <!-- Add Salary Modal -->
+    <div id="addSalaryModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>💼 Add Staff Salary</h2>
+                <button class="modal-close" onclick="closeAddSalaryModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="addSalaryForm">
+                    <div class="form-group">
+                        <label for="salaryStaffName">Staff Name *</label>
+                        <input type="text" id="salaryStaffName" class="form-control" placeholder="Enter staff name"
+                            required autofocus>
+                    </div>
+                    <div class="form-group">
+                        <label for="salaryRole">Role / Description *</label>
+                        <input type="text" id="salaryRole" class="form-control" placeholder="e.g. Cashier, Chef"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="salaryAmount">Amount Paid *</label>
+                        <input type="number" id="salaryAmount" class="form-control" placeholder="Enter amount" min="0"
+                            step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="salaryDate">Date Paid & Time</label>
+                        <input type="datetime-local" id="salaryDate" class="form-control" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeAddSalaryModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveSalary()">
+                    <i class="ph ph-check"></i> Save Salary
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Salary Modal -->
+    <div id="editSalaryModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>💼 Edit Staff Salary</h2>
+                <button class="modal-close" onclick="closeEditSalaryModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="editSalaryForm">
+                    <input type="hidden" id="editSalaryId">
+                    <div class="form-group">
+                        <label for="editSalaryStaffName">Staff Name *</label>
+                        <input type="text" id="editSalaryStaffName" class="form-control" placeholder="Enter staff name"
+                            required autofocus>
+                    </div>
+                    <div class="form-group">
+                        <label for="editSalaryRole">Role / Description *</label>
+                        <input type="text" id="editSalaryRole" class="form-control" placeholder="e.g. Cashier, Chef"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editSalaryAmount">Amount Paid *</label>
+                        <input type="number" id="editSalaryAmount" class="form-control" placeholder="Enter amount"
+                            min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editSalaryDate">Date Paid & Time</label>
+                        <input type="datetime-local" id="editSalaryDate" class="form-control" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEditSalaryModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="updateSalary()">
+                    <i class="ph ph-check"></i> Update Salary
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Add Delivery Modal -->
     <div id="addDeliveryModal" class="modal">
         <div class="modal-content" style="max-width: 400px;">
@@ -1815,6 +1960,7 @@
     <script src="js/admin/sales.js?v=4.1"></script>
     <script src="js/admin/daily-collections.js?v=4.1"></script>
     <script src="js/admin/expenses.js?v=4.1"></script>
+    <script src="js/admin/salaries.js?v=4.1"></script>
     <script src="js/admin/deliveries.js?v=4.1"></script>
     <script src="js/admin/reports.js?v=4.1"></script>
     <script src="js/admin/users.js?v=4.1"></script>

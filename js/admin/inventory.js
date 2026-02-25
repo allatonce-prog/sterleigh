@@ -43,12 +43,20 @@ async function updateInventoryStats() {
 
     // Use Number() for safe comparison in case stock is stored as string
     const lowStockItems = products.filter(p => {
+        if (p.stockMode === 'availability') return false; // Availability items cannot be low stock
         const stock = Number(p.stock);
         return stock <= lowStockThreshold && stock > 0;
     }).length;
 
-    const outOfStockItems = products.filter(p => Number(p.stock) === 0).length;
-    const totalStockValue = products.reduce((sum, p) => sum + (Number(p.stock) * Number(p.price)), 0);
+    const outOfStockItems = products.filter(p => {
+        if (p.stockMode === 'availability') return p.isAvailable === false;
+        return Number(p.stock) === 0;
+    }).length;
+
+    const totalStockValue = products.reduce((sum, p) => {
+        if (p.stockMode === 'availability') return sum; // Availability mode has 0 stock value
+        return sum + (Number(p.stock) * Number(p.price));
+    }, 0);
 
     const totalProductsEl = document.getElementById('totalProductsInventory');
     const lowStockCountEl = document.getElementById('lowStockCount');
@@ -293,10 +301,17 @@ async function filterInventoryProducts(query, filter) {
     if (filter !== 'all') {
         const lowStockThreshold = getLowStockThreshold();
         filteredProducts = filteredProducts.filter(product => {
-            if (filter === 'low') return product.stock <= lowStockThreshold && product.stock > 0;
-            if (filter === 'out') return product.stock === 0;
-            if (filter === 'normal') return product.stock > lowStockThreshold;
-            return true;
+            if (product.stockMode === 'availability') {
+                if (filter === 'out') return product.isAvailable === false;
+                if (filter === 'normal') return product.isAvailable !== false;
+                if (filter === 'low') return false; // Not applicable
+                return true;
+            } else {
+                if (filter === 'low') return product.stock <= lowStockThreshold && product.stock > 0;
+                if (filter === 'out') return product.stock === 0;
+                if (filter === 'normal') return product.stock > lowStockThreshold;
+                return true;
+            }
         });
     }
 
@@ -314,9 +329,39 @@ async function filterInventoryProducts(query, filter) {
     const lowStockThreshold = getLowStockThreshold();
 
     tbody.innerHTML = displayProducts.map(product => {
-        const totalValue = product.stock * product.price;
-        const stockStatus = getStockStatus(product.stock, lowStockThreshold);
-        const stockClass = getStockClass(product.stock, lowStockThreshold);
+        let quantityHtml, totalValueHtml, stockStatus, stockClass, actionsHtml;
+
+        if (product.stockMode === 'availability') {
+            const avail = product.isAvailable !== false;
+            stockStatus = avail ? 'AVAILABLE' : 'OUT_OF_STOCK';
+            stockClass = avail ? 'normal' : 'out';
+            quantityHtml = `<span style="background-color: var(--${avail ? 'success' : 'danger'}); color: white; padding: 2px 10px; border-radius: 12px; font-size: 0.85rem; font-weight: 600;">${avail ? 'Available' : 'N/A'}</span>`;
+            totalValueHtml = '-';
+
+            // Availability mode: Hide manual stock buttons
+            actionsHtml = `
+            <div class="inventory-actions">
+              <button class="btn btn-primary btn-sm" onclick="editProduct('${product.id}')">✏️</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteProduct('${product.id}')">🗑️</button>
+            </div>
+            `;
+        } else {
+            const totalValue = product.stock * product.price;
+            totalValueHtml = formatCurrency(totalValue);
+            stockStatus = getStockStatus(product.stock, lowStockThreshold).toUpperCase();
+            stockClass = getStockClass(product.stock, lowStockThreshold);
+            quantityHtml = `<span class="stock-quantity ${stockClass}">${product.stock}</span>`;
+
+            // Stock-based: Show regular action buttons
+            actionsHtml = `
+            <div class="inventory-actions">
+              <button class="btn btn-success btn-sm" onclick="quickStockIn('${product.id}')">+</button>
+              <button class="btn btn-warning btn-sm" onclick="quickStockOut('${product.id}')">-</button>
+              <button class="btn btn-primary btn-sm" onclick="editProduct('${product.id}')">✏️</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteProduct('${product.id}')">🗑️</button>
+            </div>
+            `;
+        }
 
         return `
       <tr>
@@ -329,22 +374,13 @@ async function filterInventoryProducts(query, filter) {
         </td>
         <td>${escapeHtml(product.sku)}</td>
         <td>${escapeHtml(product.category)}</td>
-        <td>
-          <span class="stock-quantity ${stockClass}">${product.stock}</span>
-        </td>
+        <td>${quantityHtml}</td>
         <td>${formatCurrency(product.price)}</td>
-        <td>${formatCurrency(totalValue)}</td>
+        <td>${totalValueHtml}</td>
         <td>
-          <span class="stock-status ${stockStatus}">${stockStatus.toUpperCase()}</span>
+          <span class="stock-status ${stockClass}">${stockStatus.replace('_', ' ')}</span>
         </td>
-        <td>
-          <div class="inventory-actions">
-            <button class="btn btn-success btn-sm" onclick="quickStockIn('${product.id}')">+</button>
-            <button class="btn btn-warning btn-sm" onclick="quickStockOut('${product.id}')">-</button>
-            <button class="btn btn-primary btn-sm" onclick="editProduct('${product.id}')">✏️</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteProduct('${product.id}')">🗑️</button>
-          </div>
-        </td>
+        <td>${actionsHtml}</td>
       </tr>
     `;
     }).join('');

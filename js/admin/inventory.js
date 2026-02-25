@@ -156,6 +156,11 @@ async function processStockOperation(productId, quantity, type, reason) {
         if (type === 'in') {
             product.stock += quantity;
         } else {
+            if (quantity > product.stock) {
+                hideLoading();
+                showToast(`Cannot remove ${quantity} units. Only ${product.stock} in stock.`, 'error');
+                return;
+            }
             product.stock -= quantity;
         }
 

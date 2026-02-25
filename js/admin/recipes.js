@@ -173,6 +173,11 @@ async function saveIngredient() {
         return;
     }
 
+    if (stock < 0 || cost < 0) {
+        showToast('Stock and cost cannot be negative', 'warning');
+        return;
+    }
+
     showLoading('Saving ingredient...');
 
     try {

@@ -880,22 +880,24 @@ async function completeTransaction() {
                 }
                 // Product stock doesn't change for recipe items (infinity/computed)
             } else {
-                // NORMAL PRODUCT DEDUCTION
-                product.stock -= item.quantity;
-                await db.update('products', product);
+                // NORMAL PRODUCT DEDUCTION (Skip for availability-mode products)
+                if (product.stockMode !== 'availability') {
+                    product.stock -= item.quantity;
+                    await db.update('products', product);
 
-                // Record stock movement with unit price
-                await db.add('stockMovements', {
-                    productId: item.id,
-                    type: 'out',
-                    quantity: item.quantity,
-                    reason: `Sale - Transaction ${formatTransactionId(transactionId)}`,
-                    date: new Date().toISOString(),
-                    user: auth.getCurrentUser().username,
-                    stockBefore: stockBefore,
-                    stockAfter: product.stock,
-                    unitPrice: item.price
-                });
+                    // Record stock movement with unit price
+                    await db.add('stockMovements', {
+                        productId: item.id,
+                        type: 'out',
+                        quantity: item.quantity,
+                        reason: `Sale - Transaction ${formatTransactionId(transactionId)}`,
+                        date: new Date().toISOString(),
+                        user: auth.getCurrentUser().username,
+                        stockBefore: stockBefore,
+                        stockAfter: product.stock,
+                        unitPrice: item.price
+                    });
+                }
             }
 
             // DEDUCT MODIFIER INGREDIENTS

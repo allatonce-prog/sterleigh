@@ -110,6 +110,11 @@
                     <i class="ph ph-receipt nav-icon"></i>
                     <span>Sales</span>
                 </div>
+                <!-- Item Sales Tab -->
+                <div class="nav-item" data-tab="item-sales">
+                    <i class="ph ph-chart-bar nav-icon"></i>
+                    <span>Item Sales</span>
+                </div>
                 <!-- Collections Tab (Payments) -->
                 <div class="nav-item" data-tab="collections">
                     <i class="ph ph-hand-coins nav-icon"></i>
@@ -305,6 +310,19 @@
                                 <div class="stat-value" id="monthDeliveries">₱0.00</div>
                             </div>
                         </div>
+
+                        <!-- 9. TOTAL ITEMS SOLD -->
+                        <div class="stat-card" onclick="switchTab('item-sales')" style="cursor:pointer;"
+                            title="View Item Sales breakdown">
+                            <div class="stat-icon" style="background: rgba(16,185,129,0.12); color: #10b981;"><i
+                                    class="ph ph-shopping-bag-open"></i></div>
+                            <div class="stat-info">
+                                <h3 id="totalItemsSoldLabel">Items Sold Today</h3>
+                                <div class="stat-value" id="totalItemsSold">0</div>
+                                <div style="font-size:0.75rem;color:var(--gray-400);margin-top:2px;">tap to see
+                                    breakdown →</div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Charts Section -->
@@ -350,6 +368,67 @@
                                 <canvas id="peakHoursChart"></canvas>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Item Sales Tab -->
+                <div class="tabs" id="item-sales-tab">
+                    <div class="table-container">
+                        <!-- Header -->
+                        <div class="table-header" style="flex-wrap:wrap;gap:0.75rem;">
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <i class="ph ph-chart-bar" style="font-size:1.4rem;color:var(--primary);"></i>
+                                <h3 style="margin:0;">Items Sold</h3>
+                            </div>
+                            <div class="table-actions"
+                                style="flex:1;justify-content:flex-end;flex-wrap:wrap;gap:0.5rem;">
+                                <!-- Period filter buttons -->
+                                <div style="display:flex;gap:0.4rem;">
+                                    <button class="btn btn-sm item-sales-filter-btn" data-filter="today"
+                                        onclick="switchItemSalesFilter('today')"
+                                        style="border:2px solid var(--gray-300);background:white;color:var(--gray-700);border-radius:8px;font-weight:600;">
+                                        <i class="ph ph-calendar-blank"></i> Today
+                                    </button>
+                                    <button class="btn btn-sm item-sales-filter-btn" data-filter="week"
+                                        onclick="switchItemSalesFilter('week')"
+                                        style="border:2px solid var(--gray-300);background:white;color:var(--gray-700);border-radius:8px;font-weight:600;">
+                                        <i class="ph ph-calendar"></i> This Week
+                                    </button>
+                                    <button class="btn btn-sm item-sales-filter-btn active" data-filter="month"
+                                        onclick="switchItemSalesFilter('month')"
+                                        style="border:2px solid var(--primary);background:var(--primary);color:white;border-radius:8px;font-weight:600;">
+                                        <i class="ph ph-calendar-check"></i> This Month
+                                    </button>
+                                </div>
+                                <!-- Search -->
+                                <input type="text" id="itemSalesSearch" placeholder="Search product..."
+                                    class="form-control" style="max-width:200px;">
+                            </div>
+                        </div>
+
+                        <!-- Stats chips -->
+                        <div id="itemSalesStats"
+                            style="display:flex;flex-wrap:wrap;gap:0.6rem;padding:0.75rem 0 0.5rem;"></div>
+
+                        <!-- Table -->
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:48px;text-align:center;">#</th>
+                                    <th>Product</th>
+                                    <th>Units Sold</th>
+                                    <th style="text-align:right;">Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody id="itemSalesTableBody">
+                                <tr>
+                                    <td colspan="4" class="table-empty">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Pagination -->
+                        <div id="itemSalesPagination"></div>
                     </div>
                 </div>
 
@@ -1968,6 +2047,7 @@
     <script src="js/admin/settings.js?v=4.1"></script>
     <script src="js/admin/store-switcher.js?v=4.1"></script>
     <script src="js/admin/notifications.js?v=4.1"></script>
+    <script src="js/admin/item-sales.js?v=4.2"></script>
     <script src="js/tawk-to.js"></script>
     <script src="js/pull-to-refresh.js?v=4.1"></script>
 </body>

@@ -279,6 +279,7 @@ async function switchTab(tab) {
         recipes: 'Recipe Management',
         inventory: 'Inventory Management',
         sales: 'Sales Records',
+        'item-sales': 'Item Sales',
         collections: 'Daily Collections',
         expenses: 'Expenses Tracking',
         salaries: 'Staff Salaries',
@@ -395,6 +396,11 @@ async function loadTabContent(tab) {
             break;
         case 'sales':
             await loadSales();
+            break;
+        case 'item-sales':
+            if (typeof loadItemSales === 'function') {
+                await loadItemSales();
+            }
             break;
         case 'collections':
             if (typeof loadCollections === 'function') {

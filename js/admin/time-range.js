@@ -214,6 +214,16 @@ async function loadDashboardWithRange(range) {
         if (totalTransactionsEl) totalTransactionsEl.textContent = salesTransactionsCount;
         if (todayNetProfitEl) todayNetProfitEl.textContent = formatCurrency(netProfit);
 
+        // Calculate total items (units) sold in range
+        const totalItemsSold = rangeTransactions
+            .filter(t => t.status !== 'voided' && t.type !== 'collectible_payment')
+            .reduce((sum, t) => {
+                if (!t.items || !Array.isArray(t.items)) return sum;
+                return sum + t.items.reduce((s, item) => s + (Number(item.quantity) || 0), 0);
+            }, 0);
+        const totalItemsSoldEl = document.getElementById('totalItemsSold');
+        if (totalItemsSoldEl) totalItemsSoldEl.textContent = totalItemsSold;
+
         // Update net profit color
         const netProfitEl = document.getElementById('todayNetProfit');
         const netProfitIcon = document.getElementById('netProfitIcon');
@@ -329,7 +339,8 @@ function updateStatLabels(range) {
             collected: "Collections Today",
             transactions: "Sales Transactions Today",
             netProfit: "Net Profit (Today)",
-            deliveries: "Today's Deliveries"
+            deliveries: "Today's Deliveries",
+            items: "Items Sold Today"
         },
         week: {
             sales: "This Week's Sales",
@@ -338,7 +349,8 @@ function updateStatLabels(range) {
             collected: "Collections This Week",
             transactions: "Sales Transactions This Week",
             netProfit: "Net Profit (This Week)",
-            deliveries: "This Week's Deliveries"
+            deliveries: "This Week's Deliveries",
+            items: "Items Sold This Week"
         },
         month: {
             sales: "This Month's Sales",
@@ -347,7 +359,8 @@ function updateStatLabels(range) {
             collected: "Collections This Month",
             transactions: "Sales Transactions This Month",
             netProfit: "Net Profit (This Month)",
-            deliveries: "This Month's Deliveries"
+            deliveries: "This Month's Deliveries",
+            items: "Items Sold This Month"
         },
         custom: {
             sales: "Period Sales",
@@ -356,7 +369,8 @@ function updateStatLabels(range) {
             collected: "Collections (Period)",
             transactions: "Sales Transactions (Period)",
             netProfit: "Net Profit (Period)",
-            deliveries: "Period Deliveries"
+            deliveries: "Period Deliveries",
+            items: "Items Sold (Period)"
         }
     };
 
@@ -374,6 +388,7 @@ function updateStatLabels(range) {
     setLabel('totalTransactionsLabel', text.transactions);
     setLabel('todayNetProfitLabel', text.netProfit);
     setLabel('monthDeliveriesLabel', text.deliveries);
+    setLabel('totalItemsSoldLabel', text.items);
 }
 
 // Export functions for external use

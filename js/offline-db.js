@@ -32,7 +32,7 @@ const firebaseConfig = {
 // ---------------------------------------------------------
 // Local IndexedDB Wrapper
 // ---------------------------------------------------------
-const DB_NAME = 'POSDatabase_v7'; // Force fresh DB creation (again) to fix missing modifiers
+const DB_NAME = 'POSDatabase_v8'; // Added salesTargets collection
 const DB_VERSION = 1; // Reset version for new DB
 
 class LocalDB {
@@ -162,6 +162,15 @@ class LocalDB {
                     store.createIndex('date', 'date', { unique: false });
                     store.createIndex('storeId', 'storeId', { unique: false });
                     store.createIndex('cashier', 'cashier', { unique: false });
+                    store.createIndex('syncStatus', 'syncStatus', { unique: false });
+                }
+
+                // Sales Targets (NEW) — per product per month goals set by admin
+                if (!db.objectStoreNames.contains('salesTargets')) {
+                    const store = db.createObjectStore('salesTargets', { keyPath: 'id' });
+                    store.createIndex('productId', 'productId', { unique: false });
+                    store.createIndex('storeId', 'storeId', { unique: false });
+                    store.createIndex('monthKey', 'monthKey', { unique: false });
                     store.createIndex('syncStatus', 'syncStatus', { unique: false });
                 }
             };
@@ -545,7 +554,7 @@ class OfflineDB {
 
     async syncPendingData() {
         console.log("🔄 Starting Sync...");
-        const collections = ['products', 'transactions', 'ingredients', 'recipes', 'modifiers', 'salaries'];
+        const collections = ['products', 'transactions', 'ingredients', 'recipes', 'modifiers', 'salaries', 'salesTargets'];
         let syncCount = 0;
 
         for (const col of collections) {

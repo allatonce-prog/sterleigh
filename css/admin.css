@@ -3407,3 +3407,10 @@ textarea.form-control {
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
     cursor: pointer;
 }
+
+/* Spinner for inline loading */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

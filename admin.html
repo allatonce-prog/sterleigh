@@ -24,7 +24,7 @@
     <!-- iOS Cache Buster - Force reload if old version detected -->
     <script>
         (function () {
-            const CURRENT_VERSION = '3.9';
+            const CURRENT_VERSION = '4.0';
             const storedVersion = localStorage.getItem('admin_js_version');
 
             // If version mismatch or first load, clear everything and reload
@@ -383,7 +383,7 @@
                             <div class="table-actions"
                                 style="flex:1;justify-content:flex-end;flex-wrap:wrap;gap:0.5rem;">
                                 <!-- Period filter buttons -->
-                                <div style="display:flex;gap:0.4rem;">
+                                <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
                                     <button class="btn btn-sm item-sales-filter-btn" data-filter="today"
                                         onclick="switchItemSalesFilter('today')"
                                         style="border:2px solid var(--gray-300);background:white;color:var(--gray-700);border-radius:8px;font-weight:600;">
@@ -399,10 +399,22 @@
                                         style="border:2px solid var(--primary);background:var(--primary);color:white;border-radius:8px;font-weight:600;">
                                         <i class="ph ph-calendar-check"></i> This Month
                                     </button>
+                                    <button class="btn btn-sm item-sales-filter-btn" data-filter="pick"
+                                        onclick="switchItemSalesFilter('pick')"
+                                        style="border:2px solid var(--gray-300);background:white;color:var(--gray-700);border-radius:8px;font-weight:600;">
+                                        <i class="ph ph-calendar-dots"></i> Pick Month
+                                    </button>
                                 </div>
+
+                                <!-- Month Picker (visible only when Pick Month is active) -->
+                                <div id="itemSalesMonthPickerWrap" style="display:none;align-items:center;gap:0.4rem;">
+                                    <input type="month" id="itemSalesMonthPicker" class="form-control"
+                                        style="max-width:160px;height:36px;" onchange="applyItemSalesMonthPicker()">
+                                </div>
+
                                 <!-- Search -->
                                 <input type="text" id="itemSalesSearch" placeholder="Search product..."
-                                    class="form-control" style="max-width:200px;">
+                                    class="form-control" style="max-width:180px;">
                             </div>
                         </div>
 
@@ -2047,7 +2059,7 @@
     <script src="js/admin/settings.js?v=4.1"></script>
     <script src="js/admin/store-switcher.js?v=4.1"></script>
     <script src="js/admin/notifications.js?v=4.1"></script>
-    <script src="js/admin/item-sales.js?v=4.2"></script>
+    <script src="js/admin/item-sales.js?v=4.3"></script>
     <script src="js/tawk-to.js"></script>
     <script src="js/pull-to-refresh.js?v=4.1"></script>
 </body>

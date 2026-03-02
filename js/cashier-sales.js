@@ -1,7 +1,7 @@
 
 // Sales View Functions
 if (!window.currentSalesFilter) {
-    window.currentSalesFilter = 'recent';
+    window.currentSalesFilter = 'today';
 }
 
 // Pagination

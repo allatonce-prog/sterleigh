@@ -1173,6 +1173,8 @@ window.switchView = async function (view) {
     if (collectiblesView) collectiblesView.style.display = 'none';
     const modifierStockView = document.getElementById('modifierStockView');
     if (modifierStockView) modifierStockView.style.display = 'none';
+    const recipesStockView = document.getElementById('recipesView');
+    if (recipesStockView) recipesStockView.style.display = 'none';
 
     // Sidebar visibility
     const cartSidebar = document.getElementById('cartSidebar');
@@ -1207,6 +1209,13 @@ window.switchView = async function (view) {
         if (mobileBar) mobileBar.style.display = 'none';
         if (typeof loadCashierStockTracker === 'function') {
             await loadCashierStockTracker();
+        }
+    } else if (view === 'recipes') {
+        if (recipesStockView) recipesStockView.style.display = 'block';
+        cartSidebar.style.display = 'none';
+        if (mobileBar) mobileBar.style.display = 'none';
+        if (typeof loadCashierRecipes === 'function') {
+            await loadCashierRecipes();
         }
     }
 

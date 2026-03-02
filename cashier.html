@@ -84,6 +84,13 @@
                 <span>Modifier Stock</span>
             </a>
 
+            <!-- Recipes Stock Tab -->
+            <a href="#" class="sidebar-item" data-view="recipes"
+                onclick="switchView('recipes'); toggleCashierSidebar();">
+                <i class="ph ph-cooking-pot"></i>
+                <span>Recipes</span>
+            </a>
+
             <div
                 style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem; margin: 1rem 0;">
             </div>
@@ -336,6 +343,56 @@
 
                 <!-- List -->
                 <div id="modifierStockList" style="padding:1rem 0.75rem;">
+                    <!-- Filled by JS -->
+                </div>
+            </div>
+
+            <!-- ====== RECIPES STOCK VIEW (read-only) ====== -->
+            <div id="recipesView" style="display:none;padding-bottom:2rem;">
+
+                <!-- Header -->
+                <div
+                    style="background:linear-gradient(135deg,#059669 0%,#0d9488 100%);padding:1.5rem 1.25rem 1rem;color:white;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <div>
+                            <h2 style="margin:0;font-size:1.2rem;font-weight:800;">Recipes</h2>
+                            <p style="margin:0.25rem 0 0;font-size:0.82rem;opacity:0.8;">Ingredient stock for active
+                                product recipes</p>
+                        </div>
+                        <button onclick="loadCashierRecipes()"
+                            style="background:rgba(255,255,255,0.15);border:none;color:white;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;">
+                            <i class="ph ph-arrow-clockwise"></i>
+                        </button>
+                    </div>
+
+                    <!-- Summary badges -->
+                    <div style="display:flex;gap:0.6rem;margin-top:1rem;flex-wrap:wrap;">
+                        <div
+                            style="background:rgba(239,68,68,0.2);border:1px solid rgba(239,68,68,0.4);border-radius:20px;padding:0.3rem 0.8rem;font-size:0.8rem;font-weight:700;display:flex;align-items:center;gap:0.35rem;">
+                            <i class="ph ph-x-circle" style="font-size:0.9rem;"></i>
+                            <span id="recipesCountOut">0</span> Out
+                        </div>
+                        <div
+                            style="background:rgba(245,158,11,0.2);border:1px solid rgba(245,158,11,0.4);border-radius:20px;padding:0.3rem 0.8rem;font-size:0.8rem;font-weight:700;display:flex;align-items:center;gap:0.35rem;">
+                            <i class="ph ph-warning" style="font-size:0.9rem;"></i>
+                            <span id="recipesCountLow">0</span> Low
+                        </div>
+                        <div
+                            style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3);border-radius:20px;padding:0.3rem 0.8rem;font-size:0.8rem;font-weight:700;display:flex;align-items:center;gap:0.35rem;">
+                            <i class="ph ph-check-circle" style="font-size:0.9rem;"></i>
+                            <span id="recipesCountOk">0</span> OK
+                        </div>
+                    </div>
+
+                    <!-- Read-only notice -->
+                    <div
+                        style="margin-top:0.75rem;background:rgba(0,0,0,0.15);border-radius:8px;padding:0.4rem 0.75rem;font-size:0.76rem;display:flex;align-items:center;gap:0.35rem;opacity:0.9;">
+                        <i class="ph ph-eye"></i> View only — contact admin to update stock
+                    </div>
+                </div>
+
+                <!-- List -->
+                <div id="recipesStockList" style="padding:1rem 0.75rem;">
                     <!-- Filled by JS -->
                 </div>
             </div>
@@ -1457,12 +1514,14 @@
                     'pos': 'New Sale',
                     'sales': 'My Sales',
                     'expenses': 'Expenses',
-                    'collectibles': 'Collectibles'
+                    'collectibles': 'Collectibles',
+                    'modifierStock': 'Modifier Stock',
+                    'recipes': 'Recipes'
                 };
 
                 try {
                     // Hide all views
-                    const views = ['posView', 'salesView', 'expensesView', 'collectiblesView'];
+                    const views = ['posView', 'salesView', 'expensesView', 'collectiblesView', 'modifierStockView', 'recipesView'];
                     views.forEach(v => {
                         const element = document.getElementById(v);
                         if (element) {
@@ -1543,6 +1602,10 @@
                                 loadExpenses('today');
                             } else if (view === 'collectibles' && typeof loadCollectibles === 'function') {
                                 loadCollectibles();
+                            } else if (view === 'modifierStock' && typeof loadCashierStockTracker === 'function') {
+                                loadCashierStockTracker();
+                            } else if (view === 'recipes' && typeof loadCashierRecipes === 'function') {
+                                loadCashierRecipes();
                             }
                         } catch (error) {
                             console.error('Error loading view data:', error);
@@ -1730,6 +1793,7 @@
         }
     </script>
 
+    <script src="js/cashier-recipes.js"></script>
     <script src="js/pull-to-refresh.js"></script>
 </body>
 

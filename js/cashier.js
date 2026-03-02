@@ -1171,6 +1171,8 @@ window.switchView = async function (view) {
     document.getElementById('expensesView').style.display = 'none';
     const collectiblesView = document.getElementById('collectiblesView');
     if (collectiblesView) collectiblesView.style.display = 'none';
+    const modifierStockView = document.getElementById('modifierStockView');
+    if (modifierStockView) modifierStockView.style.display = 'none';
 
     // Sidebar visibility
     const cartSidebar = document.getElementById('cartSidebar');
@@ -1199,7 +1201,19 @@ window.switchView = async function (view) {
         if (typeof loadCollectibles === 'function') {
             await loadCollectibles();
         }
+    } else if (view === 'modifierStock') {
+        if (modifierStockView) modifierStockView.style.display = 'block';
+        cartSidebar.style.display = 'none';
+        if (mobileBar) mobileBar.style.display = 'none';
+        if (typeof loadCashierStockTracker === 'function') {
+            await loadCashierStockTracker();
+        }
     }
+
+    // Update active sidebar item
+    document.querySelectorAll('.sidebar-item[data-view]').forEach(el => {
+        el.classList.toggle('active', el.dataset.view === view);
+    });
 }
 
 let allExpenses = [];

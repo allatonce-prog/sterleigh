@@ -615,3 +615,144 @@ body.dark-mode #stockTrackerPanel {
         transform: scale(1.4);
     }
 }
+
+/* ============================================
+   CASHIER INVENTORY VIEW  —  cinv-*
+   ============================================ */
+
+.cinv-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--gray-100);
+    transition: background 0.15s;
+}
+
+.cinv-row:last-child {
+    border-bottom: none;
+}
+
+.cinv-row:hover {
+    background: var(--gray-50);
+    border-radius: 8px;
+    padding-left: 4px;
+}
+
+.cinv-product-img {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.cinv-img-placeholder {
+    background: var(--gray-100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    border-radius: 8px;
+}
+
+.cinv-product-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.cinv-product-name {
+    font-weight: 600;
+    font-size: 0.87rem;
+    color: var(--dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cinv-product-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 2px;
+    flex-wrap: wrap;
+}
+
+.cinv-cat-badge {
+    font-size: 0.7rem;
+    background: var(--gray-100);
+    color: var(--gray-500);
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-weight: 500;
+}
+
+.cinv-mode-label {
+    font-size: 0.68rem;
+    background: rgba(99, 102, 241, 0.08);
+    color: #6366f1;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.cinv-stock-badge {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.22rem 0.55rem;
+    border-radius: 20px;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.cinv-badge-ok {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.cinv-badge-low {
+    background: rgba(245, 158, 11, 0.12);
+    color: #b45309;
+}
+
+.cinv-badge-out {
+    background: rgba(239, 68, 68, 0.1);
+    color: #dc2626;
+}
+
+.cinv-icon-ok {
+    color: #10b981;
+}
+
+.cinv-icon-low {
+    color: #f59e0b;
+    animation: cashierPulse 1.8s ease-in-out infinite;
+}
+
+.cinv-icon-out {
+    color: #ef4444;
+}
+
+/* Dark mode */
+body.dark-mode .cinv-row {
+    border-bottom-color: rgba(255, 255, 255, 0.05);
+}
+
+body.dark-mode .cinv-row:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+body.dark-mode .cinv-product-name {
+    color: var(--text-light);
+}
+
+body.dark-mode .cinv-img-placeholder {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+body.dark-mode .cinv-cat-badge {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--gray-400);
+}

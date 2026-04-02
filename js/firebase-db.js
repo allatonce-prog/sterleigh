@@ -12,15 +12,9 @@ import {
     where
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-// TODO: Replace with your actual Firebase Configuration
-const firebaseConfig = {
-    apiKey: "AIzaSyAd7RaewTXl5kTivJQyLe_S_Pe1ViO9Syc",
-    authDomain: "pos-onlone.firebaseapp.com",
-    projectId: "pos-onlone",
-    storageBucket: "pos-onlone.firebasestorage.app",
-    messagingSenderId: "535727480126",
-    appId: "1:535727480126:web:53e8256514f9b63fd7606f"
-};
+// Firebase Config — loaded from js/config.js (window.FIREBASE_CONFIG)
+// Do NOT hardcode credentials here. Edit js/config.js instead.
+const firebaseConfig = window.FIREBASE_CONFIG || {};
 
 class FirebaseDatabase {
     constructor() {

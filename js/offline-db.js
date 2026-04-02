@@ -19,15 +19,12 @@ import {
     writeBatch
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-// Firebase Config
-const firebaseConfig = {
-    apiKey: "AIzaSyAd7RaewTXl5kTivJQyLe_S_Pe1ViO9Syc",
-    authDomain: "pos-onlone.firebaseapp.com",
-    projectId: "pos-onlone",
-    storageBucket: "pos-onlone.firebasestorage.app",
-    messagingSenderId: "535727480126",
-    appId: "1:535727480126:web:53e8256514f9b63fd7606f"
-};
+// Firebase Config — loaded from js/config.js (window.FIREBASE_CONFIG)
+// Do NOT hardcode credentials here. Edit js/config.js instead.
+const firebaseConfig = window.FIREBASE_CONFIG || {};
+if (!firebaseConfig.apiKey) {
+    console.error('[OfflineDB] Firebase config not found! Make sure js/config.js is loaded before this module.');
+}
 
 // ---------------------------------------------------------
 // Local IndexedDB Wrapper
@@ -281,7 +278,10 @@ class OfflineDB {
         try {
             this.firebaseApp = initializeApp(firebaseConfig);
             this.firestore = getFirestore(this.firebaseApp);
-            console.log("🔥 Firebase Initialized");
+            console.log("🔥 Firebase Initialized (", firebaseConfig.projectId, ")");
+
+            // Store config in Firestore appConfig collection (single source of truth in the cloud)
+            this.saveConfigToFirestore();
         } catch (e) {
             console.error("Firebase Init Error:", e);
         }
@@ -296,6 +296,23 @@ class OfflineDB {
         }
 
         this.isInitialized = true;
+    }
+
+    // Save Firebase config to Firestore (for reference/audit — config is NOT secret)
+    async saveConfigToFirestore() {
+        if (!this.isOnline || !this.firestore) return;
+        try {
+            const configDocRef = doc(this.firestore, 'appConfig', 'firebaseConfig');
+            await setDoc(configDocRef, {
+                ...firebaseConfig,
+                savedAt: new Date().toISOString(),
+                savedBy: 'system'
+            }, { merge: true });
+            console.log('📋 Firebase config saved to Firestore appConfig/firebaseConfig');
+        } catch (e) {
+            // Non-critical — just log
+            console.warn('Could not save config to Firestore:', e);
+        }
     }
 
     // -----------------------------------------------------
